@@ -1,0 +1,27 @@
+name: tmp-pages-inspect
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - name: Inspect Pages project domains
+        run: |
+          set -euo pipefail
+          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const p=j.result;if(!p){console.log(JSON.stringify(j.errors));return;}
+          console.log("production_branch:",p.production_branch);
+          console.log("canonical_deployment:",p.canonical_deployment?.id);
+          console.log("domains:",JSON.stringify(p.domains,null,1));
+          console.log("deployment_configs:",JSON.stringify(p.deployment_configs?.production?.env_vars?.map?Object.keys(p.deployment_configs):Object.keys(p.deployment_configs||{})));
+          })'
