@@ -60,6 +60,17 @@ jobs:
       - name: Build
         run: pnpm build
 
+      # Fail with a readable message instead of wrangler's own error, so a
+      # missing secret is obvious in the log.
+      - name: Check deploy credentials
+        if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
+        run: |
+          echo "::error::CLOUDFLARE_API_TOKEN is not set."
+          echo "Create it in GitHub: Settings → Secrets and variables →"
+          echo "Actions → New repository secret. Use a Cloudflare API token"
+          echo "with Account:Cloudflare Pages:Edit and Zone:DNS:Edit."
+          exit 1
+
       - name: Deploy
         run: pnpm dlx wrangler@4 pages deploy dist --project-name doublingtimecalculator --branch main
         env:
