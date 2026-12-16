@@ -19,6 +19,10 @@
  * [OUTPUT]: A .env file. Existing .env keys WIN — a developer's local
  *           override must not be clobbered by a rebuild. wrangler.toml
  *           fills in only the keys that are missing.
+ *           One exception: an EMPTY local value counts as "unset", not as an
+ *           override. A .env generated before wrangler.toml gained a value
+ *           would otherwise shadow that value forever — the classic silent
+ *           half-configured build.
  * [BOUND]:  .env is gitignored, so nothing here can leak into the repo.
  *           The file is rewritten on every build, so it cannot go stale.
  */
@@ -68,7 +72,17 @@ function main(): void {
   const kept: string[] = [];
 
   for (const key of existing.order) {
-    lines.push(`${key}=${existing.values[key]}`);
+    const localValue = existing.values[key];
+    const wranglerValue = wranglerVars[key];
+    // An empty local value is "unset", not an override: let a non-empty
+    // wrangler.toml value win, otherwise a stale .env (generated before the
+    // key was filled in) keeps the variable empty forever.
+    if (localValue === '' && wranglerValue !== undefined && wranglerValue !== '') {
+      lines.push(`${key}=${wranglerValue}`);
+      written.push(key);
+      continue;
+    }
+    lines.push(`${key}=${localValue}`);
     if (key in wranglerVars) kept.push(key);
   }
 

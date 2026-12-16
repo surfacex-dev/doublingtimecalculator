@@ -59,6 +59,12 @@ jobs:
 
       - name: Build
         run: pnpm build
+        env:
+          # Direct Upload has no CF_PAGES_COMMIT_SHA, so publish the commit
+          # SHA ourselves. write-indexnow-key.ts turns it into
+          # /.well-known/doublingtimecalculator-deploy.txt — the marker the
+          # IndexNow workflow polls to prove this exact commit is live.
+          CF_PAGES_COMMIT_SHA: ${{ github.sha }}
 
       # Fail with a readable message instead of wrangler's own error, so a
       # missing secret is obvious in the log.

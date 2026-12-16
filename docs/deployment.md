@@ -281,7 +281,7 @@ wrangler pages deploy dist --project-name=doublingtimecalculator
 | `PUBLIC_GISCUS_CATEGORY`    | 可选 | Giscus Discussion 分类名（4 个必填项之一）             |
 | `PUBLIC_GISCUS_CATEGORY_ID` | 可选 | Giscus 分类 ID（4 个必填项之一）                       |
 | `PUBLIC_GISCUS_MAPPING`     | 可选 | Giscus 页面映射方式，默认 `pathname`（唯一可选项）     |
-| `INDEXNOW_KEY`              | 兼容 | 旧站的环境变量覆盖；新站用仓库根目录的 `.indexnow-key` |
+| `INDEXNOW_KEY`              | 本站 | 与仓库根目录 `.indexnow-key` 保持一致；构建时由 `wrangler.toml [vars]` 写入 `.env` |
 
 完整说明见 [`.env.example`](../.env.example)。所有广告/评论变量**留空时对应组件
 不渲染**。
@@ -292,19 +292,20 @@ wrangler pages deploy dist --project-name=doublingtimecalculator
 
 本站用 IndexNow 协议在内容更新后主动通知搜索引擎。**零额外配置**：
 
-1. `pnpm init-indexnow-key` 在仓库根目录生成 `.indexnow-key`（8–128 位字母数字
-   或连字符），提交进仓库。
+1. 仓库根目录的 `.indexnow-key` 是唯一的 key 来源（8–128 位字母数字或连字符），
+   提交进仓库。`wrangler.toml` 的 `INDEXNOW_KEY` 与它保持一致，让构建期也能拿到
+   同一个值（`prebuild` 会把 `[vars]` 写进 `.env`）。
 2. `pnpm build` 的 postbuild 会把它输出成 `dist/<key>.txt` 公开在站点上
    （IndexNow 协议本来就要求公开这个 key，不是秘密）。
-3. Cloudflare Pages 构建还会用平台提供的 `CF_PAGES_COMMIT_SHA` 生成
-   `dist/.well-known/doublingtimecalculator-deploy.txt`。这个文件不进 sitemap，
-   只用于证明**当前 Git commit 已经真正上线**，避免自动任务误读上一次部署的
-   sitemap。
-4. `.github/workflows/indexnow.yml` 在成功的 `main` push CI 后自动：
-   读取 `.indexnow-key` → 站点地址从 `wrangler.toml` 或 `src/config/site.ts` 的
-   `domain` 推导 → 等生产站 `/.well-known/doublingtimecalculator-deploy.txt`
-   匹配当前 commit → 校验 `/<key>.txt` → 读取生产 sitemap → 只提交已上线的 URL
-   （429 / 5xx 短暂重试）。
+3. Deploy workflow 在构建时注入 `CF_PAGES_COMMIT_SHA=${{ github.sha }}`，
+   生成 `dist/.well-known/doublingtimecalculator-deploy.txt`。这个文件不进
+   sitemap，只用于证明**当前 Git commit 已经真正上线**，避免自动任务误读上一次
+   部署的 sitemap。
+4. `.github/workflows/indexnow.yml` 在 **Deploy workflow 成功之后**自动：
+   读取 `.indexnow-key`（或 `wrangler.toml` 的 `INDEXNOW_KEY`）→ 站点地址从
+   `wrangler.toml` 或 `src/config/site.ts` 的 `domain` 推导 → 等生产站
+   `/.well-known/doublingtimecalculator-deploy.txt` 匹配当前 commit → 校验
+   `/<key>.txt` → 读取生产 sitemap → 只提交已上线的 URL（429 / 5xx 短暂重试）。
 
 手工检查而不发送请求：
 

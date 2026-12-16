@@ -29,7 +29,7 @@ pages_build_output_dir = "dist"
 [vars]
 # Site (must include https:// protocol — Astro validates this as a URL)
 SITE_URL = "https://doublingtimecalculator.net"
-INDEXNOW_KEY = ""
+INDEXNOW_KEY = "a90a52e806a64c248ef93fdecf9462e9"
 # Comments disabled — this is a calculator tool site.
 PUBLIC_GISCUS_REPO = ""
 PUBLIC_GISCUS_REPO_ID = ""
