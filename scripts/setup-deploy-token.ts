@@ -16,9 +16,13 @@
  *          3. pipes it into `gh secret set` over stdin.
  *
  * [USAGE]: pnpm setup-deploy-token -- <path-to-token-file>
+ *          pnpm setup-deploy-token -- --env <path-to-.env-file>
  *
  * The token file should contain ONLY the token — no trailing newline is
- * required, but a BOM or quotes must be removed first.
+ * required, but a BOM or quotes must be removed first. With --env the
+ * CLOUDFLARE_API_TOKEN= entry of a .env-style file is read instead, which
+ * lets a credential that already lives in a project's environment file be
+ * reused without ever copying it by hand.
  */
 
 import { spawnSync } from 'node:child_process';
@@ -35,25 +39,51 @@ function fail(message: string): never {
   process.exit(1);
 }
 
+/** Pull CLOUDFLARE_API_TOKEN=... out of a .env-style file. */
+function readFromEnvFile(file: string): string {
+  const raw = fs.readFileSync(path.resolve(file), 'utf8').replace(/^\uFEFF/, '');
+  const line = raw
+    .split(/\r?\n/)
+    .find((l) => /^\s*CLOUDFLARE_API_TOKEN\s*=/.test(l));
+  if (!line) fail(`No CLOUDFLARE_API_TOKEN entry in ${file}`);
+  return line
+    .replace(/^\s*CLOUDFLARE_API_TOKEN\s*=\s*/, '')
+    .trim()
+    .replace(/^["']/, '')
+    .replace(/["']$/, '')
+    .trim();
+}
+
 function main(): void {
   const args = process.argv.slice(2).filter((arg) => arg !== '--');
-  const file = args[0];
+  const envIndex = args.indexOf('--env');
 
-  if (!file) {
-    console.error('Usage: pnpm setup-deploy-token -- <path-to-token-file>');
-    console.error('The file must contain only the Cloudflare API token.');
-    process.exit(1);
+  let token: string;
+  let source: string;
+
+  if (envIndex !== -1) {
+    const file = args[envIndex + 1];
+    if (!file) fail('--env needs a path to a .env file');
+    token = readFromEnvFile(file);
+    source = file;
+  } else {
+    const file = args[0];
+    if (!file) {
+      console.error('Usage: pnpm setup-deploy-token -- <path-to-token-file>');
+      console.error('       pnpm setup-deploy-token -- --env <path-to-.env-file>');
+      console.error('The file must contain only the Cloudflare API token.');
+      process.exit(1);
+    }
+    const resolved = path.resolve(file);
+    if (!fs.existsSync(resolved)) fail(`Token file not found: ${resolved}`);
+    token = fs.readFileSync(resolved, 'utf8').replace(/^\uFEFF/, '').trim();
+    source = resolved;
   }
 
-  const resolved = path.resolve(file);
-  if (!fs.existsSync(resolved)) fail(`Token file not found: ${resolved}`);
+  if (!token) fail(`No token found in ${source}`);
 
-  const raw = fs.readFileSync(resolved, 'utf8');
-  const token = raw.replace(/^\uFEFF/, '').trim();
-
-  if (!token) fail(`Token file is empty: ${resolved}`);
-
-  console.log(`Token length: ${token.length}`);
+  console.log(`Source       : ${source}`);
+  console.log(`Token length : ${token.length}`);
   if (!TOKEN_SHAPE.test(token)) {
     console.log('Shape check: ✗ does not match cfut_/cfat_/cfk_ + 40 + 8');
     fail(

@@ -1,29 +1,33 @@
 # Deploy to Cloudflare Pages.
 #
-# ⚠️ This workflow is a FALLBACK, not the main deployment path.
-#
-# The site is moving to a Git-integrated Pages project, where Cloudflare
-# itself builds every push to `main` — no token, no secret, nothing to
-# rotate. See scripts/setup-pages-git.ts and docs/deployment.md.
-#
-# While that switch is in flight this workflow stays available for manual
-# emergency deployments, but it no longer runs on every push: a push must
-# not produce a red check just because the API token was rolled.
+# The Pages project runs in "Direct Upload" mode, so a push to main does NOT
+# rebuild on its own — this workflow is the deployment path. It runs the same
+# quality gates as the CI workflow, then uploads dist/.
 #
 # Required repository secret: CLOUDFLARE_API_TOKEN
-#   Dashboard → My Profile → API Tokens → Create Token → "Edit Cloudflare
-#   Workers" template, scoped to Account: Cloudflare Pages: Edit and
-#   Zone: DNS: Edit (the zone scope is what lets the workflow attach the
-#   custom domain and create the CNAME record on first run).
+#   A Cloudflare API token that can deploy to Pages. The one required
+#   permission is Account → Cloudflare Pages → Edit, with Account Resources
+#   including the account below. Editing a token keeps its secret value, so
+#   an existing token can be widened instead of replaced.
+#
 # Required repository variable: CLOUDFLARE_ACCOUNT_ID
 #
-# The token is only needed while the project runs in Direct Upload mode.
-# Once the Pages project is switched to Git integration, delete this
-# workflow and the token — Pages builds the same commit on its own.
+# Why the preflight below probes three endpoints instead of one:
+#   Cloudflare answers "the token is missing a permission" with
+#   `{"code":10000,"message":"Authentication error"}` and HTTP 403 — the same
+#   code a revoked token produces. The shortcut of checking
+#   /user/tokens/verify is actively misleading: that endpoint accepts USER
+#   tokens (cfut_) only, so an ACCOUNT token (cfat_) is rejected there with
+#   `{"code":1000,"message":"Invalid API Token"}` and HTTP 401 while working
+#   perfectly on /accounts. Reading that 401 as "the token is dead" sends
+#   you hunting a token that was never broken. Each probe below therefore
+#   proves one thing, and the failures are reported separately.
 
 name: Deploy
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -37,6 +41,7 @@ jobs:
   deploy:
     name: Build and deploy to Cloudflare Pages
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     env:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -70,14 +75,6 @@ jobs:
           # IndexNow workflow polls to prove this exact commit is live.
           CF_PAGES_COMMIT_SHA: ${{ github.sha }}
 
-      # Preflight the token against the Cloudflare API before the upload.
-      # wrangler's own failure for a bad token is a bare
-      # "Authentication error [code: 10000]" with no hint about the cause.
-      # This step (1) tries the stored value plus whitespace-cleaned
-      # variants, because a secret pasted with a trailing newline breaks the
-      # Authorization header while looking perfectly fine in the UI, and
-      # (2) names the exact missing permission when the token is valid but
-      # not scoped to this account.
       - name: Check deploy credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -88,8 +85,7 @@ jobs:
           if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
             echo "::error::CLOUDFLARE_API_TOKEN is not set."
             echo "Create it in GitHub: Settings → Secrets and variables →"
-            echo "Actions → New repository secret. Use a Cloudflare API token"
-            echo "with Account:Cloudflare Pages:Edit and Zone:DNS:Edit."
+            echo "Actions → New repository secret."
             exit 1
           fi
 
@@ -107,87 +103,42 @@ jobs:
               "https://api.cloudflare.com/client/v4$2"
           }
 
+          # A token pasted through the web form often carries a trailing
+          # newline, which breaks the Authorization header while the UI still
+          # looks perfectly fine. Try the stored value plus the
+          # whitespace-cleaned variants.
           trimmed="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
           first_line="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | head -n 1 | tr -d '\r')"
 
-          echo "-- secret shape (no value is printed)"
-          echo "   stored length: ${#CLOUDFLARE_API_TOKEN} | trimmed length: ${#trimmed} | first-line length: ${#first_line}"
+          echo "-- credential shape (the value itself is never printed)"
+          echo "   stored length: ${#CLOUDFLARE_API_TOKEN} | trimmed length: ${#trimmed}"
+          case "$CLOUDFLARE_API_TOKEN" in
+            cfut_*) family="user API token (cfut_)" ;;
+            cfat_*) family="account API token (cfat_)" ;;
+            cfk_*) family="global API key (cfk_)" ;;
+            *) family="unrecognized prefix" ;;
+          esac
+          echo "   family: $family"
 
           RESOLVED=""
-          LAST_BODY=""
           for candidate in "$CLOUDFLARE_API_TOKEN" "$trimmed" "$first_line"; do
-            [ -z "$candidate" ] && continue
-            code="$(api "$candidate" /user/tokens/verify)"
-            echo "   /user/tokens/verify → HTTP $code (candidate length ${#candidate})"
+            if [ -z "$candidate" ]; then continue; fi
+            if [ "$candidate" = "$RESOLVED" ]; then continue; fi
+            code="$(api "$candidate" /accounts)"
+            echo "   GET /accounts → HTTP $code (candidate length ${#candidate})"
             if [ "$code" = "200" ]; then
               RESOLVED="$candidate"
               break
             fi
-            LAST_BODY="$(cat /tmp/cf.json)"
           done
 
           if [ -z "$RESOLVED" ]; then
-            echo "::error::The Cloudflare API rejected every form of the stored token."
-            echo "::error::Stored length ${#CLOUDFLARE_API_TOKEN}; a Cloudflare API token is 40 characters."
-            # Shape fingerprint: character-class facts only, never the value.
-            sig=""
-            case "$CLOUDFLARE_API_TOKEN" in
-              "Bearer "*) sig="$sig bearer-prefix" ;;
-            esac
-            case "$CLOUDFLARE_API_TOKEN" in
-              v1.0-*) sig="$sig access-service-token-format" ;;
-            esac
-            case "$CLOUDFLARE_API_TOKEN" in
-              *" "*) sig="$sig contains-space" ;;
-            esac
-            case "$CLOUDFLARE_API_TOKEN" in
-              *"="*) sig="$sig contains-equals" ;;
-            esac
-            case "$CLOUDFLARE_API_TOKEN" in
-              *"."*) sig="$sig contains-dot" ;;
-            esac
-            case "$CLOUDFLARE_API_TOKEN" in
-              *"-"*) sig="$sig contains-dash" ;;
-            esac
-            case "$CLOUDFLARE_API_TOKEN" in
-              *":"*) sig="$sig contains-colon" ;;
-            esac
-            if printf '%s' "$CLOUDFLARE_API_TOKEN" | grep -qE '^[0-9a-fA-F]+$'; then
-              sig="$sig hex-only"
-            fi
-            if printf '%s' "$CLOUDFLARE_API_TOKEN" | grep -qE '^[0-9a-zA-Z]+$'; then
-              sig="$sig alnum-only"
-            fi
-            first="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | cut -c1)"
-            case "$first" in
-              [0-9a-fA-F]) fclass="hex-digit" ;;
-              [0-9a-zA-Z]) fclass="letter-or-digit" ;;
-              *) fclass="punctuation" ;;
-            esac
-            odd="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | grep -oE '[^0-9a-zA-Z]' | sort -u | tr '\n' ' ')"
-            head40="no"
-            if printf '%s' "$CLOUDFLARE_API_TOKEN" | cut -c1-40 | grep -qE '^[0-9a-zA-Z]{40}$'; then
-              head40="yes"
-            fi
-            echo "::error::Shape fingerprint: [${sig# }] first-char=${fclass} odd-chars=[${odd% }] first-40-are-token-like=${head40}"
-            case "$CLOUDFLARE_API_TOKEN" in
-              cfut_*) family="cfut_ = user API token" ;;
-              cfat_*) family="cfat_ = account API token" ;;
-              cfk_*) family="cfk_ = global API key" ;;
-              *) family="unrecognized prefix" ;;
-            esac
-            echo "::error::Token family: ${family}"
-            echo "::error::A current token is 53 characters: 5-char prefix + 40 body + 8-char checksum."
-            echo "::error::If the shape matches, the VALUE is dead: the token was rolled/regenerated"
-            echo "::error::after it was pasted, or a character was lost while copying."
-            echo "::error::Re-copy the token from the dashboard and re-save the secret."
-            echo "::error::Self-test: curl -s https://api.cloudflare.com/client/v4/user/tokens/verify -H \"Authorization: Bearer <TOKEN>\""
-            if [ "${#CLOUDFLARE_API_TOKEN}" != "${#trimmed}" ]; then
-              echo "::error::The stored secret has leading/trailing whitespace — re-save it without spaces or a trailing newline."
-            fi
-            echo "::error::Also confirm the token was not rolled/regenerated after it was pasted into GitHub."
+            echo "::error::The Cloudflare API rejected every form of the stored credential."
+            echo "::error::Stored length ${#CLOUDFLARE_API_TOKEN}; a current token is 53 characters"
+            echo "::error::(5-char prefix + 40 body + 8 checksum). Token family: $family."
+            head -c 400 /tmp/cf.json; echo
+            echo "::error::Self-test: curl -s https://api.cloudflare.com/client/v4/accounts -H \"Authorization: Bearer <TOKEN>\""
             echo "::error::Token page: https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
-            printf '%s' "$LAST_BODY" | head -c 400; echo
             exit 1
           fi
 
@@ -199,19 +150,30 @@ jobs:
           echo "$RESOLVED" > "$RUNNER_TEMP/cloudflare-token"
           chmod 600 "$RUNNER_TEMP/cloudflare-token"
 
-          echo "-- Pages project access"
+          echo "-- Pages project access (the permission this deploy needs)"
           code="$(api "$RESOLVED" "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator")"
           echo "   GET /accounts/\$ACCOUNT/pages/projects/doublingtimecalculator → HTTP $code"
           if [ "$code" != "200" ]; then
-            echo "::error::The token is valid but cannot access the Pages project in account $CLOUDFLARE_ACCOUNT_ID (HTTP $code)."
+            echo "::error::The credential is VALID but cannot reach the Pages project in account $CLOUDFLARE_ACCOUNT_ID (HTTP $code)."
             echo "::error::Required permission: Account → Cloudflare Pages → Edit,"
             echo "::error::with Account Resources including $CLOUDFLARE_ACCOUNT_ID."
-            echo "::error::Edit the token at https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
+            echo "::error::Editing a token KEEPS its secret value — widen the existing token"
+            echo "::error::instead of creating a new one, and no copy/paste is needed."
+            echo "::error::Token page: https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
             head -c 600 /tmp/cf.json; echo
             exit 1
           fi
 
-          echo "✅ token verified — Pages project reachable"
+          echo "-- zone access (only needed to manage DNS records)"
+          code="$(api "$RESOLVED" "/zones?name=doublingtimecalculator.net")"
+          echo "   GET /zones → HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::This credential cannot read the zone."
+            echo "::warning::Add Zone → DNS → Edit (zone: doublingtimecalculator.net) only if the"
+            echo "::warning::workflow ever has to create the CNAME record itself."
+          fi
+
+          echo "✅ credential verified — Pages project reachable"
 
       - name: Deploy
         run: |
