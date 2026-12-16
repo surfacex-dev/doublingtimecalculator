@@ -32,7 +32,7 @@
   "packageManager": "pnpm@11.1.1",
   "scripts": {
     "dev": "astro dev",
-    "prebuild": "tsx scripts/gen-cheat-sheet.ts",
+    "prebuild": "tsx scripts/gen-cheat-sheet.ts && tsx scripts/lib/write-env.ts",
     "build": "astro build",
     "postbuild": "pagefind --site dist && node scripts/transpile-pagefind.mjs && tsx scripts/write-indexnow-key.ts",
     "preview": "astro preview",
@@ -57,7 +57,8 @@
     "check-content": "tsx scripts/check-content.ts",
     "refresh-audit": "tsx scripts/refresh-audit.ts",
     "check-numbers": "tsx scripts/check-numbers.ts",
-    "gen-cheat-sheet": "tsx scripts/gen-cheat-sheet.ts"
+    "gen-cheat-sheet": "tsx scripts/gen-cheat-sheet.ts",
+    "setup-domain": "tsx scripts/setup-custom-domain.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.1",
