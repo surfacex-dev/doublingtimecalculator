@@ -62,14 +62,14 @@ PUBLIC_ADSENSE_SLOT_SIDEBAR=2 PUBLIC_ADSENSE_SLOT_INCONTENT=3 pnpm build
 
 | 组 | 查什么 | 本站当前状态 |
 |---|---|---|
-| A 资格与所有权 | 自有域名(非 pages.dev)、所有权信号(关于/联系页真实内容) | ⚠️ **域名未注册**——这是当前最大的 Blocker,见下 |
+| A 资格与所有权 | 自有域名(非 pages.dev)、所有权信号(关于/联系页真实内容) | ⚠️ **根域 CNAME 未设置**——Pages 自定义域还差最后一条 DNS 记录,见下 |
 | B 内容质量 | 篇数 ≥15、原创性、深度、时效、语言一致性、分类全非空 | ✅ 29 篇英文 MDX(~19.9k 词),4 个分类均非空 |
 | C 技术与抓取 | 零死链、build 全绿、sitemap 200、无登录墙、robots.txt 不挡 `Mediapartners-Google`/`AdsBot-Google` | ✅ `pnpm check-links` + `check-sitemap` + `check-numbers` 三道门禁在 CI 里;robots.txt 默认放行 |
 | D 体验与信任 | 导航可达、无欺骗性交互、内链健康 | ✅ 页脚有 Privacy choices 撤回入口;无弹窗无拦截 |
 | E 隐私与合规 | 隐私页广告 cookie 披露完好、儿童向判定、素材版权 | ✅ 披露段落为 AdSense 强制条款原文;本站非儿童向 |
 | F 申请时机 | 排名未稳可申请但过审后缓开广告、被拒复审先要拒因 | ⚠️ 尚未上线,无可提交域名 |
 
-**当前唯一的 Blocker**:`doublingtimecalculator.net` 这个域名在公网 DNS 里**尚未注册**(RDAP 查询返回 404,MX/NS 均 NXDOMAIN)。所有 canonical、sitemap、`llms.txt`、IndexNow 推送和 AdSense 申请都指向一个解析不了的域名。域名注册 + Cloudflare Pages 自定义域绑定完成之前,申请会被直接拒。
+**当前唯一的 Blocker**:`doublingtimecalculator.net` 已注册并接入 Cloudflare(NS 指向 Cloudflare,邮件路由已通),但**根域还缺一条 CNAME 记录**指向 `doublingtimecalculator.pages.dev`——Pages 不会自动为根域创建它。这条记录补上之前,主域解析不了,所有 canonical、sitemap、`llms.txt`、IndexNow 推送和 AdSense 申请都指向一个打不开的地址。补法见 `docs/deployment.md` 的「根域 CNAME 记录」一节(Dashboard 点两下,或用带 DNS:Edit 的 token 跑 `pnpm setup-domain`)。
 
 另一个必须先解决的小事:联系邮箱 `support@doublingtimecalculator.net` 目前是占位值,域名注册后要换成真实可收信的邮箱,否则隐私政策里的联系渠道就是假的,GDPR 与 AdSense 审核都会卡。
 

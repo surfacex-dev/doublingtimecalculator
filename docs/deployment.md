@@ -6,19 +6,55 @@
 
 ---
 
-## 🚨 上线前的头号阻塞：域名未注册
+## 当前部署状态
 
-**`doublingtimecalculator.net` 目前在公网 DNS 中没有注册记录**（MX / NS / SOA
-全部 NXDOMAIN，RDAP 返回 404）。这意味着：
+| 项目 | 状态 |
+|---|---|
+| 域名注册 | ✅ 已注册（Spaceship），NS 已指向 Cloudflare |
+| Cloudflare zone | ✅ active |
+| Pages 项目 `doublingtimecalculator` | ✅ 已创建并部署 |
+| 线上地址 | `https://doublingtimecalculator.pages.dev` |
+| 邮件路由 | ✅ 已启用，`support@` → `zwjsoft@gmail.com` 转发规则已生效 |
+| Google 统计 | ✅ GTM 容器 `GTM-W77VQDGG`（容器内已配 GA4） |
+| **自定义域 DNS** | ❌ **缺 CNAME 记录——最后一步** |
 
-- `support@doublingtimecalculator.net` 这样的联系邮箱**收不到信**——域名不存在，
-  邮件无法投递；
-- AdSense / GSC 的站点所有权验证无法完成；
-- 一切 canonical / sitemap URL 指向一个还没被接管的域名。
+### 🚨 最后一步：根域 CNAME 记录
 
-**所以第一步不是部署，是注册域名。** 完整清单见 [`docs/roadmap.md`](./roadmap.md)
-第一条。在域名注册并把 NS 指向 Cloudflare 之前，可以先用 `*.pages.dev` 临时域名
-跑通部署流程，但**不要**把临时域名当正式站上线（Google 会先收录临时域名）。
+Cloudflare Pages 的自定义域需要 zone 里有一条指向 `doublingtimecalculator.pages.dev`
+的 CNAME。**Pages 不会自动创建根域的这条记录**（子域才会），所以域名当前停在
+`pending`，Pages API 报的是：
+
+```
+verification_data.error_message = "CNAME record not set"
+```
+
+两种补法，任选其一：
+
+**A. Dashboard 点两下（最快）**
+
+1. [Dash → doublingtimecalculator.net → DNS → Records](https://dash.cloudflare.com)
+2. Add record → Type `CNAME` → Name `@` → Target `doublingtimecalculator.pages.dev`
+   → Proxy status **Proxied** → Save
+3. 再加一条：Type `CNAME` → Name `www` → Target 同上 → Proxied → Save
+
+**B. 用 API Token 跑脚本（可重复执行）**
+
+需要一把带 **Zone → DNS → Edit** 的 API Token：
+
+```bash
+export CLOUDFLARE_API_TOKEN=<token>
+export CLOUDFLARE_ACCOUNT_ID=e8fff1e331e1c60adb6a2c5d666283af
+pnpm setup-domain
+```
+
+脚本会注册域名、创建缺失的 CNAME，并打印每一步的结果；已有记录指向别处时它
+**只报告不覆盖**。
+
+> wrangler 的 OAuth token 拿不到 DNS 权限——它的 scope 列表里只有 `zone:read`，
+> 没有 `dns:write`。所以必须单独建一把 API Token。
+
+CNAME 建好后，证书签发 + DNS 传播通常几分钟。`pnpm setup-domain` 可以反复跑，
+看状态从 `pending` 变成 `active`。
 
 ---
 

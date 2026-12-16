@@ -31,10 +31,17 @@ content corpus and fails the build on any disagreement.
 
 Ordered by how much each one is worth, not by how hard it is.
 
-### 1. Get the domain live
-The site cannot serve traffic until `doublingtimecalculator.net` is registered and pointed at
-Cloudflare Pages. Until then the canonical URLs, the sitemap, `llms.txt`, the IndexNow
-submissions and the AdSense application all point at nothing. **This blocks everything else.**
+### 1. Point the domain at Cloudflare Pages
+The site is deployed and serving on `doublingtimecalculator.pages.dev`. The domain
+`doublingtimecalculator.net` is registered, its NS records point at Cloudflare, and the mail
+routing is live — `support@doublingtimecalculator.net` forwards to `zwjsoft@gmail.com`.
+
+What is missing is one DNS record: a CNAME from the root domain to
+`doublingtimecalculator.pages.dev`. Cloudflare Pages does not create it for the root domain,
+so the custom domain sits at `pending` until it exists. Until then the canonical URLs, the
+sitemap, `llms.txt`, the IndexNow submissions and the AdSense application all point at
+nothing. **This blocks everything else.** Two clicks in the dashboard, or
+`pnpm setup-domain` with a DNS-scoped API token — see `docs/deployment.md`.
 
 Also required before AdSense review: a real, monitored contact mailbox (the current value is a
 placeholder — see `src/config/site.ts`).
