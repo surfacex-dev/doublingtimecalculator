@@ -1,5 +1,8 @@
 # Doubling Time Calculator
 
+[![CI](https://github.com/surfacex-dev/doublingtimecalculator/actions/workflows/ci.yml/badge.svg)](https://github.com/surfacex-dev/doublingtimecalculator/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 > The exact doubling-time formula, Rule of 72, Rule of 70 and Rule of 69.3 side by side — with the error of each shortcut, inflation-adjusted results, and a printable cheat sheet.
 
 **doublingtimecalculator.net** — a static Astro 7 site where every number on
@@ -10,6 +13,10 @@ differently in two places.
 🌐 **Live site** → https://doublingtimecalculator.net
 📄 **Cheat sheet (PDF)** → https://doublingtimecalculator.net/cheat-sheet/
 🔢 **Methodology** → https://doublingtimecalculator.net/guides/methodology/
+
+The calculation module is public. If you think a number on the site is wrong,
+[read the source](https://github.com/surfacex-dev/doublingtimecalculator/blob/main/src/lib/doubling.ts)
+and check it against your own spreadsheet.
 
 ---
 

@@ -39,11 +39,20 @@ export interface SiteConfig {
     reddit?: string;
   };
   /**
-   * Canonical URLs about the GAME (Steam page, official site, Wikipedia entry…).
-   * Emitted as Organization JSON-LD `sameAs` — helps Google / AI engines link
-   * this wiki to the game's knowledge-graph entity.
+   * Canonical profiles this site belongs to (source repository, official
+   * profiles, reference pages…). Emitted as Organization JSON-LD `sameAs` —
+   * helps Google / AI engines link this site to its knowledge-graph entity.
    */
   sameAs?: string[];
+  /**
+   * Public source repository.
+   *
+   * The calculation module is the whole credibility of a finance calculator:
+   * a reader who can open src/lib/doubling.ts and check the formula is worth
+   * more than any claim of accuracy. The footer links here, and the README
+   * links back to the site, so the two reinforce each other.
+   */
+  repoUrl?: string;
   game: {
     /** Full game name. */
     name: string;
@@ -88,7 +97,8 @@ export const site: SiteConfig = {
   social: {
     official: 'https://doublingtimecalculator.net',
   },
-  sameAs: [],
+  sameAs: ['https://github.com/surfacex-dev/doublingtimecalculator'],
+  repoUrl: 'https://github.com/surfacex-dev/doublingtimecalculator',
   // Framework compatibility: BaseLayout reads site.game.name. Repurposed as
   // the subject descriptor — no game-specific meaning remains.
   game: {

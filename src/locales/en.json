@@ -370,6 +370,7 @@
     "embed": "Embed calculator",
     "embedDesc": "Free widget for your site",
     "privacyChoices": "Privacy choices",
-    "cheatSheet": "Cheat sheet (PDF)"
+    "cheatSheet": "Cheat sheet (PDF)",
+    "sourceCode": "Source code on GitHub"
   }
 }
