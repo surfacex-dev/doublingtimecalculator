@@ -18,7 +18,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: indexnow-${{ github.event.workflow_run.head_branch || github.ref_name }}
+  # Keyed by event as well as branch: a manual dispatch must never be
+  # cancelled by the automatic trigger racing it (and vice versa).
+  group: indexnow-${{ github.event.workflow_run.head_branch || github.ref_name }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:
