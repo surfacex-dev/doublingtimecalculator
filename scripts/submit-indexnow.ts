@@ -48,6 +48,7 @@ interface CliOptions {
   waitForDeploy: string | null;
   waitForKey: boolean;
   waitSeconds: number;
+  skipIfNotDeployed: boolean;
 }
 
 function usage(): string {
@@ -63,6 +64,11 @@ function usage(): string {
     '  --wait-for-deploy <sha> Wait until Cloudflare serves this exact Git SHA.',
     '  --wait-seconds <n>    Max wait time (default: 300).',
     '  --dry-run             Print URLs without sending an IndexNow request.',
+    '  --skip-if-not-deployed',
+    '                       Exit 0 with a warning instead of failing when the',
+    '                       deployment (or the key file) is not live yet. Use in',
+    '                       unattended runs where "not deployed yet" is a',
+    '                       normal, temporary state and not an error.',
   ].join('\n');
 }
 
@@ -73,6 +79,7 @@ function parseArgs(argv: string[]): CliOptions {
     waitForDeploy: null,
     waitForKey: false,
     waitSeconds: DEFAULT_WAIT_SECONDS,
+    skipIfNotDeployed: false,
   };
 
   for (let index = 0; index < argv.length; index += 1) {
@@ -80,6 +87,7 @@ function parseArgs(argv: string[]): CliOptions {
     if (arg === '--') continue;
     if (arg === '--dry-run') options.dryRun = true;
     else if (arg === '--wait-for-key') options.waitForKey = true;
+    else if (arg === '--skip-if-not-deployed') options.skipIfNotDeployed = true;
     else if (arg === '--wait-for-deploy') options.waitForDeploy = argv[++index] ?? null;
     else if (arg === '--site') options.site = argv[++index] ?? null;
     else if (arg === '--wait-seconds') {
@@ -215,16 +223,17 @@ async function waitForDeployment(
   siteOrigin: string,
   expectedSha: string,
   waitSeconds: number,
-): Promise<void> {
+): Promise<boolean> {
   const deadline = Date.now() + waitSeconds * 1_000;
 
   while (true) {
     const liveSha = await deployedCommit(siteOrigin);
-    if (liveSha?.toLowerCase() === expectedSha.toLowerCase()) return;
+    if (liveSha?.toLowerCase() === expectedSha.toLowerCase()) return true;
     if (Date.now() >= deadline) {
-      throw new Error(
-        `Production deployment did not reach ${expectedSha} within ${waitSeconds}s (live: ${liveSha ?? 'unavailable'}).`,
+      console.warn(
+        `[IndexNow] Production deployment did not reach ${expectedSha} within ${waitSeconds}s (live: ${liveSha ?? 'unavailable'}).`,
       );
+      return false;
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
   }
@@ -239,15 +248,16 @@ async function keyIsLive(siteOrigin: string, key: string): Promise<boolean> {
   }
 }
 
-async function waitForLiveKey(siteOrigin: string, key: string, waitSeconds: number): Promise<void> {
+async function waitForLiveKey(siteOrigin: string, key: string, waitSeconds: number): Promise<boolean> {
   const deadline = Date.now() + waitSeconds * 1_000;
 
   while (true) {
-    if (await keyIsLive(siteOrigin, key)) return;
+    if (await keyIsLive(siteOrigin, key)) return true;
     if (Date.now() >= deadline) {
-      throw new Error(
-        `IndexNow key file is not live at ${siteOrigin}/${indexNowKeyFileName(key)} after ${waitSeconds}s. Ensure .indexnow-key (or legacy INDEXNOW_KEY) is available to the production build and redeploy.`,
+      console.warn(
+        `[IndexNow] Key file is not live at ${siteOrigin}/${indexNowKeyFileName(key)} after ${waitSeconds}s.`,
       );
+      return false;
     }
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));
   }
@@ -294,7 +304,23 @@ async function main(): Promise<void> {
     console.log(
       `[IndexNow] Waiting for production deployment ${options.waitForDeploy}…`,
     );
-    await waitForDeployment(siteOrigin, options.waitForDeploy, options.waitSeconds);
+    const deployed = await waitForDeployment(
+      siteOrigin,
+      options.waitForDeploy,
+      options.waitSeconds,
+    );
+    if (!deployed) {
+      if (options.skipIfNotDeployed) {
+        console.warn(
+          '[IndexNow] The new commit is not live yet — skipping the submission. ' +
+            'Nothing was announced to search engines.',
+        );
+        return;
+      }
+      throw new Error(
+        `Production deployment did not reach ${options.waitForDeploy} within ${options.waitSeconds}s.`,
+      );
+    }
   }
 
   const urls = siteOrigin ? await collectRemoteUrls(siteOrigin) : collectLocalUrls();
@@ -330,7 +356,18 @@ async function main(): Promise<void> {
   if (siteOrigin) {
     if (options.waitForKey) {
       console.log(`[IndexNow] Waiting for ${keyLocation} to become live…`);
-      await waitForLiveKey(siteOrigin, key, options.waitSeconds);
+      const keyLive = await waitForLiveKey(siteOrigin, key, options.waitSeconds);
+      if (!keyLive) {
+        if (options.skipIfNotDeployed) {
+          console.warn(
+            '[IndexNow] The key file is not live yet — skipping the submission.',
+          );
+          return;
+        }
+        throw new Error(
+          `IndexNow key file is not live at ${keyLocation} after ${options.waitSeconds}s. Ensure .indexnow-key (or legacy INDEXNOW_KEY) is available to the production build and redeploy.`,
+        );
+      }
     } else if (!(await keyIsLive(siteOrigin, key))) {
       throw new Error(
         `IndexNow key file is not live at ${keyLocation}. Deploy the build with the same .indexnow-key (or legacy INDEXNOW_KEY) first.`,

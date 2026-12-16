@@ -2,10 +2,13 @@ name: IndexNow
 
 on:
   workflow_run:
-    # Trigger off the DEPLOY workflow, not CI: only a finished deploy makes
-    # the new sitemap and key file live, and waiting for that here is what
-    # keeps the submission from announcing URLs that are not online yet.
-    workflows: [Deploy]
+    # Trigger off CI, not Deploy. "Is the new commit live?" is answered by
+    # the deploy marker the build writes (/.well-known/…-deploy.txt), and
+    # the submit step below waits for that marker — so the submission
+    # depends on the DEPLOYED STATE, not on one workflow's exit code.
+    # Chaining off Deploy meant a Deploy that failed for an unrelated
+    # reason (e.g. a rotated API token) silently skipped the submission.
+    workflows: [CI]
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -35,7 +38,7 @@ jobs:
        github.event.workflow_run.event == 'push' &&
        github.event.workflow_run.head_branch == 'main')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
@@ -117,7 +120,14 @@ jobs:
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             pnpm submit-indexnow -- --site "$SITE_URL" --wait-for-key
           else
+            # Automatic run: wait for the deploy marker to show this exact
+            # commit. "Not deployed yet" is a normal transient state (the
+            # deploy may still be running, or may have failed for an
+            # unrelated reason), so it exits 0 with a warning instead of
+            # turning the whole pipeline red. Nothing is announced to
+            # search engines in that case.
             pnpm submit-indexnow -- --site "$SITE_URL" \
               --wait-for-deploy "$DEPLOY_SHA" --wait-for-key \
-              --wait-seconds 150
+              --skip-if-not-deployed \
+              --wait-seconds 420
           fi

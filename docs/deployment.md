@@ -330,11 +330,18 @@ wrangler pages deploy dist --project-name=doublingtimecalculator
    生成 `dist/.well-known/doublingtimecalculator-deploy.txt`。这个文件不进
    sitemap，只用于证明**当前 Git commit 已经真正上线**，避免自动任务误读上一次
    部署的 sitemap。
-4. `.github/workflows/indexnow.yml` 在 **Deploy workflow 成功之后**自动：
+4. `.github/workflows/indexnow.yml` 在 **CI workflow 成功之后**自动：
    读取 `.indexnow-key`（或 `wrangler.toml` 的 `INDEXNOW_KEY`）→ 站点地址从
    `wrangler.toml` 或 `src/config/site.ts` 的 `domain` 推导 → 等生产站
    `/.well-known/doublingtimecalculator-deploy.txt` 匹配当前 commit → 校验
    `/<key>.txt` → 读取生产 sitemap → 只提交已上线的 URL（429 / 5xx 短暂重试）。
+
+   触发源是 CI 而不是 Deploy，原因是「线上是否已更新」由**部署标记文件本身**
+   回答，而不是由某个工作流的退出码回答：Deploy 若因凭据等无关原因失败，
+   挂在它后面的提交任务会被整段跳过；而标记文件是构建期产物，只有真正部署
+   成功才会更新。等不到标记时使用 `--skip-if-not-deployed`：这是「还没上线」
+   的正常暂态，脚本退出 0 并给出 warning，不会把流水线标红，也不会向搜索
+   引擎提交任何 URL。
 
 手工检查而不发送请求：
 
