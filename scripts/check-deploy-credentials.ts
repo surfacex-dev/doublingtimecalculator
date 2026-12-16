@@ -16,9 +16,11 @@
  *   An ACCOUNT token (`cfat_` prefix) is rejected there with
  *   `{"code":1000,"message":"Invalid API Token"}` / HTTP 401 even though it
  *   works perfectly on `/accounts`. Treating that 401 as "the token is dead"
- *   sends you chasing a token that was never broken. This script probes
- *   `/accounts` first for account tokens and only uses `/user/tokens/verify`
- *   for user tokens.
+ *   sends you chasing a token that was never broken. Cloudflare documents
+ *   the account-level counterpart explicitly: "The /user/tokens/verify
+ *   endpoint only verifies user API tokens. Use the account endpoint for
+ *   Account API tokens" — `GET /accounts/<id>/tokens/verify`. This script
+ *   picks the right endpoint for the token family and uses it.
  *
  * [USAGE]:
  *   pnpm check-deploy-credentials -- <path-to-token-file>
@@ -77,20 +79,28 @@ function readFromEnvFile(file: string): string {
   return value.replace(/^["']/, '').replace(/["']$/, '').trim();
 }
 
-async function probe(token: string, probe: Probe): Promise<{ status: number; body: string }> {
+async function probe(
+  token: string,
+  probe: Probe,
+): Promise<{ status: number; body: string; label: string; proves: string }> {
   let lastError = '';
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const response = await fetch(`${API_BASE}${probe.url}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      return { status: response.status, body: await response.text() };
+      return {
+        status: response.status,
+        body: await response.text(),
+        label: probe.label,
+        proves: probe.proves,
+      };
     } catch (error) {
       lastError = error instanceof Error ? error.message : String(error);
       await new Promise((resolve) => setTimeout(resolve, 1200 * attempt));
     }
   }
-  return { status: 0, body: lastError };
+  return { status: 0, body: lastError, label: probe.label, proves: probe.proves };
 }
 
 function cloudflareCode(body: string): string {
@@ -139,6 +149,35 @@ async function main(): Promise<void> {
   let accountOk = false;
   let pagesOk = false;
   const failures: string[] = [];
+
+  // Verify with the endpoint that matches the token family. Cloudflare:
+  // "The /user/tokens/verify endpoint only verifies user API tokens. Use
+  // the account endpoint for Account API tokens."
+  const verifyPath = token.startsWith('cfat_')
+    ? `/accounts/${ACCOUNT_ID}/tokens/verify`
+    : '/user/tokens/verify';
+  const verify = await probe(token, {
+    label: 'token verify',
+    url: verifyPath,
+    proves: 'the credential is active',
+  });
+  console.log(`  ${String(verify.status).padEnd(4)} ${verify.label.padEnd(18)} ${verify.proves}`);  if (verify.status !== 200) {
+    console.log(`       → ${cloudflareCode(verify.body)}`);
+    console.log('');
+    console.log('❌ The credential itself is rejected. It is expired, revoked, or invalid.');
+    console.log('   Re-copy it from the Cloudflare dashboard and try again.\n');
+    process.exit(1);
+  }
+  try {
+    const parsed = JSON.parse(verify.body) as { result?: { status?: string; id?: string } };
+    const info = parsed.result;
+    if (info?.status) {
+      console.log(`       → status: ${info.status}${info.id ? ` (id ${info.id})` : ''}`);
+    }
+  } catch {
+    /* the status line is a nicety, not a requirement */
+  }
+  console.log('');
 
   for (const item of PROBES) {
     const { status, body } = await probe(token, item);

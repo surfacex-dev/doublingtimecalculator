@@ -150,6 +150,21 @@ jobs:
           echo "$RESOLVED" > "$RUNNER_TEMP/cloudflare-token"
           chmod 600 "$RUNNER_TEMP/cloudflare-token"
 
+          echo "-- token status (Cloudflare documents a per-family verify endpoint:"
+          echo "   /user/tokens/verify for user tokens, /accounts/<id>/tokens/verify for account tokens)"
+          case "$RESOLVED" in
+            cfat_*) verify_path="/accounts/$CLOUDFLARE_ACCOUNT_ID/tokens/verify" ;;
+            *) verify_path="/user/tokens/verify" ;;
+          esac
+          code="$(api "$RESOLVED" "$verify_path")"
+          echo "   GET $verify_path → HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::The credential is not active (HTTP $code)."
+            head -c 400 /tmp/cf.json; echo
+            echo "::error::Token page: https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
+            exit 1
+          fi
+
           echo "-- Pages project access (the permission this deploy needs)"
           code="$(api "$RESOLVED" "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator")"
           echo "   GET /accounts/\$ACCOUNT/pages/projects/doublingtimecalculator → HTTP $code"
