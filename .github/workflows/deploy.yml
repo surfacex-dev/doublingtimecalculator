@@ -166,6 +166,18 @@ jobs:
               head40="yes"
             fi
             echo "::error::Shape fingerprint: [${sig# }] first-char=${fclass} odd-chars=[${odd% }] first-40-are-token-like=${head40}"
+            case "$CLOUDFLARE_API_TOKEN" in
+              cfut_*) family="cfut_ = user API token" ;;
+              cfat_*) family="cfat_ = account API token" ;;
+              cfk_*) family="cfk_ = global API key" ;;
+              *) family="unrecognized prefix" ;;
+            esac
+            echo "::error::Token family: ${family}"
+            echo "::error::A current token is 53 characters: 5-char prefix + 40 body + 8-char checksum."
+            echo "::error::If the shape matches, the VALUE is dead: the token was rolled/regenerated"
+            echo "::error::after it was pasted, or a character was lost while copying."
+            echo "::error::Re-copy the token from the dashboard and re-save the secret."
+            echo "::error::Self-test: curl -s https://api.cloudflare.com/client/v4/user/tokens/verify -H \"Authorization: Bearer <TOKEN>\""
             if [ "${#CLOUDFLARE_API_TOKEN}" != "${#trimmed}" ]; then
               echo "::error::The stored secret has leading/trailing whitespace — re-save it without spaces or a trailing newline."
             fi

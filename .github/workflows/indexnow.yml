@@ -7,6 +7,12 @@ on:
     # keeps the submission from announcing URLs that are not online yet.
     workflows: [Deploy]
     types: [completed]
+  workflow_dispatch:
+    inputs:
+      site:
+        description: 'Site origin whose sitemap is submitted'
+        required: false
+        default: 'https://doublingtimecalculator.net'
 
 permissions:
   contents: read
@@ -98,10 +104,16 @@ jobs:
       - name: Submit production sitemap to IndexNow
         if: steps.config.outputs.enabled == 'true'
         env:
-          SITE_URL: ${{ steps.config.outputs.site_url }}
+          SITE_URL: ${{ github.event.inputs.site || steps.config.outputs.site_url }}
           INDEXNOW_KEY: ${{ steps.config.outputs.indexnow_key }}
           DEPLOY_SHA: ${{ github.event.workflow_run.head_sha }}
-        run: >-
-          pnpm submit-indexnow -- --site "$SITE_URL"
-          --wait-for-deploy "$DEPLOY_SHA" --wait-for-key
-          --wait-seconds 150
+        run: |
+          # A manual dispatch has no deploy SHA to wait for: the live sitemap
+          # only lists URLs that are already online, so submitting it is safe.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            pnpm submit-indexnow -- --site "$SITE_URL" --wait-for-key
+          else
+            pnpm submit-indexnow -- --site "$SITE_URL" \
+              --wait-for-deploy "$DEPLOY_SHA" --wait-for-key \
+              --wait-seconds 150
+          fi
