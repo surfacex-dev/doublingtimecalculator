@@ -15,7 +15,7 @@ import { describe, expect, test } from 'vitest';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const changelog = readFileSync(join(root, 'CHANGELOG.md'), 'utf8');
-const REPO = 'https://github.com/PNGTRID/AnvilWiki/';
+const REPO = 'https://github.com/surfacex-dev/doublingtimecalculator/';
 
 describe('CHANGELOG release contract', () => {
   test('first version section is [Unreleased] — a release must never swallow it', () => {
@@ -32,7 +32,9 @@ describe('CHANGELOG release contract', () => {
 
   test('every released version section has a reference link', () => {
     const versions = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\]/gm)].map((m) => m[1]);
-    expect(versions.length).toBeGreaterThan(5);
+    // One released version is a valid first release; the contract is that every
+    // version section carries a reference link, not that there are many.
+    expect(versions.length).toBeGreaterThan(0);
     for (const v of versions) {
       expect(changelog, `version ${v} has no [${v}]: reference link`).toContain(`[${v}]: ${REPO}`);
     }

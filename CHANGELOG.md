@@ -1,11 +1,52 @@
-# Changelog
-
-All notable changes to AnvilWiki are documented here.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
-
 ## [Unreleased]
+
+## [0.1.0] — 2026-12-16
+
+First public release of doublingtimecalculator.net.
+
+### Added
+
+- **Single shared calculation module** (`src/lib/doubling.ts`) — exact
+  doubling time (discrete and continuous), Rule of 72 / 70 / 69.3 with signed
+  error, required-rate inversion, APR semantics (nominal rate credited m
+  times a year, with the effective annual rate shown), inflation-adjusted
+  real doubling time via `ln(2) / (m·ln(1 + r/m) − ln(1 + i))`, and the
+  doubling-sequence helpers.
+- **Calculator widget** — rate and sequence modes, step-by-step derivation,
+  shareable URLs, saved-scenario comparison, CSV export, and an embeddable
+  variant served from `/embed/`.
+- **Content** — 29 MDX pages across `guides/`, `rules/`, `scenarios/` and
+  `tools/` (~19.9k words), including the Rule-of-72 family guide with the
+  optimal-numerator curve and a student-facing page.
+- **Legal pages** — privacy, cookies, terms, disclaimer, advertising
+  disclosure, copyright, about and contact, driven by a single registry
+  (`src/config/legal.ts`), plus a "Privacy choices" control that lets a
+  visitor withdraw consent.
+- **Printable cheat sheet** — a 3-page A4 PDF generated from the same
+  calculation module by `scripts/gen-cheat-sheet.ts`, with a matching
+  browser page at `/cheat-sheet/`.
+- **Quality gates** — a numeric audit (`pnpm check-numbers`) that re-derives
+  all 537 table cells in the MDX corpus from the shared module, wired into
+  CI alongside lint, typecheck, tests, content lint, link audit and i18n
+  coverage.
+
+---
+
+## Earlier history (AnvilWiki template)
+
+The sections below predate this repository's rewrite. They are kept for
+provenance: this project was forked from the AnvilWiki game-wiki template and
+inherited its release log. Nothing below describes doublingtimecalculator.net.
+
+### Fixed
+
+- Inflation adjustment previously ran Fisher first and then split the period
+  over, overstating the real doubling time by ~4% at monthly compounding.
+  The nominal balance is now deflated directly.
+- `calculateDoubling` returned a period count rather than years, so monthly
+  compounding displayed months in a field labelled years.
+
+
 
 ### Added
 
@@ -15,7 +56,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **refresh-audit 扩扫教程集合——补 43 篇时代后的保鲜盲区（PR #121 后续）**：`scripts/refresh-audit.ts` 的 BASE 写死 `src/content/wiki`，教程集合（10 篇双语 how-to 且持续扩产）从未进过任何时效视野（11-03 夜巡确认）。新增教程扫描段：阈值 `TUTORIALS_STALE_AFTER_DAYS = 180` 落 `src/lib/content-utils.ts` 单源（常青 how-to 用比 codes 7 天/分类 90 天宽松的半年节奏，调松调紧改一个数），扫 en 侧 `.md`（zh twin 共享 updated，由 tutorials.test 双语铁律 schema 门禁保证，避免重复报对）；P1 行报「platform UI/algorithms drift」。红路径实证：阈值临时置 -1 时 10 篇全部正确开火，恢复 180 后零误报；阈值关系契约测试入 tests/content-utils.test.ts（常青地板 ≥ 分类地板 90）。AGENTS 命令表行同步。
 
-## [2.39.0] - 2026-11-01
+### 2.39.0 - 2026-11-01
 
 ### Added
 
@@ -50,7 +91,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **依赖漏洞回潮清零（44 条 → 1 条，2026-10-27 回潮批收官）**：直接升级四件——astro 7.3.2→**7.4.4**（原生修复 astro/devalue/vite/@vitest/mocker 全部告警，附带 Node 地板上抬 ≥22.23.4：engines/README 中英/deployment 三处同步，CI 的 Node 24 无感）、vitest ^4.1.12、satori ^0.33.5、sharp ^0.35.5；overrides 新钉同 major 补丁线八条——zod ^4.6.7 / fast-uri ^3.1.9 / smol-toml ^1.9.1 / source-map-js ^1.2.2 / undici ^8.12.3 / brace-expansion@1.x ^1.1.21 + @5.x ^5.0.12（双大版本线分钉）/ postcss-selector-parser@6.x ^6.1.5 + @7.x ^7.1.6（同前例），pnpm-workspace.yaml 注释载明钉线理由。**残余 1 条有意接受**：minimatch（moderate，glob 解析 DoS）仅存于 dev-only eslint/vitest 工具链，3.x 无补丁线、跨 major override 必炸 CJS 消费方——记录在案不做危险强升。**产物级回归**：八门禁全绿（493 单测/typecheck/lint/build/check-links/check-config/check-content/strict-i18n）+ demo 首页 pre/post（astro 7.3.2 vs 7.4.4）构建字节 diff 全录——仅 generator 版本号/bundle 哈希名/script 标签前空白三类，零结构变化。fork 影响：Node 地板上抬为唯一行为变更（老 Node 用户 `pnpm build` 得 astro 明确报错提示升级）；常规 merge 零迁移。
 
-## [2.38.0] - 2026-10-22
+### 2.38.0 - 2026-10-22
 
 ### Added
 
@@ -85,7 +126,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **第 35 轮 24h 审计全面修复批（双语 CLI 收尾 ×2 + getUi 只读契约硬化 + 语言提问逃生口）**：① en 表 3 处计数行（清除 demo 文章/脚手架创建/官网页删除）在 i18n 化时把单复数折叠成 `article(s)`/`file(s)`——发版横幅「脚本/非交互运行输出字节不变」的声明在这 3 行严格不成立（n=1 时输出与 i18n 前不同），现恢复与 i18n 前逐字节一致的复数处理并加契约测试钉死；② 「下一步」图标指引的陈旧手册指针：en 沿用 v2.8 手册重编号前的 "chapter 3, step 5"、zh 新翻译忠实复制成「第 3 课第 5 步」——图标更换实际在课 11（rebrand-your-site，`pnpm gen-assets`/favicon.io 两条路），en+zh 同步改指课 11；③ 语言提问拒绝语补 `--answers` 逃生口提示：交互 TTY 里整段粘贴 18 行旧答案会被语言提问逐行拒绝耗尽（fail-visible 但用户易困惑），拒绝语现直接指路正确工具——重试封顶有意不做（封顶会把粘贴场景变成后续答案静默错位，比可见循环更危险）；④ getUi 返回值深冻结：模块级缓存对象与 `en` 模块表共享嵌套引用（deepMerge 浅拷贝 base、数组按引用赋值），任一调用点就地变异会把投毒静默扩散到 en 与全部 locale 视图——现 `en`/`ja` 模块表与全部 getUi 结果（含未知 locale 路径）深冻结，变异在 strict 模块响亮 TypeError 而非静默串味（全仓 ~22 调用点已逐一核验只读，冻结契约由 i18n-smoke 契约测试钉死：深度冻结 + 变异抛错）。⚠️ ④ 初版把 `deepFreeze(ja)` 裸标识符写在 CLI 重写区域外——apply-template 对 fork 会重写 ui.ts 的 import 块并剥掉未选 locale（`ja` 被删），fork 真实构建炸 `ja is not defined` ReferenceError（demo 构建八门禁全绿盲区，CI e2e-template job 抓住；本仓「仅真实模式触发」类第四例）——改为遍历 `messages` 冻结（重写安全），并新增契约测试钉住「ui.ts 重写区域外不得引用可剥离 locale 标识符」（剥注释后扫描，`en` 豁免=每 fork 必选）。docs/apply-template.md 导语补「批量粘贴走 `--answers`」提示；test 390→394。
 
-## [2.37.0] - 2026-10-03
+### 2.37.0 - 2026-10-03
 
 ### Added
 
@@ -98,7 +139,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **codes 页保鲜第五轮补漏：title/description 月锚点跟随（en+ja）+ 门禁**（第 33 轮 24h 审计发现）：#67（ecc366b）按 EMBERFALL-2026 自身到期日（9月30日）翻过期时同步了 frontmatter/summary/正文/首页高亮四面，但 en title 仍写 "(September 2026)"、en description 仍锚定 September、ja 同两处仍写 2026年9月——与 lastModified 2026-10-01 及正文「October 1 验证」同页自相矛盾（第 23 轮正文面残留的同族新例，背离 acf46a7 先例「标题/描述/摘要同步更新到 N 码口径」，且 check-content/refresh-audit/consistency 三层门禁均不覆盖该面）。现 en+ja title/description 翻到 October/2026年10月；`tests/codes-consistency.test.ts` 新增第三组检查（title/description 出现月锚点时必须等于 lastModified 年月，缺席优雅跳过，无时钟依赖），同族漂移由纪律变红灯。
 - **第五次全项目代码审查全面修复批（工作流 28 文件分片评审 + 独立复核 10/10 确认；0 高 / 1 中 / 9 低）**：①中=**consent 字面量契约收口**——`aw-cookie-consent`/`aw:consent-accepted` 硬编码于 CookieConsent（打包模块看不见 frontmatter import）/AdsterraSlot/MobileAnchorAd（is:inline 无法 import）三组件脚本，shared-ui.ts 导出常量在 src/ 零 import、零测试钉住，fail-closed 方向=任一侧单改则同意读不到、事件永不命中、广告静默永不加载；且同步注释口径互相打架（shared-ui 说 two、CookieConsent 说 three）。新第 24 套件 `tests/consent.test.ts`（4 条）按各文件赋值形态把三处字面量钉到 canonical 导出，四处注释统一口径并指向测试。②低×9：landing.ts 删 v2.25.0 残留悬空注释（git log -L 坐实旧单行描述的复数机制不存在）；根除 `NavigationItem.order` 死字段（全仓零消费者、菜单顺序=数组顺序语义不变，接口+四值+apply-template 生成串+docs/apply-template.md「order 必填/控制排序」误导表述四面同步）；content.ts 同模块双 import 合并（`export { parseEntryId }` re-export 保留，lib/navigation.ts 依赖链不动）；getUi 非默认 locale 加模块级缓存（实测 deepMerge 12.9µs×~290 调用≈4ms/构建，量级微小，~20 个调用点全只读已逐一核验，缓存对象共享契约入注释）；删 ui.ts `t()` 死代码（23 处 import 零消费，与 getUi 结构化类型路线相悖的 unknown 返回）；`isLocaleSafe` 的 `in` 原型链判定（'toString' 也命中）改用 routing.ts `isLocale` 单源；covers.ts 封面拼 frontmatter 三处 replace 全改函数回调（字符串模式会展开标题/描述里的 `$'`/`$&`/`$1`/`$$`——`$'` 把正文拖进 frontmatter、`$$` 静默吞美元符且 build 不红，v2.7.1 apply-rewrites 同类根治，covers.test.ts 补 $ 序列不变形契约）；llms.txt 删与 site.description 双源漂移的硬编码分类枚举句（items vs item locations 已现漂移，上方 `> ${site.description}` 枚举同批分类信息零损失）；rss.xml `<language>` 改用 defaultLocale（同文件三处在用的单源，唯独它写死 'en'）。③附带：eslint ignores 补 `.zcode/**`（工作流 hub 的 .dwf.ts 草稿为 gitignored 工具态，其方言语法炸 TS parser，本地 lint 门禁误红）。test 385→390（+consent 4/+covers 1）、套件 23→24、八门禁全绿（check-links 11,848 链接）、apply-template EOF 干跑冒烟 exit 0。
 
-## [2.36.1] - 2026-09-27
+### 2.36.1 - 2026-09-27
 
 ### Fixed
 
@@ -113,7 +154,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - **生成面与站点源**：gen-assets 缓存 manifest 裸 `JSON.parse` 改 try/catch + 全量重生成降级，manifest 写入改 tmp+rename 原子替换（低-3）；新建 `scripts/lib/fonts.ts` 单源化 Noto CJK 下载 URL，从可变 main 分支钉到 release tag Sans2.004，gen-covers/gen-assets 两份重复常量合一（低-23）；gen-assets favicon.svg 的 game initial 直插 SVG `<text>` 前做 XML 转义，`&`/`<` 首字符不再产出非法 XML（低-27）；authors 注册表内部 URL `/about` 补尾斜杠 + seo.test 注册表尾斜杠门禁断言（低-15）；面包屑 JSON-LD 两处 Home item 改用 `homeUrl(locale)` 拼接 + 补尾斜杠断言（低-16）；CookieConsent 升 `z-[60]` 并以注释固化层级契约（低-24）；404 页五条英文硬编码收进 `shared.notFound*` JSON 键（en/ja 双语），组件改用键值（低-25）。
   - **workflow 与 anvil-ops 面**：content-pipeline.yml `gh issue close` 的 `|| true` 改 `|| echo "::warning::close failed — previous audit issue left open"`，close 失败不再静默（低-12）；setup.yml 补 `concurrency: { group: setup-init, cancel-in-progress: false }`，双击触发的并发 Initialize 不再竞写 `chore/init-from-template` 分支（低-13）；anvil-ops 的 insights MCP 工具不再主线程直调 `collectInsights`，改走 worker 线程 offload（新增 insights 通道），对齐 audit 工具接线（低-14）；六个 workflow 文件共 8 处 `pnpm/action-setup` 的 `version: 11.1.1` 输入删除，pnpm 版本单源化到根 package.json 的 `packageManager` 字段，`tests/workflows.test.ts` 补对齐契约防回退（低-26）。
 
-## [2.36.0] — 2026-09-23
+### 2.36.0 — 2026-09-23
 
 ### Added
 
@@ -125,7 +166,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **IndexNow 文档改为零配置主路径**：deployment、apply-template、学习手册双语 integrations/get-on-google/命令速查、PRD、`.env.example` 与 AGENTS 同步；旧 `INDEXNOW_KEY` 明确降为兼容覆盖，不再作为新站推荐配置。IndexNow 单测新增 3 条（根测试 322→325），真实 apply-template E2E 额外钉住「首次生成 → 重跑不换 key → postbuild 输出同一 `/<key>.txt`」。
 - **文档保鲜批**：docs/ads.md「Adsterra 允许这样挂吗（政策边界）」与手册课 22 enable-ads（en+zh）接入主路改写（合规三条件=广告可见/按原始尺寸/一份代码一个位；Popunder/Social Bar 属行为触发型格式不进 iframe，head 直贴段同步）；PRD §3 架构树运维脚本计数 15→16（`init-indexnow-key` 入枚举，七天文档漂移审计发现、#57 同批漏网）。
 
-## [2.35.2] — 2026-09-22
+### 2.35.2 — 2026-09-22
 
 ### Fixed
 
@@ -136,14 +177,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`tests/codes-consistency.test.ts`（第 22 套件）**：①home explore badge-list 高亮标签集 == codes 页 frontmatter active 集（en/ja 双向集合相等）——「保鲜批只轮换 codes 页不动首页高亮」从纯纪律变 CI 红灯；②codes 页正文验证日句（en "full test history for this pass is …"／ja「今回の検証日は…」）必须等于 frontmatter lastModified——「保鲜批只动 frontmatter 不动正文」同型漂移变红灯。两条契约均无时钟依赖不 flaky；验证日句缺席时优雅跳过、在而不可解析则红（对齐 refresh-audit 退化检查先例）。AGENTS 套件清单 21→22 同步。
 
-## [2.35.1] — 2026-09-21
+### 2.35.1 — 2026-09-21
 
 ### Fixed
 
 - **workflows.test 的 python 契约测试加 python3 可用性守卫**（第 22 轮 24h 只读风险审计信息级①；本轮五类高置信风险零发现）：`setup.yml [vars] python 通道行为级契约`真执行 python3，无 python3 的开发机（典型=裸 Windows）上 `spawnSync` ENOENT 使 `res.status` 为 null、五个执行型测试以费解的 `python rewrite failed:\nnull` 直接红——现以 `python3 --version` 探测，不可用则整组 skip（注释写明缘由），纯字符串契约（DEMO_VALUES↔DEMO_VAR_VALUES 漂移守卫、YAML 形状断言）不受影响照跑；CI ubuntu 恒有 python3，门禁强度零变化，仅本地体验从「红」变「明确跳过」。
 - **buildHomePreset 的 pickHref 替换按 preferred 键记忆化**（第 22 轮 24h 只读风险审计信息级②）：codes preset 有两个 "codes" 槽位（快开卡 + explore「Active codes」高亮），原实现各槽独立选「首个未占用类」——4 类全选且不含 codes 时先到的槽占住 cats[0]、后到的槽落到 cats[3]，两个 codes 槽指向不同替换页且警告重复发两遍。现同 preferred 键恒同替换页（`substituted` Map 记忆化），警告收敛为一次。`tests/apply-template.test.ts` 新增两槽一致性契约 + codes 入选基线不变契约。
 
-## [2.35.0] — 2026-09-20
+### 2.35.0 — 2026-09-20
 
 ### Changed
 
@@ -173,7 +214,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **check-config navKeys 解析加固**（低-9）：正则只收单引号（手改双引号的 fork 门禁对 nav 维度静默失效）→ 放宽 `['"]` 与 template-audit 同款；解析结果为空从真空 ✅ 改为 error 退出（对齐全仓「解析失败必须响亮」契约）。
 - **其余低级修复**：llms.txt 排序锚定 `defaultLocale`（低-4，构建机 ICU 漂移，同 content.ts:191 先例）与三个项目页条目移出 `## Handbook` 组（低-10，新增 `## Project pages`）；rewriteLocaleJson 损坏 JSON 从静默重建改 ⚠️ 告警（低-7，对齐「读不出绝不改」哲学）；clear-demo-public 删除行改 stderr 与孪生脚本对齐（低-8）；i18n-smoke 从 4 文件白名单改目录遍历+数量 sanity（低-11，新增 locale 路由文件不再漏扫描）；ListPage 描述兜底链删除永不可达尾项、空串真正回落标题（低-5）；content-pipeline.yml `gh issue create || echo` 改 `::warning::`+exit 1（低-13，evergreen 审计链断链不再无声）；setup.yml FORKER 块 `re.sub` 改 `re.subn` count==0 时 stderr ⚠️（低-15）+ clear_demo_content 输入描述改为如实表述「你的文章重跑会被保留」（低-16，v2.25.1 content-aware 行为的对齐）；anvil-ops MCP submit watchdog 超时文案补锁自救指引（超时遗留锁删除路径，worker 同 pid 陈主探测不可见）。
 
-## [2.34.0] — 2026-09-20
+### 2.34.0 — 2026-09-20
 
 ### Changed
 
@@ -188,7 +229,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **template-audit 新增 wrangler [vars] 全注册表扫描**（第 21 轮 P3）：此前只查 SITE_URL+Giscus 两键，demo GA4/Adsterra 六单元/IndexNow key 值在「跳过 apply-template 直接上线」的 fork 里零告警（demo GA4 会收走 fork 的分析数据、demo 单元 key 会渲染 demo 的广告）。现复用 `DEMO_VAR_VALUES` 逐值扫描 [vars] 活值行。
 
-## [2.33.1] — 2026-09-20
+### 2.33.1 — 2026-09-20
 
 ### Changed
 
@@ -199,7 +240,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **路线图候选池新增「Cloudflare Pages → Workers 迁移评估」条目**：2026-09-19 评估**定案暂不迁**——一票否决=Workers 的 `wrangler.toml` `[vars]` 只进 runtime 不进构建期，正中 apply-template「env 单源在构建期读取」设计与 GA/广告/评论全套 env 门控契约（ADR-003 维持 Pages 默认）；次因=Workers 自定义域要求域名 NS 托管在 Cloudflare（外部 NS 不支持）。重开触发=Cloudflare 公布 Pages 停服时间表或 Workers 支持构建期 vars；在此之前 fork 用户零动作。
 
-## [2.33.0] — 2026-09-18
+### 2.33.0 — 2026-09-18
 
 ### Added
 
@@ -214,13 +255,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **fork 重跑保留自有广告单元(`public/ads/*.html` 改内容感知判定)**:demo 判定从按文件名改为按内容——文件仍含模板 demo 单元 key 才判 demo(注册表单源 `DEMO_ADSTERRA_UNIT_MARKERS`,六单元逐一核对),根治真实 fork(sandustry.top)保留标准文件名、粘贴自有广告代码后被重跑清理误删 + `template-audit` 误报残留;`setup.yml` 的 rm 清单改调新脚本 `scripts/clear-demo-public.ts`(与 apply-template 经 `isDemoPublicFileContent` 单源同规则,支持 `--dry-run`),E2E 在已配置 fork 上自动跳过;契约测试钉「清单条目 ↔ 注册表」双向覆盖。
 - **VideoObject JSON-LD 补 Google 必填字段 `description`（GSC 视频结构化数据问题根因）**：`lib/seo.ts` 的 `videoObjectJsonLd` 此前只发 name/thumbnailUrl/uploadDate/embedUrl，而 Google 视频结构化数据四必填字段是 name/**description**/thumbnailUrl/uploadDate——fork 站点凡文章带 `videos` frontmatter，GSC 即报「未填写字段 "description"」（非严重，但视频富结果资格受阻，2026-09-18 用户生产报障）。修复：函数签名加 `description`，ArticlePage 以文章 frontmatter `description`（schema 必填 40–165 字符恒存在）传入——与 `title` 取文章标题同一模式（`videos` frontmatter 是裸 ID 列表无逐视频元数据）；tests/tags.test.ts 契约钉住 description 字段。
 
-## [2.32.0] — 2026-09-17
+### 2.32.0 — 2026-09-17
 
 ### Added
 
 - **「wiki page templates」模板展示页（/landing/templates + /zh/landing/templates，en+zh 双语，SEO 布局批次 3）**：承接 roadmap 候选池记账的真实长尾需求（SimilarWeb Keyword Generator，2026-08，global，已核实：「wiki template」约 1,000/月（score 19 细分池最高相关分）、「wiki page template」约 870/月、「wiki template character」约 1,490/月——意图=用户想看「游戏 wiki 页面模板长什么样」），前置 landing.ts 拆分批（v2.31.1）已完成。页面=hero（标题自然含 "wiki page templates"/「游戏 wiki 页面模板」，副标题带搜索意图与数据）→ 六页型卡片区（每型=名称+说明+demo 真实链接+「模板要点」三条，要点措辞与 docs/content-format.md 口径一致）→ 对比页互链一句 → GitHub fork CTA（FORK_URL）+「页面怎么写」指路 first-article 课。六页型全挂 demo 真实页面（先 `ls src/content/wiki/en/` 逐条核实后落笔，零 mockup）：Boss 攻略 `/bosses/stormcaller/`（gallery 型：boss frontmatter 属性卡+封面+2–4 机制图+videos 登记→VideoObject JSON-LD）/兑换码 `/codes/all-codes/`（结构化 codes frontmatter 自动分 Active 一键复制+Expired 表格+FAQPage JSON-LD）/Tier List `/guides/weapon-tier-list/`（gameVersion 版本徽章+summary 40–60 词直答→Quick Answer+AI Overviews 候选）/新手攻略 `/guides/beginner-guide/`（画廊零 CLS 图框+Accordion/Callout+check-content 逐页体检）/装备物品 `/items/forging-materials-guide/`+`/items/emberforged-armor-set/`（双链接：Markdown 表格+StatBar）/文档中心 `/landing/docs/`（data-pagefind-body 分语言索引）。实现：新路由两页与 comparison 完全同构（LandingLayout+AdsterraSlotPair 包 TemplatesPage），新组件 `src/components/landing/TemplatesPage.astro`，新文案独立文件 `src/config/landing-templates.ts`（自带 `TemplatesPageContent` 接口+en/zh 两份+`templatesNavLabel` 导航标签——不往 landing-en/zh.ts 里加一个字，守住 v2.31.1 刚完成的拆分）；LandingLayout 导航三处（移动菜单/桌面 header/页脚）加 Templates 入口（lucide:layout-template，en "Templates"/zh "模板展示"）；页面标 `data-pagefind-body` 进全站搜索（对比页先例）；SEO title/description 精简自然含关键词+hreflang en/zh 互指；内链全部以 `/` 结尾（trailingSlash 'always'）。🚨 fork 红线三通道逐一同步：`scripts/apply-template.ts` `LANDING_PATHS` 增 `src/config/landing-templates.ts` 显式条目（新路由已被 `src/pages/landing`/`src/pages/zh/landing` 目录级条目覆盖，读现状代码核实后不加冗余）、`.github/workflows/setup.yml` rm 行同步、`scripts/e2e-apply-template.mjs` 纯净性断言补路径，`pnpm test:e2e` 真实 fork 模拟绿。全仓一致性扫描（AGENTS 第 14 条）：llms.txt 加 templates 一行（landing 层生命周期内）、README 中英快速链接表各补一行、roadmap 候选池条目标 ✅ 已交付（v2.32.0）。移动端验收（坑 60/61）：playwright resize 钳 468 故以 CDP Emulation.setDeviceMetricsOverride 强制 375px 程序断言为准——en/zh `document.scrollingElement.scrollWidth = 375`（横向零溢出），fullPage 截图双语留档 /tmp。八门禁全绿：lint/typecheck/test 274/check-config/check-content/check-i18n --strict-ui 138/138/build/check-links 11,848 链接全通。
 
-## [2.31.1] — 2026-09-17
+### 2.31.1 — 2026-09-17
 
 ### Changed
 
@@ -234,19 +275,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **第 17 轮 24h 审计三发现（commit 15c3b1c，零代码变更）**：①手册课 22 enable-ads（en+zh）Adsterra 返佣链接由裸 markdown 锚点改内联 HTML 补 `rel="sponsored nofollow"`（站内页联盟链接合规，根除 fork 随 merge 复现路径；docs/ads.md 仓库文档侧维持裸链裁决：GitHub 渲染自动 nofollow+披露块已覆盖）；②手册课 6 search-intent（en+zh）进阶指路补「泛词噪音核查」节（消 v2.31.0「不动手册避重复」裁决的指路缺口）；③PRD 更新记录 v2.31.0 行撇号笔误。
 
-## [2.31.0] — 2026-09-17
+### 2.31.0 — 2026-09-17
 
 ### Added
 
 - **挖词方法论新增「泛词噪音核查」判据（docs/sourcing.md 判决框架第一道门 + anvil-find-keywords Step 2 同步，纯文档批零代码变更）**：口径**「搜索量 ≠ 需求匹配：先验意图，再入决策表」**——高量泛词（尤其一词多义的英文短词）入决策表前必须点开实际 SERP 确认搜索意图，第一页答的不是「游戏攻略」意图的，无论量多大都不进需求轨打分，直接记【不做】并注明原因。实例钉死（SimilarWeb Keyword Generator，2026-08，global，已核实）：「wiki game」词族月搜索量约 75,590，其中 66,300 来自「wikipedia game / the wiki game / Wikipedia speedrun game」类变体——点开第一页全是「维基百科竞速」小游戏（比谁最快从一条百科词条点到另一条），搜的人不是找攻略的玩家，7.5 万/月的量零需求匹配。小节点破与第二节「意图满足度」的两种意图错位防混：**词对、供给答错**（玩家确实在找这个游戏，首页没答好）=强可做信号；**词义本就是另一件事**（搜索量属于别的市场）=量再大也不是你的需求。SKILL.md Step 2 插入同一核查动作，措辞与 sourcing.md 逐字口径对齐（标点随各文件惯例，v2.15.1 防漂移先例）+方法论文源头枚举同步+排障清单「Step 2 第 5 条」序号引用顺改第 6 条；学习手册课 5/6（SERP 判读+意图满足度）已有等价内容（五步检查表第 1 步「玩家搜这个词想解决什么」+经典错误「只看词面不看目的」），按「避免三处重复」不动手册。roadmap 候选池同步记账三条（标注数据依据与触发条件，本轮均不启动）：ja 落地面验证（「ゲーム wiki」2,390/月+「ゲーム攻略」2,050/月，SimilarWeb 2026-08 Japan；触发=日文 showcase 站或 ja 社群信号；约束=landing.ts 复杂度预算已告警，排拆分批后）/「wiki page templates」模板展示页（承接「wiki template」约 1,000/月 score 19+「wiki template character」约 1,490/月长尾，SimilarWeb 2026-08 global；排 landing.ts 拆分批后）/showcase 收录标准补「站点 README 回链 anvil.wiki」（依据=SimilarWeb 反向链接实测，anvil.wiki 全站仅 28 个引荐域且均为自动收录型目录，外链是最短板；触发=下一次投稿受理）。八门禁全绿（test 274）。
 
-## [2.30.0] — 2026-09-17
+### 2.30.0 — 2026-09-17
 
 ### Added
 
 - **对比页新增「为什么 Fandom 用户搬家」节（中英同步，只增不改）**：`comparisonPage` 接口新增顶层字段 `fandomSwitch`（title/subtitle/items×4/note，en/zh 同步，typecheck 拦漏译），渲染于核心对比表与自托管引擎表之间；现有节文案/结构/URL 零改动（保已有收录），`pageTitle`/`pageDescription` 不变。承接 Fandom 模板受限老用户的搜索意图（SimilarWeb Keyword Generator，2026-08，global，已核实：「how to create a wiki template on fandom」约 1,380/月、「templates fandom」约 610/月——数据写进节内 subtitle 作数据支撑）。四要点：①Fandom 页面模板/布局由平台固定（主题系统内改配色可行，页面骨架不可换，社区 CSS 是最接近的变通）②广告由平台运营、收益分成不可控（广告网络/版位/形式平台决定，不能接自己的 AdSense）③内容锁在 *.fandom.com 子域，无自定义域名与数据主权（外链与品牌积累记在平台域名名下，搬家=从 dump 重建）④无 AI 内容工作流（AnvilWiki 差异点自然带出：MDX 进 git、agent 起草、你审校、CI 把关，不硬销）。语气遵守对比页既有「诚实、数据支撑」基调：陈述事实与取舍、不贬损 Fandom，note 保留既有结论「大型公开社区百科 → MediaWiki 或 Fandom」（`notFor` 节零改动）。全仓一致性扫描（AGENTS 第 14 条）同步两处：README 中文快速链接行对比页枚举补「Fandom 用户搬家指南」（英文行无枚举，零改动）、llms.txt 对比页行补「plus why Fandom users switch (platform-fixed page templates, platform-run ads, no custom domain)」；其余 fandom 引用（game-selection/read-serp 的竞品判断语境）与对比页描述无关，核实无需同步。移动端目检（en/zh，375px，全域坑 60）：新节四卡片单列堆叠、文字换行正常、零横向溢出；八门禁全绿（test 274）。
 
-## [2.29.1] — 2026-09-17
+### 2.29.1 — 2026-09-17
 
 ### Added
 
@@ -259,7 +300,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **文档漂移修复批(7 天变更对照审计,零代码变更)**:①tools/anvil-ops README 状态行 1.0.2→1.0.4,并补记 submit 两道护栏——私钥安全网(文件名镜像 gitignore/全 staged 文件 64KB 头扫描/.env GSC 路径比对,staged 清单 `-z`+`core.quotePath=false` 使非 ASCII 文件名按真名筛查)与跨进程文件锁(site realpath 键控+owner pid 活性盗死锁,包 CLI/MCP/offload),此前仅 handbook 一句带过;②AGENTS Ops Toolkit 段 semver 1.0.3→1.0.4、ops 测试计数 162→169(实跑确认,该两处无门禁纯纪律);③PRD 第 10 章新增 §10.7「Adsterra 扩展位」(AdsterraSlot sandbox 契约与诚实边界/MobileAnchorAd/DEMO_PUBLIC_FILES 双通道清理——v2.26.0–v2.28.0 广告批此前正文零覆盖,仅存于更新记录表)+附录 A.2 补 6 个 `PUBLIC_ADSTERRA_SLOT_*` 变量表+A.4 示例块同步(`.env.example` v2.26.0 起已含,PRD 是落后方);④deployment.md 环境变量清单补 Adsterra 6 键+方案 B `[vars]` 改值指引补 GA/Adsterra 键名;⑤apply-template.md demo 凭据行补「重跑 value-aware 保留手改值」保证(v2.26.1 落地、v2.29.0 加固的行为此前无用户文档);⑥README 中英变现行/对比表补 Adsterra 提及、前置要求 Node.js 22+→22.13+(engines `>=22.13.0`,v2.25.0 起)。
 - **文档整理第二批(全量扫描收尾,零代码变更)**:①PRD §3 技术选型表框架行 5.x→7.x(Astro 7 迁移 v2.23.0 漏网——当时只更了 AGENTS 技术栈表与 README,PRD 版本列漏更)+正文 3 处「Astro 5」措辞去版本锚(Content Layer 行为与 7 无关),§9 prefixDefaultLocale 验证注补「迁移 7.x 重验仍成立」;②PRD/deployment 共 7 处 SITE_URL 示例旧 demo 域名 anvilquestwiki.wiki→your-domain.wiki(与 `.env.example` 对齐;CHANGELOG/specs 历史存档有意不动);③PRD 附录 A.3 补全 CF_BEACON/SPONSOR×2/GISCUS×5(至此与 `.env.example` 全量对齐)+A.4 示例块同步扩展;④断链修复 2 处(CHANGELOG [2.15.0] 条目 game-selection.md 链缺 `docs/` 前缀、ROADMAP-v1.5-v1.6 归档文件 roadmap.md 链缺 `../`);⑤docs/README+开发手册 architecture 课(en+zh)「Astro 5 六个坑」→「Astro 六个坑(5→7 迁移全重验)」;⑥handbook ai-ops(en)排障行补当前版本线 1.0.4。126 个受跟踪 md 全量相对链接校验 0 断链(校验脚本本体也踩 core.quotePath 坑,加 `-c core.quotePath=false` 重跑)。
 
-## [2.29.0] — 2026-09-16
+### 2.29.0 — 2026-09-16
 
 ### Fixed
 
@@ -269,7 +310,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **文章页头部 meta 行 flex-wrap(补录,commit 06291d5)**:徽章+分享按钮行补 `flex-wrap`,375px 下不再撑出 102px 横向溢出——横向滚动条会顶起 fixed 底部锚条使其不贴底(v2.21.0 移动批漏网)。教训:门禁与契约测试抓不到横向溢出,移动端批次验收须 ≤375px viewport 实测。
 - **astro.config extractFrontmatter 剥 UTF-8 BOM(十五轮审计 LOW)**:BOM 头 mdx 使 `^---` 失配→frontmatter 切片为空→draft/lastModified 检查静默旁路。
 
-## [2.28.0] — 2026-09-15
+### 2.28.0 — 2026-09-15
 
 ### Added
 
@@ -279,13 +320,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **致谢链接补挂**：誓言提供 GitHub 主页（lyglzhl）,五处署名升链接（README 中英 Credits 段/docs README 致谢节/landing footer credits en+zh 的 href 渲染为链接/roadmap 候选池来源标注）。
 
-## [2.27.1] — 2026-09-15
+### 2.27.1 — 2026-09-15
 
 ### Changed
 
 - **类型逃生口收敛（P2 复杂度治理第一刀,群友「誓言」外部审查报告,零行为变更）**：src/ 下 16 处 `as unknown as` 双跳断言全数根除——`getUi` 返回 `typeof en` 结构化类型本就贯通,直接 `ui.shared`/`ui.footer` 即可（ui.ts 早已导出但全仓无人使用的 `SharedUi` 类型启用）；shared-ui helper 返回 `Partial<SharedUi>`（7 个既有调用者「扁平键 + ?? 英文兜底」契约不变）；收敛过程暴露 3 处被断言掩盖的真实动态访问并修正（SiteFooter socials/legalLinks 循环键改 `keyof typeof footer` 真类型化 + `satisfies` 校验字面量；ArticlePage 主断言）；约 10 处二次断言（`as string`/`as Array<>`/`as Record<>`）一并删除；动态键访问（`nav[category]`/`overview[category]`）有意保留并归后续拆分批；新契约测试：src/ 全域 `as unknown as` 零容忍扫描（注释剥离 + 扫描量 sanity 防静默腐烂,先例：is:inline ES2018 门禁）；AGENTS Engineering Constraints 新增第 13 条「复杂度预算」+ docs/development.md 新 §6（归属层判定/核心文件体积敏感清单七文件基线/构建零 warning 常态化）；typecheck/lint/test 265 全绿,7 个代表页 dist **逐字节零漂移**实证零行为变更。
 
-## [2.27.0] — 2026-09-15
+### 2.27.0 — 2026-09-15
 
 ### Fixed
 
@@ -296,7 +337,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **构建警告清零（同报告 P3）**：① astro-icon「Failed to load icons from src/icons」——全站图标均走 `lucide:` 前缀但 `icon()` 裸调用仍会加载本地 `src/icons` 目录（不存在即 warn 一条）,新建空目录 + `.gitkeep` 消音（importDirectory 只收 `.svg`,零配置零行为变化）；② 「Entry … was not found.」——astro 的 `getEntry` 对缺失 id 返回 undefined 同时必 warn 一条,每个 fallback 页构建各贡献一条（缺翻译先 miss 再回退 en）,`getEntryWithFallback` 改 `getCollection` 建 id map 匹配（strip `.mdx` 后缀,同文件 4 个 helper 同款先例）,同一查找语义、零告警,构建日志恢复「黄条即异常」的信号质量。
 - **致谢（社区贡献首例个人署名）**：群友「誓言」（英文署名 Shiyan）提交的外部代码审查报告（2026-09-15,总评 8.5/10,全部发现经逐条核实属实）是本批 P1 修复与 roadmap 两条复杂度候选项的直接来源——落位五处：README 中英 Credits 段、docs/README 致谢节、landing footer credits（en+zh；`credits.href` 可选化 + LandingLayout 无链接条目渲染纯文本,个人署名首例）、roadmap 候选池来源标注（先例:外部扫描 issue #37）、AGENTS Status；P2 大文件复杂度治理（ArticlePage/BaseLayout/apply-template 三拆）与类型逃生口收敛（17 处 `as unknown as Record<string, any>`）按小批惯例进 roadmap 候选池,不与本批混做。
 
-## [2.26.1] — 2026-09-15
+### 2.26.1 — 2026-09-15
 
 ### Security
 
@@ -310,19 +351,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **可维护性面**：template-audit demo 清单删本地副本改 import `lib/apply-rewrites` 单一真相源（covers 9 文件此前只认 5、gallery 缺 2、DEMO_PUBLIC_FILES 零检查,「KEEP IN SYNC」注释无测试钉住形同虚设）+ 新增 public/ 残留检查段;内容感知删除三处 walker 统一 `lib/walk.ts`（全递归+稳定排序,深度语义分叉根除,kept 警告文案不变）;AdsterraSlotPair 抽取（8 组完全同 props 的 728x90+Native 对收口,landing 根页 FinalCta 位置走具名 slot）;`src/lib/shared-ui.ts` locale 取词助手收口 7 处样板（含 consent 键/事件名 canonical 定义）;零散硬编码英文 UI 文案清零（AdsterraSlot iframe title/ThemeToggle tooltip/HomePage trailer/Video 兜底,新增 `shared.themeToggleTitle`/`gameTrailer`/`watchVideo` 三键 en+ja 同步）;zh 落地页搜索加载失败提示补 `loadError` 下传（中文文案此前是死数据）;StickyBanner 关闭脚本移入 env 门控（零广告 fork 恢复零 JS）;eslint `.mjs` 纳入覆盖（实测 8→9 条规则）+ 删 flat config 下无效的 `--ext` 残留;AGENTS ops 测试计数 125→162。**测试**：根仓 235→259（+24,含 setup.yml 行为钉/authors 契约/value-aware [vars] 六条/slugifyTag 混合用例/sync-codes 未知列等）,ops 134→162（+28,私钥安全网三层各命中+不误报/ConfigParseError/raceTimeout/看门狗/互斥/code 契约等）。八门禁+E2E 真实模式+template-audit 全绿,check-links 11515 全通。
 
-## [2.26.0] — 2026-09-15
+### 2.26.0 — 2026-09-15
 
 ### Added
 
 - **Adsterra 广告接入（demo anvil.wiki 已上线）**——注册 Adsterra publisher（anvil.wiki 过审，站点 ID 6052774），6 个广告单元全建（Banner 300×250 / 728×90 / 320×50 / 160×300 / 160×600 + Native Banner，未勾 Popunder/Social Bar/Smartlink——与 AdSense 共存红线+体验取舍）。接入按 docs/ads.md 「独立文件 + iframe 隔离」权威模式：新组件 `AdsterraSlot.astro`（env 门控 `PUBLIC_ADSTERRA_SLOT_<NAME>`，空=不渲染，与 AdSense 槽同契约；iframe sandbox 四权限、省略 `allow-top-navigation` 作导航摩擦——诚实边界:`allow-same-origin`+`allow-scripts`(素材渲染硬前提)下 sandbox 非对抗恶意创意的硬边界,真隔离需独立源,docstring 与 docs/ads.md 均已载明；`hideOnMobile` 选项——固定尺寸创意在窄屏 iframe 内被裁切，移动端只出响应式 Native）。demo 挂载：wiki 文章页（`incontent-728x90` + 文末 `native-banner`，18 页）+ **手册课页**（HandbookChapter：正文后 728×90、文末 Native、目录下粘性 160×300、≥1700px 视口左右页边固定 160×600 竖幅——左右页边空槽只在超宽屏存在，fixed 恒在视野=竖幅的全部价值，断点以下隐藏永不重叠内容/不触发横向滚动条；目录+广告包进同一 `sticky top-20` 容器，防自由滚动的兄弟节点滑到已钉住的 TOC 卡下面）+ **主落地页 en/zh**（FeatureGrid 后 728×90 桌面位 + FinalCta 前 Native）+ **社群精华/对比页 en/zh**（内容顶部 728×90 桌面位 + 底部 Native）+ **文档中心三目录页 en/zh**（hub/learn/dev 仅底部 Native，纯导航页保持克制；隐私政策页有意不挂——法律/信任页放广告伤信任）；`public/ads/*.html` 六个单元页就绪（320×50 为待挂备件——移动 sticky 是模板有意排除项，StickyBanner 注释载明 bounce 理由，挂载权留给站长）。fork 安全：`public/ads/*.html` 六文件入 `DEMO_PUBLIC_FILES` 双通道清理（setup.yml rm 清单同步，apply-template.test.ts 契约测试改 basename 归一对比），`rewriteWranglerVars` 模板块补 6 条注释态 Adsterra 变量（fork 用户的 [vars] 整段重写本就抹掉 demo 值），`.env.example` 补全变量说明，法律页（LegalContent 英文版+zh 中文隐私页）广告合作伙伴披露补 Adsterra；**fork 纯净性 E2E 钉死**（落地层挂载随 LANDING_PATHS 整目录删除本就自动消失；test:e2e 新增三道断言：fork 初始化后 `public/ads/*.html` 六文件必须不存在、wrangler.toml 不得含未注释的 demo Adsterra key、fork 构建 dist 必须零广告 iframe——广告泄漏自此 CI 变红）。八门禁绿（test 235，check-links 11515 全通，build 带 Adsterra 变量实测 iframe 落地 dist）。
 
-## [2.25.1] — 2026-09-15
+### 2.25.1 — 2026-09-15
 
 ### Changed
 
 - **apply-template/setup.yml 重跑内容感知化——「Clear demo content」只删 demo 文章，用户文章保留并警告**——v2.25.0 先把删除口径诚实化（提示明示重跑会删光含用户文章），本版把行为本身收口：与 locale JSON 的 `isDemoLocaleContent` 同规则同哲学，`classifyWikiArticles`/`isDemoArticleContent` 纯函数下沉 `scripts/lib/apply-rewrites.ts`（内容标记 `DEMO_GAME_NAMES = ['Anvil Quest']`——正文提到 demo 游戏即 demo 内容；demo 路径文件被改写成用户游戏、上轮脚手架、用户自写文章一概**保留并逐个警告**）。**有意不做文件路径清单**——清单会在模板作者新增 demo 文章或 fork 用户加文时失真/误红，内容标记恰是换皮必然替换的身份。新 `scripts/clear-demo-content.ts` 给 setup.yml 零终端通道单源复用（tsx 走共享 lib，绝不自带判定副本），workflow 的 `find -name '*.mdx' -delete` 全量删除根除（步骤移到 install 后 build 前：tsx 需 node_modules，且 build 必须验证清空后的树）；CLI 提示语同步如实化（`clearDemoAssets` 拆到调用点独立计数，dry-run 口径改 "Would remove"）；E2E 新断言（用户文章重跑存活 + demo 残留被清 + 保留警告可见）+4 条新测试（marker 漂移守卫扫真实 demo 文章/判定 content-only 可翻转/win32 rel 不影响判定/setup.yml 新契约三钉），test 231→235；docs/apply-template.md 删除清单行同步。
 
-## [2.25.0] — 2026-09-14
+### 2.25.0 — 2026-09-14
 
 全项目三维代码审查（正确性/可维护性/安全性）修复批：29 项发现全修（2 高 + 13 中 + 14 低），五路并行深审 ~2 万行后逐条复核落地。新增 3 个测试套件（`routing-flags` / `landing-paths` / `home-ui`），套件清单 17→20，test 188→231。
 
@@ -355,7 +396,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **_headers 安全头补齐**——`Strict-Transport-Security: max-age=31536000`（刻意无 includeSubDomains：主域可能有本站不控制的兄弟子域，且 HSTS 一旦被浏览器缓存无法快速回滚；pages.dev 拿不到 zone 级 HSTS，`_headers` 是唯一途径）+`Permissions-Policy: camera=(), microphone=(), geolocation=()`（对 AdSense/giscus/GA4 零影响）；CSP 评估后有意不上（AdSense 脚本+giscus/YouTube iframe 需按 fork 定制白名单，严格 CSP 会静默弄挂模板用户页面）。
 - **src 站点清理**——TrendingNow 死组件删除（零引用，~55 行不可达代码）；`absoluteUrl` 收口 `siteAbsolute` 单一组装点（languageAlternates 同源）；阅读时长估算下沉 `estimateReadMinutes` 进 content-utils 可测化（幽灵 `zh`/`ko` 语言表移除，按主子标签判定 CJK，3 条测试）；`src/lib/content.ts` 补 re-export。
 
-## [2.24.0] — 2026-09-14
+### 2.24.0 — 2026-09-14
 
 ### Fixed
 
@@ -366,7 +407,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **demo 站 anvil.wiki 接入 GA4**——GA 媒体资源建于 PicBoil 账号（属性 554090475 / 网站数据流 15775651036），衡量 ID `G-X10CG7N6P6` 填入 `wrangler.toml` `[vars]`（该文件存在时是 CF Pages env 唯一真相源）。同意横幅门控实测：未点「同意」零加载（dataLayer 不存在、零请求），点「Accept」后 gtag 200 + `g/collect` page_view 204，GA 实时报告见活跃用户；zh 页同意持久化后回访不再弹横幅。fork 用户不受影响（apply-template/setup.yml 双通道仍写 `#PUBLIC_GA_ID = ""` 注释占位，demo 值不继承）。
 
-## [2.23.0] — 2026-09-14
+### 2.23.0 — 2026-09-14
 
 ### Changed
 
@@ -377,7 +418,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **同日期文章平局序根治**——demo 三文同日（08-31）时 astro 6 content layer 的基础迭代序变化洗牌了首页 Recent Updates 卡序（emberforged-armor-set ↔ forging-guide 互换实证）：排序对 `date` 平局的次序此前依赖 getCollection 内部序，跨版本不稳定。共享比较器 `newestFirst` 加 entry id 字典序 tie-break 并导出，`getEntriesByCategory` / `getRecentEntries` / `getEntriesByTag` / `rss.xml` / `llms.txt` 五处 date 排序统一收口；content-utils 增平局复现测试。
 
-## [2.22.0] — 2026-09-14
+### 2.22.0 — 2026-09-14
 
 ### Fixed
 
@@ -386,7 +427,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **inline 脚本全仓 ES2018 收口**——公告关闭脚本带着可选链进了 v2.21.0 产物（`LandingLayout` dismiss 监听用 `?.`、两处可选 catch 绑定），微信 X5/pre-13.4 Safari 内核上整段 SyntaxError、公告 × 直接失灵；契约测试当时只锚 SearchButton 单文件没接住。修复：公告/主题切换（`ThemeToggle` 可选链使老内核主题按钮同病）、FAQ aria 同步（`FaqSection`）、StickyBanner、BaseLayout no-FOUC 六处脚本全部 ES2018 化；`tests/handbook.test.ts` 新增全仓 `is:inline` 语法门禁（可选链/空值合并/可选 catch 绑定任一出现即红），处理型 `<script>`（Vite 转译）不受约束。
 - **pagefind 指纹替换收窄到模板字面量 URL**——转译脚本的 `?v=` 盲替换落进了 pagefind.js 内部正则字面量（basePath 派生的 `import.meta.url.match(/^(.*\/)pagefind.js…$/)`），`?` 在正则里是量词、注入后该正则对任何 URL 永远失配。当前 esbuild 的 `import_meta = {}` shim 使该分支不执行（零功能影响），属惰性地雷；收窄为「文件名后随反引号才注入」（对 1.5.2 六个 bundle 实证：8 个 URL 位点全后随反引号，3 个正则字面量+2 个文案串全部跳过），契约测试钉住收窄形态。
 
-## [2.21.0] — 2026-09-14
+### 2.21.0 — 2026-09-14
 
 ### Added
 
@@ -402,13 +443,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **搜索在老内核手机上从「点了没反应/没输入框」到可用、可定位（用户手机回访多轮渐进根治，每轮修好一层暴露下一层）**——第一层「弹窗打不开」：SearchButton 的 inline 脚本含 ES2020 语法（`?.`/`??`，inline 不可转译），微信 X5/旧 WKWebView 等老内核整段 SyntaxError 搜索全灭；landing 又曾把整个 SearchButton（含 `<dialog>`）包进移动端 `hidden` 容器——现代内核 showModal 靠 top layer 逃逸 display:none 子树无恙，老内核非模态回退对话框永远 0×0 不可见。修：inline 脚本重写为 ES2018 安全并**直接绑定 `[data-open-search]`**（挂 DOMContentLoaded，替代经 hidden trigger `.click()` 的双跳代理；LandingLayout 代理脚本删除）；field 变体触发按钮自带 `hidden sm:inline-flex`（<sm 隐藏，全宽搜索条本就替代它）、dialog 恒在渲染树；`#search-modal` 补 `position:fixed + 四向 inset + z-index`，无 showModal 的浏览器里 open 对话框也是可用覆盖层（原先按行内流落进 56px 头部行被压扁）；非模态回退补无 `close()` 时的 `removeAttribute('open')` 关闭路径。第二层「弹窗开了但没有输入框」：Pagefind 官方 6 个 bundle（pagefind-ui.js/pagefind.js 等）自带可选链（42 处 `?.`），老内核执行即 SyntaxError → PagefindUI 永不挂载。修：新增 `scripts/transpile-pagefind.mjs` 接入 postbuild（esbuild `target: es2018` 原地转译全部 `dist/pagefind/*.js`，import 指引/wasm/fragment 资产不动），转译后零可选链且功能实测无损；autofocus 顺带收窄到精确指针设备（手机程序化聚焦拉起软键盘，旧 iOS WebKit 会把 fixed 弹窗顶出屏外，触摸端由用户自行点输入框）。第三层「修好了也到不了手机」：v2.14 写进 `public/_headers` 的 `/pagefind/*` 一天缓存 + 7 天 stale-while-revalidate 把「索引数据」和「UI 代码 bundle」一起缓存，转译修复部署后老用户手机仍拿旧脚本最多 24 小时——改 `max-age=0, must-revalidate`；又发现 CF 区域级 Browser Cache TTL 把浏览器侧 max-age 钳到 4 小时，转译脚本再加**每部署内容指纹**：UI import（全部 HTML）与 entry/worker 引用（pagefind.js 内部字符串）统一追加 `?v=<bundle 哈希>`，任何搜索修复跨部署即时生效。配套兜底：挂载失败不再静默——dynamic import 失败时把 `search.loadError` 文案写进弹窗（新增四语键：en/ja locale JSON + landing.ts en/zh），用户看到「搜索加载失败，请刷新页面后重试」而不是神秘空框。子结果定位：Pagefind 子结果只锚**带 id 的标题**，社群精华条目 h3 原本无 id → 深处命中只能到页首，千条内容无从找起——五类条目 h3 加内容哈希稳定锚点 `hi-<section>-<djb2>`（日更前置不打漂、文本不变锚点不变），配 `scroll-mt` 分档让跳转落在粘性头部+chips 之下可见；顺带修 `processResult` 规范化给带 `#` 的 URL 追加尾斜杠、砸坏锚点跳转的隐患。契约测试钉：inline 脚本无 `?.`/`??` + 直接绑定、postbuild 转译接线 + 指纹化，防回退。
 - **landing 移动端适配修复批（手机 390×844 实测）**——① hero 文案列被终端安装命令 `<pre>`（`white-space:pre` 的 min-content=最长行）撑到 455px：grid 项缺 `min-w-0`，`section overflow-hidden` 把「Live Demo」CTA 裁出屏外，补 `min-w-0` 根治；② 微信 QR 浮卡手机端默认展开盖住约 77% 视口，改为桌面（sm+，≥640px）默认展开、手机默认收起走 pill 展开（panel 服务端即 `hidden`，无 JS 环境也不再糊脸，桌面自动展开由脚本接管的取舍已注释）；③ landing 头部 <640px 无任何导航入口（learn/dev/Highlights/GitHub/Demo 全是 `hidden sm:inline-flex`），补原生 `<details>` 移动菜单（wiki SiteHeader 同款零 JS 模式，用户反馈后定版在**品牌 logo 左侧**、面板左对齐弹出）；④ 公告条手机折 3 行推顶内容，`line-clamp-2` 钳制；⑤ 用户反馈「首页也要搜索功能」：移动端 field 搜索胶囊在 <sm 只剩 36px 小图标太隐性，头部下新增**全宽搜索条第二行**（sm:hidden，sticky 常驻，点开同一 Pagefind 对话框），header 行内的小图标入口移动端不再渲染（对话框仍常挂载）；头部移动端总高 56→104px，连带补偿全部粘性/锚点偏移——社群页 chips 条 `top-14`→`top-[6.5rem] sm:top-14`、`#daily`/`#daily-report` `scroll-mt-20`→`scroll-mt-28 sm:scroll-mt-20`、五个分区 `scroll-mt-28`→`scroll-mt-40 sm:scroll-mt-28`（chips 49px 也压在头上）、手册课正文标题 `prose-headings:scroll-mt-20`→`scroll-mt-28 lg:scroll-mt-20`。
 
-## [2.20.0] — 2026-09-13
+### 2.20.0 — 2026-09-13
 
 ### Added
 
 - **AGENTS.md 套件清单一致性测试(第 17 套件 tests/agents-consistency.test.ts)**——命令表的「N suites (a, b, …)」钉到实际 `tests/` 目录:套件增删漏更 AGENTS 即 CI 变红。计数十天漂三次(12→v2.18.0 漏更 community-digest→14→16),而 AGENTS.md 每个智能体会话都会加载,过期清单天天误导;自 #33(CHANGELOG 契约门禁)复制形态的第二个 meta 一致性门禁。AGENTS 套件计数 16→17 同步。
 
-## [2.19.0] — 2026-09-12
+### 2.19.0 — 2026-09-12
 
 ### Added
 
@@ -421,7 +462,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CHANGELOG [Unreleased] 段与 compare 指针补回（PR #30）**——v2.18.1 发版收尾提交（2bc3cea）把空头和 `[Unreleased]: compare/v2.18.1...HEAD` 指针一起删了，违反发版清单第 3 步「指针上移到新版本」要求指针常在的本意（该指针缺失已有 5 次前科）；下次发版时按清单将本段改日期标题、指针上移即可。
 - **社群日报 JSON 尾换行逐日 ping-pong 根治（第 11 轮审计发现，第 2 例实证）**——23:00 自动化裸写 `community-digest.json` 不带尾换行，人工补回后次晚又丢；三处收口：spec 写文件步骤与自动化 prompt 补「恰好一个尾换行」要求、`tests/community-digest.test.ts` 新增第 9 条契约钉死、PR #32 合并时顺带补回当日文件。
 
-## [2.18.1] — 2026-09-10
+### 2.18.1 — 2026-09-10
 
 **文档一致性修复批 + 内容日期戳 UTC→本地日修复：七天「行为 vs 文档」漂移审计全部发现当日闭环——PRD 更新记录表停更 8 版补齐、开发手册管道课接上任务选择器、发版清单补齐无门禁纪律步；顺带根治五处脚本凌晨把昨日日期写进 frontmatter 的错写。**
 
@@ -438,7 +479,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **demo codes 页 9 月保鲜第二轮（automation PR #25）**——codes 页新增 EMBERFALL-2026（en+ja 同步 lastModified），标题/摘要/「as of」日期更新到当期有效口径。
 - **docs/development.md 发版清单重排 1-8 防复发**——第 2 步补 docs/roadmap.md 版本头（曾连续 4 版漏更，PR #15）、新增「docs/PRD.md 更新记录表补一行」（注记：无门禁，漏更不报警）与 AGENTS.md Status 两步；本次发版即按新清单执行。
 
-## [2.18.0] — 2026-09-09
+### 2.18.0 — 2026-09-09
 
 **社群精华页上线（/landing/community + /zh/landing/community，每日 AI 管道供数）+ 24h 只读风险审计闭环：课程评价红线历史清理补漏、digest JSON 契约测试兜底、日报渲染 newest-N 窗口。**
 
@@ -456,7 +497,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **「每日报告」区加 newest-N 窗口(`REPORTS_VISIBLE`=14)**——日期切换功能此前把全部日报渲染成 hidden panel+option,页面 DOM 随天数线性增长;收敛到与章节区 newest-N 同一哲学,更早历史留在 JSON 供日后归档页,窗口外的速览卡片点击不跳转(优雅降级,零报错)。
 
-## [2.17.0] — 2026-09-07
+### 2.17.0 — 2026-09-07
 
 **管道生成器扩展收官：codes 同步成为 `auto-content.yml` 的第二个任务（与 import-csv 同一套八道门禁 + require-output 契约）；顺带修复跨语言 fan-out 只带首行的静默掉码缺陷。**
 
@@ -468,13 +509,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`sync-codes` 跨语言 fan-out 只带 slug 首行**——`fanOutLocales` 此前只复制该 slug 首个显式行的**一行**,多码 CSV(如 en 两行过期翻转)在没有显式行的语言页上会静默漏掉第 2..N 个码(demo 站 9 月保鲜实测踩中:en 计划 2 码、ja 只翻 1 码);改为跟随首个语言行的**整组行**(插入序首个有行语言为准,不跨语言混源),fan-out 提示带码数,测试钉多码整组/首语言为准两条;docs/content-pipeline.md 两处 fan-out 表述同步。
 
-## [2.16.1] — 2026-09-07
+### 2.16.1 — 2026-09-07
 
 ### Fixed
 
 - **`pnpm sync-codes` 24h 风险审计四项闭环**(1 Important + 3 低置信,纯加固零语义放宽):① CSV slug 含路径分隔符(`/`、`\`)或控制字符解析期即拒——原先 `/` 会在 `key.split('/')[1]` 处被静默截断,把码写进截断后命中的另一张已有页且计划标签同步失真(dry-run 实证;win32 反斜杠上跳同根因);② 混合 LF/CRLF 文件响亮中止——原先 `includes('\r\n')` 判定会把混合 EOL 整文件翻转,破坏「块外逐字节保留」承诺;③ 双引号值仅解码 `\"`/`\\`,其余转义(`\n`/`\t`/`\u…`)响亮拒绝——原先一律丢弃反斜杠误读,误读值会在触碰重写时静默固化;④ 页面写入改同目录临时文件 + `renameSync` 原子替换,进程中途被杀不再留下截断 MDX。测试 153→156;文档同步 content-pipeline/SKILL.md。
 
-## [2.16.0] — 2026-09-06
+### 2.16.0 — 2026-09-06
 
 **codes 页批量同步脚本：`pnpm sync-codes` 把「新增/过期兑换码」从 AI 会话搬进确定性脚本（第 15 个运维脚本，管道生成器扩展第一步）。**
 
@@ -482,7 +523,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`pnpm sync-codes`:codes 页批量同步脚本(第 15 个运维脚本,管道生成器扩展第一步)**——读仓库根 `codes-sync.csv`(`locale,slug,code,status,reward,expiryDate,source`,CSV/TSV 自适应,`--dry-run` 预览),确定性合并进已有 codes 页的 frontmatter `codes:` 数组:新码前置、过期翻转但保留(长尾 SEO)、空可选单元格保留现值、零改写页不重写(lastModified 是保鲜信号,无真实变更绝不空跳);**全语言同名页同步**——显式行优先(每语言可给翻译行),无行的语言自动跟随该 slug 首行 fan-out(码不翻译,reward/source 照搬需人工复查非 en 措辞,计划输出逐条提示);合并语义与 anvil-update-codes 技能逐条对齐,是该技能的机械半边;先全量校验后写入(all-or-nothing),扁平标量解析器遇到未知字段/行内注释/嵌套结构响亮中止绝不盲写,单元格含换行/控制字符解析期即拒(不写出非法 YAML),CRLF 页面兼容且保留原 EOL 风格,lastModified 随写随更。纯函数下沉 `scripts/lib/sync-codes.ts`(第 12 套件 tests/sync-codes.test.ts,含 fan-out/CRLF/控制字符/序列化幂等逐字节钉死);CSV/TSV 解析器抽共享 `scripts/lib/delimited.ts`(bulk-new-posts 同源复用);目标页必须已存在,同步不建页;未知 flag 一律报错(防 `--drry-run` 笔误静默真写)。管道接入(auto-content.yml 任务输入+契约测试)留独立小版本(docs/content-pipeline.md 候选已标注)。文档同步:AGENTS 命令表+套件计数/手册附录 C 双语(20→21 条)/content-pipeline 新节/PRD 脚本计数/anvil-update-codes 技能批量提示+示例去行内注释。
 
-## [2.15.1] — 2026-09-06
+### 2.15.1 — 2026-09-06
 
 **anvil-find-keywords 技能收口：SKILL.md 与 docs/sourcing.md 逐字对齐（早期爆发轨具体阈值 + 英文手册路径），零代码行为变更。**
 
@@ -490,7 +531,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`anvil-find-keywords` SKILL.md 与 docs/sourcing.md 逐字对齐收口**(24h 风险审计两条低置信观察闭环):早期爆发轨从意译「非官方互动达标且在涨」补齐具体阈值——独立发布者 ≥3(非官方账号、非同一文案的搬运)、传播横跨 ≥2 类平台(如 Reddit + YouTube)、非官方互动 ≥20 次或播放 ≥500 且复查时仍在涨;方法论来源补英文手册路径 `docs/handbook/en/find-candidates.md`(原只引 zh 版)。
 
-## [2.15.0] — 2026-09-05
+### 2.15.0 — 2026-09-05
 
 **挖词选品技能：新增 `anvil-find-keywords`（第 6 个 anvil-\*），把 docs/sourcing.md 的 9 渠道挖词方法论变成智能体可自动执行的工作流。**
 
@@ -498,7 +539,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`anvil-find-keywords` 挖词选品技能(第 6 个 anvil-\*)**:把 docs/sourcing.md 的 9 渠道挖词 + 意图满足度 + 判决框架整理成智能体可自动执行的工作流(用户:「整理一套能让智能体自动挖词找词的提示词」)——Step 0 输入收集(市场/已有站/付费工具账号/本轮预算)→ Step 1 多渠道挖候选(渠道编号对齐 sourcing.md;agent 自助通道:SteamDB 反爬换 steamcharts/二手汇总、old.reddit 异常值、CrazyGames sitemap、Trends RSS、开发者追更、`alternative` 二创、预告埋伏、AI 类游戏;用户通道:TikTok 登录墙贴链接验证、付费工具给查询式回填)→ Step 2 逐候选两分钟快验(SERP 构成 + 意图满足度 + 搜索萌芽 + 可玩供给)→ Step 3 判决打分(需求轨 7 项/早期爆发轨/KD 分档,点名未测项)→ Step 4 落盘 `seo-reports/game-pipeline.md`(已 gitignore;决定/上线日期/链接三列对齐多站台账口径,【考虑】带 3/7/14/28 天复查日,不覆盖用户已填结论)→ Step 5 交接(game-selection 四层漏斗 → requirements 两张表 → anvil-new-article/batch-articles)。五条红线:禁编造数据/未测≠零/平台内流量≠独立需求/拍板在用户/不覆盖用户结论。技能枚举同步 5 处:README 中英技能表(5→6 个)、AGENTS.md 产页章节、PRD 架构树、docs/README 阅读路径 A(懒人通道)/C。
 
-## [2.14.1] — 2026-09-03
+### 2.14.1 — 2026-09-03
 
 **文档中心顶栏优化：搜索触发器升级为品牌组旁的加宽搜索胶囊。**
 
@@ -506,7 +547,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **文档中心搜索触发器升级**:SearchButton 增 `variant='icon'|'field'`(默认 icon,wiki SiteHeader/404 零改动);docs header 的搜索框改为加宽胶囊——占位文字(sm+,zh「搜索手册文档…」来自 landing.ts search 段)+ ⌘K 提示(md+),窄屏退化为图标,置于品牌组之后 flex 撑开(max-w-xs)——原小图标挤在右侧不显眼(用户反馈)。营销 landing 与 wiki 侧均不受影响。
 
-## [2.14.0] — 2026-09-03
+### 2.14.0 — 2026-09-03
 
 **文档中心接入全站搜索（手册 41 课×双语）+ GSC API 接入引导三层修复。**
 
@@ -521,7 +562,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **手册列表页 stage 分组对「隔断后重现」健壮**:HandbookManualList 的表头判断从「记录最近出现过的 stage 标签」改为对照**紧邻上一课**——同一 stage 隔着一篇无 stage 课文再次出现时,原实现第二段会静默丢失表头(当前 32 课数据 stage 全连续,故线上从未触发,属潜伏缺陷)。纯函数 `manualListRows` 下沉 `src/lib/handbook.ts` 直测(沿用 lib/apply-rewrites 先例),+3 条单测(隔断重现/连续分组/无 stage 扁平)。
 - 同批清掉 v2.13.0 断点 xl→lg 改动遗留的 7 处注释漂移(HandbookChapter×3、HandbookNav×3、TableOfContents JSDoc×1)——纯注释,零行为变更。
 
-## [2.13.0] — 2026-09-02
+### 2.13.0 — 2026-09-02
 
 **手册阅读体验优化：左侧目录短标题 + 三栏布局下探到 lg(1024px)。**
 
@@ -531,7 +572,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **三栏阅读布局下探 lg(1024px)**:HandbookChapter 网格在 1024-1279px 区间改用窄侧栏三栏(此前该区间右侧「本页目录」退化为文首静态折叠块、随页面滚走);TableOfContents 的 desktopAt 同步 lg——右侧目录在 ≥1024 即为粘性卡且高亮跟随滚动(scrollView spy 原本就有,此前的报告源于断点差 12px)。
 - 第 13 课标题微调:「第一篇攻略:…」(短标题「第一篇攻略」比「第一篇」达意)。
 
-## [2.12.0] — 2026-09-02
+### 2.12.0 — 2026-09-02
 
 **手册教学法重构收官：开发手册 7 章→9 课 + 附录三件（学习手册 29 课 + 3 附录 + 开发手册 9 课,两册双语全部重建完毕）。**
 
@@ -546,7 +587,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **计数收口**:README/docs README「重构分批上线」表述更新为最终形态(学习手册 6 阶段 29 课+3 附录、开发手册 9 课)。
 - 手册 interlink 末课互指(29 课结尾→开发手册 ai-ops 与附录;multi-site 结尾→weekly-ops 与附录)。
 
-## [2.11.0] — 2026-09-02
+### 2.11.0 — 2026-09-02
 
 **手册教学法重构第四批：阶段 4+5「上线收录与变现经营」（学习手册 29 课完整收官）。**
 
@@ -569,7 +610,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 开发手册 7 章→9 课（新增「改完怎么自证」、ai-ops 三拆、sync-and-contribute 一拆二）、附录三件、计数收口。
 
-## [2.10.0] — 2026-09-02
+### 2.10.0 — 2026-09-02
 
 **手册教学法重构第三批：阶段 3「内容生产」（5 课 × 中英）。**
 
@@ -587,7 +628,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 阶段 4/5 重构（部署/收录课瘦身+新增计数器课、GA4 独立成课、收款课自 ads.md 吸收、seo-traffic 拆排名与外链两课、五处折叠随课落地）、开发手册 7 章→9 课、附录三件。
 
-## [2.9.0] — 2026-09-02
+### 2.9.0 — 2026-09-02
 
 **手册教学法重构第二批：阶段 2「把站立起来」（4 课 × 中英）+ 开发手册重编号。**
 
@@ -607,7 +648,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 阶段 3 内容生产、阶段 4 上线收录、阶段 5 变现经营（含 GA4 独立成课、外链课拆分、五处折叠随课落地）、开发手册 7 章→9 课定案、附录三件。
 
-## [2.8.0] — 2026-09-02
+### 2.8.0 — 2026-09-02
 
 **手册教学法重构第一批：学习手册「选品找词」线（阶段 0+1，8 课 × 中英）+ 阶段化架构落地。**
 
@@ -629,7 +670,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 阶段 2-5 逐批重建（含 theme-and-homepage 调入学习手册、AI 提示词课、GA4 独立成课、外链课拆分、五处折叠内容随课落地）、开发手册 7 章→9 课（含新增「改完怎么自证」、ai-ops 三拆）、附录三件（作死行为检查表/排查决策树/术语表+命令速查）。
 
-## [2.7.1] — 2026-09-02
+### 2.7.1 — 2026-09-02
 
 **apply-template 重跑安全加固 + 7 天文档漂移修复（全部 Fixed，无新特性）。**
 
@@ -639,7 +680,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **apply-template site.ts 重写转义加固（24h 审计相邻存量）**:`gameName`/`shortName`/`domain`/`platform`/`developer`/`genre`/`releaseDate`/`officialUrl` 八个此前未转义的字段补单引号+反斜杠转义（此前游戏名含撇号如 "Assassin's …" 会写出语法错误的 site.ts，结尾反斜杠会吃掉闭引号）；`rewriteSiteTs` 纯函数下沉 lib（vitest 直测），site.ts/navigation/routing/ui 四处替换改函数回调，杜绝字符串模式替换把用户输入里的 `$&`/`$'`/`$$` 展开进产物；wrangler `[vars]` 的 domain 补 TOML 转义。
 - **文档漂移修复（7 天文档漂移审计两项落地）**:`docs/ads.md` 「申请 AdSense 前的体检」的 demo 审计基线从 v2.5.1 时点同步到 v2.6.0 后状态——9 篇英文文章(仍 <15)、空 `items` 分类已补齐不再是缺口、codes 页改时效性表述(指向 `pnpm refresh-audit`)、机制层 ads.txt 表述从「占位」更正为「就绪行」;`anvil-adsense-audit` 技能「模板已解决的项」表 ads.txt 行对齐就绪注释行现状(过审按文件内注释删 `#` 填 ID 即生效,未过审保持注释才是正确状态)。
 
-## [2.7.0] — 2026-09-02
+### 2.7.0 — 2026-09-02
 
 **视频源工作流批（`anvil-new-article` Step 0，生态技能第三次吸收：7deer_skills）。**
 
@@ -651,7 +692,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **文档一致性**:PRD 架构树 `.agent/skills/` 技能列表补 v2.5.0 漏更的 `anvil-adsense-audit`(4→5,与 README/docs/README 计数对齐)。
 
-## [2.6.3] — 2026-09-01
+### 2.6.3 — 2026-09-01
 
 **apply-template 重跑安全四连修（2026-09-01 风险审计 P1-P4 落地）。**
 
@@ -661,7 +702,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **文档一致性清扫（第二轮）**：三处「内置技能 4 个」计数漏更——v2.5.0 新增 `anvil-adsense-audit` 后，`README.md` 中英两个技能表与 `docs/README.md` 路径 C 仍写 4 个，现更正为 5 个并补该技能条目（`.agent/skills/` 实有 5 个目录）；`docs/development.md` 发版清单第 3 步补记「`[Unreleased]` 指针上移到新版本」——即 [2.6.2] 记录的连续 6 版漏更事故点，原清单只写了「compare 链接加一行」。
 - **apply-template 重跑安全四连修（2026-09-01 风险审计落地）**：① **P1 locale 误删**——重跑时未选语言只自动删 demo 自带的（`DEMO_LOCALES = ['en','ja']`），用户自建 locale（上一轮 CLI 或 `pnpm new-locale` 加的）改为响亮警告保留，翻译工作不再被静默销毁（原逻辑无确认门直接 `unlinkSync`）；② **P2 资产整目录删除**——`clearDemoAssets` 废除对 `src/assets/gallery/`、`public/images/articles/` 的整目录 rm -rf（后者正是 content-format.md 让用户放**自己**内文图的目录），三个 demo 图清单（封面/画廊/内文）全部按名删除，`setup.yml` 同步改为 `rm -f` 清单，新静态契约测试钉住两通道清单零漂移；③ **P3 nav 残留**——locale 重写不再把未选 demo 分类的 `nav.<key>` 标签带进 fork（原 `{...prevNav}` 展开会泄漏 `items` 等残留键，且没有任何渲染或门禁能发现），改为只保留本次仍拥有的键，且上一轮用户已改的标签优先于英文占位符（重跑不再重置翻译）；④ **P4 wrangler 正则 CRLF 失配**——`[vars]` 重写兼容 CRLF 工作区（原 `\n` 锚点在 CRLF 文件上静默 `test()` 失败→跳过重写→demo Giscus 值残留），插入块跟随文件自身行尾。配套重构：纯重写函数抽到 `scripts/lib/apply-rewrites.ts` 供 vitest 直测（新增第 11 个测试套件 `tests/apply-template.test.ts`，共 114 tests），E2E 新增重跑断言（ja 删/ko 保留/二次运行幂等完成）。
 
-## [2.6.2] — 2026-08-31
+### 2.6.2 — 2026-08-31
 
 **CLI 输入层修复(用户报障 issue #12)+ demo ja codes 页保鲜(自动审计 issue #11)。**
 
@@ -682,7 +723,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 八门禁全绿(lint / typecheck / **test 104**(97 + LinePrompt 5 + 静态契约 2,suites 10)/ check-config / check-content / check-i18n `--strict-ui`(UI 134/134)/ build / check-links),另有 `pnpm refresh-audit` 0 items、`pnpm test:e2e` 真实模式绿。#12 修复经三通道验证:管道 17 行逐值落位、17 个空行(纯回车)全程默认跑完、expect PTY 交互回归。
 
-## [2.6.1] — 2026-08-31
+### 2.6.1 — 2026-08-31
 
 **Fork 路径加固批:回答「demo 能过,fork 用户能不能过」——用 CLI 真实模式完整模拟一次 fork(export→apply→build→产物体检),抓出并修掉五个开箱陷阱。全部由新增的 E2E 断言钉死防回归。**
 
@@ -703,7 +744,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 完整 fork 模拟两轮(修复前后各一):修复前 check-config ❌ 7 项 + template-audit ❌ 9/11;修复后 **check-config ✅ 0 问题 + template-audit ✅ 11/11** + E2E 全断言绿。八门禁全绿(lint/typecheck/test 97/check-config/check-content/check-i18n/build/check-links)。
 
-## [2.6.0] — 2026-08-31
+### 2.6.0 — 2026-08-31
 
 **Demo 内容整备批:依据 seo.web.cafe AdSense 预检报告核查整改——9 篇 wiki 文章全部达到 800-1500 词深度(新增 4 篇含 items 分类),页脚补齐 Contact 信任页入口,ads.txt 内置就绪授权行,不实「社区每日更新」文案改诚实。⚠️ 面向 fork 用户的两处行为说明:页脚新增 Contact 链接(fork 受益)、footer UI 键 +1(en/ja 已同步)。**
 
@@ -731,7 +772,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 **八门禁全绿**(lint / typecheck / test 97 / check-config / check-content / check-i18n --strict-ui 134/134 含新 contact 键 / build / check-links,sitemap 101→120 URL)。
 
-## [2.5.1] — 2026-08-31
+### 2.5.1 — 2026-08-31
 
 **AdSense 审计实证批:按 `/anvil-adsense-audit` 技能对 demo 站(anvilwiki.pages.dev)跑了一次 22 项全项体检——裁决 Not ready(demo),但全部缺口都在内容经营侧(篇数/时效/空分类/免费域名),模板机制层零 Fail;据此实证修正技能两处判定基准,并把清单落成 docs/ads.md 速查规范。**
 
@@ -748,7 +789,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **证据**:`refresh-audit` P0×2(codes 页 en/ja 均 8 天未更新);en 已发文 5 篇(bosses 2/codes 1/guides 2)、ja 2 篇;navigation 含 `items` 分类但 `src/content/wiki/*/items/` 目录不存在(列表页 noindex+sitemap 缺席验证:dist sitemap 101 URL 中 items 出现 0 次);`wrangler.toml` AdSense 变量全部注释(申请期零广告)、`affiliates.ts` 默认空;playwright 线上抽查 `/privacy-policy/`(含 AdSense 披露)、`/bosses/emberfang/`、`/sitemap-index.xml` 均 200。
 - **裁决**:**Not ready**(demo 作为申请主体);Blocker×2(AD-01 免费子域 / AD-03 篇数 5<15)、High×2(AD-06 codes 时效 / AD-08 空分类),其余 18 项 Pass/N-A——**模板机制层没有需要修的 Blocker**,缺口全部属于 fork 用户的内容经营功课(已由 game-selection.md 与学习手册第 4 章覆盖方法论)。
 
-## [2.5.0] — 2026-08-31
+### 2.5.0 — 2026-08-31
 
 **生态技能吸收批:向两个开源技能项目致谢并吸收其方法论——新增 AdSense 申请前体检技能(灵感致谢 yantoumu/adsense-site-auditor-skill,清单为模板特化重写),选品文档引入机会判决框架(参考 yan-labs/yan-skills 的 game-opportunity,MIT),外链章补验证纪律。零代码行为变更(仅 landing footer 渲染致谢行,该层 fork 时整体移除)。**
 
@@ -760,7 +801,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **手册证据落盘纪律**(中英同步,零 tldr 改动):第 7 章 enable-ads「懒人通道」小节接 `/anvil-adsense-audit`(口头「应该没问题」不算过,有 Blocker 别交申请——被拒记录跟着账户走);第 8 章 weekly-ops「复盘纪律:只认面板上的数」(结论要有出处/动作不是成果/旧结论被推翻当场改口)。
 - **致谢三处**(中英同步):README 中英两区「致谢 / Credits」段;官网落地页 footer(en/zh)新增致谢行(`landing.ts` footer 接口加 `creditsLabel`+`credits` 字段,`LandingLayout.astro` 渲染——fork 时 landing 层整体移除,fork 站不受影响);docs/README.md 新增「致谢」节。
 
-## [2.4.1] — 2026-08-31
+### 2.4.1 — 2026-08-31
 
 **CLI 真实模式 E2E 加固批:合并首个外部代码贡献(PR #10),并全仓同类排查清掉 apply-template 的真实模式 bug 全家——它们全部只在非 dry-run 模式触发,而测试套件对该 CLI 零覆盖、demo 仓永远不跑它,故八个门禁全军漏过。**
 
@@ -774,7 +815,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`apply-template` home 模板 schema 漂移——fork 首次 build 必崩**(全仓同类排查发现,同属「仅真实模式触发」的 CI 盲区):CLI 写出的 `home.meta` 仅 `{watermark}`(无 title/description),`HomePage` 将 undefined title 传入 BaseLayout 的 `title.includes()` 崩溃;`hero.ctaPrimary/ctaSecondary`、`closingCta.primary/secondary` 写成 `{label,href}` 对象而组件按字符串渲染。模板全量对齐 demo `en.json` 形态(meta 补 title/description、四处 CTA 改字符串、`start.cards` 补 `number`、popular 标签首字母大写、移除无消费者的 watermark);`HomePage.astro` meta 改逐字段兜底(`home.meta?.title ?? site.name`),单一坏字段不再炸构建。新增 E2E 验证:codes/guides 双预设真实模式(expect 驱动)跑通 + 产物 build 全绿。
 - **`apply-template` authors.ts demo 清理虚报成功**:demo 作者正则不匹配时也打印 ✅,改为仅在确实移除时输出。
 
-## [2.4.0] — 2026-08-29
+### 2.4.0 — 2026-08-29
 
 **三站踩坑复盘加固批:依据《Aniimo / No Man's Sky / Steal An Egg 三站生产事故复盘》(48 类问题)对照模板全量审计,落地 16 项缺口修复。⚠️ 含一个行为变更(trailingSlash `never`→`always`),fork 站合并本批后需全站内链跟随翻转(check-content 新规则会拦)。**
 
@@ -803,7 +844,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **rss.xml.ts / check-links.ts / SearchButton 等处陈述 `trailingSlash:'never'` 的注释全部随翻转更新**(否则误导后续维护);skills(anvil-new-article / anvil-batch-articles)内链写作规则口径同步反转;AGENTS.md authoring 硬规则新增「Body link rules」条目、命令清单登记两个新脚本、分类约束补「先有文章再进导航」。
 - **复盘认定不动的项**:StickyBanner 桌面端 sticky 设计保留(复盘 #37 针对的是 Adsterra 320×50 移动条桌面误显;本模板为 728×90 桌面 leaderboard + dismiss + CLS 预留 + 移动端明确排除,场景不同源)。
 
-## [2.3.1] — 2026-08-27
+### 2.3.1 — 2026-08-27
 
 **紧急修复批:根除 `tailwind.config.mjs` 在 ESM 文件内误用 CommonJS `require()` 的开箱即炸地雷。单文件级修复,fork 常规 merge 即得。**
 
@@ -811,7 +852,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - **`tailwind.config.mjs` 插件行改纯 ESM 写法**:第 76 行 `plugins: [require('@tailwindcss/typography')]`(CommonJS `require()` 出现在 `.mjs` 纯 ESM 文件里,自 v0.1.0 就存在)改为顶部 `import typography from '@tailwindcss/typography'` + `plugins: [typography]`。根因链(Windows fork 用户下载 ZIP 后 `pnpm dev` 报障实证):Tailwind 3.4 配置加载器先试原生 `require(config)`、同步抛错才回退 jiti(jiti 会给模块注入 `require`,缺陷因此被长期掩盖);但在部分 Node 构建(require(esm) 路径)上,被原生 require 的 ESM 模块内部抛出的 ReferenceError 以异步 unhandledRejection 上报而非同步 throw——catch 接不住,dev server 启动一切正常、浏览器首次请求页面触发 CSS 处理时炸出 `Unhandled rejection: require is not defined`(Astro 错误 overlay)。本机(Node 22.23)最小复现为同步抛出被 catch 救回,与用户环境的行为分岔即解释了「为什么我们一直没炸」。修复后两条加载路径(jiti / require-esm)均干净求值;经双路径最小复现脚本 + `pnpm build` + typecheck(0 错)+ lint + test(9 套件 89 用例)+ dev 冒烟(首页 HTTP 200、无 rejection 日志)全绿验证;全仓扫描确认无其他 `.mjs` 含 `require()`,文档无旧写法引用。
 
-## [2.3.0] — 2026-08-26
+### 2.3.0 — 2026-08-26
 
 **新手动线优化批:README 按零基础标准重构、落地页转化动线修复(Fork 直达 + 站内链接)、仓库文档漂移清理。含少量代码变更(landing 文案层 + HandbookHub),fork 常规 merge 即得。**
 
@@ -827,7 +868,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **README 徽章与按钮修正**:删除指向上游仓库的 Deploy to Cloudflare 按钮(未 fork 的新手点它会部署官方 demo 且走 Workers 流程,与快速开始的 Pages Connect 路径无任何说明地并存);Docs 徽章从中文文档中心改链英文站(国际访客不再落地中文页);`#5-分钟快速开始` 锚点保留,deployment.md 反链不受重构影响。
 - **CHANGELOG 引用区补漏**:`[Unreleased]` compare 行停在 v2.1.1(v2.2.0 发版时漏更),补 `[2.2.0]` 行并随本次更新至 v2.3.0。
 
-## [2.2.0] — 2026-08-26
+### 2.2.0 — 2026-08-26
 
 **变现 + 外链实操文档批:广告链路三教程(AdSense 收款 / Adsterra 接入 / 平台全景含游戏垂直四家)+ 外链九渠道操作层。零代码变更,fork 常规 merge 即得。**
 
@@ -842,7 +883,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`docs/ads.md` 平台全景节补「游戏垂直网络」层**(全网调研批):全景表从 7 家扩到 11 家,全部平台名挂官网直链(AdSense/Adsterra/PropellerAds/HilltopAds/Journey=journeymv.com/Monumetric/Raptive/Mediavine + 新增 4 家)——新增 **NitroPay**(Overwolf 旗下,100k PV 门槛可人工批、发布商 80% 分成、NET-7 全行业最快档,官方定位原话 "niche gaming wikis")进阶·游戏垂直档,新增 **Venatus**(约 150 万 PV + 20% Tier-1,客户 Rovio/EA/OP.GG——游戏工具站同画像)、**Playwire**(约 100 万 PV + 英语流量,案例 Raider.IO)、**PubNation**(Mediavine 旗下游戏/体育/科技排他线,游戏站申请 Mediavine 会被主动转介至此)成熟·游戏垂直档;新增「游戏垂直网络:你这类站的隐藏加分项」小节(游戏受众 CPM 天生偏低的定价逻辑 + NitroPay RPM 下滑社区报告的"先并行测试再切换"实操 + Snigel/Freestar 同量级小注 + AdInPlay 偏页游门户不进表)+「游戏 wiki 站的分阶段路线」五档表(0-1k/1k-10k/10k-100k/100k-100 万/100 万+,含 RPM 锚点:突破靠 Tier-1 占比与竞价密度,不是多挂几家);「进阶/成熟档怎么接」扩为含全部垂直网络的申请制说明。
 - **`docs/seo.md`「外链策略」章从策略层扩到操作层**(章标题同步扩为「什么时候做、做多少、去哪找、怎么接」):新增**九渠道优先级清单表**(Reddit 回答式/Steam 社区指南/Discord 资源频道/DR 换链/YouTube 小创作者/资源页收录/断链替代/HARO 询源/目录站兜底,各标链接属性+成功率,附 nofollow 价值注解:游戏社区链接多为 nofollow 但带来精准玩家流量)+ **逐渠道操作步骤**(Reddit 10% 全站规则与 1-2 周养号姿势/答案先于链接铁律、Steam 指南写作要点与「开发者自推受限但第三方攻略站不受限」辨析、Discord 版主收录路线、YouTube 小创作者换挂的价值锚点、资源页 Google 搜索操作符组合、断链替代工作流)+ **三份英文 outreach 邮件模板**(换链/资源页收录/断链替代,照抄改)+ **免费工具箱表**(Ahrefs Backlink Checker/Broken Link Checker/Hunter.io/搜索操作符)+ **「多久做一次、做多少」节奏节**(outreach 每周 1-2 小时发 10-20 封逐封改过的邮件、社区类一周带链 2-3 次守 10% 规则、每周新增 3-10 条健康曲线 vs 暴涨=作弊信号)。调研校准:HARO 2024-12 被 Cision 关停、2025-04 由 Featured 收购在 helpareporter.com 复活(免费),游戏垂类询源少如实标低优先级;Reddit 10% 自推规则为全站口径非单社区;手册第 11 章双语引用句随新范围同步。
 
-## [2.1.1] — 2026-08-26
+### 2.1.1 — 2026-08-26
 
 **手册同步批 + 初始化清理规范批:v2.1.0 的仓库文档层喂进站内学习手册(7 章双语),fork 初始化的删除清单首次文档化并修两处通道漂移。章数不变(learn 11/dev 7)、提示词 18 不变。**
 
@@ -857,7 +898,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`setup.yml` 中文官网删除路径收窄**:`rm -rf src/pages/zh` → 精确删 `src/pages/zh/landing.astro` + `src/pages/zh/landing`,与 `apply-template.ts` 的 `LANDING_PATHS` 逐项对齐。原整目录删除今天恰好等价(该目录只有 landing 文件),但属潜在漂移:模板未来在 `src/pages/zh/` 下加任何真实页面都会被 workflow 误删。
 - **`apply-template.ts` 重置的 wrangler `[vars]` 与 setup.yml 对齐**:CLI 版 newVars 补 `PUBLIC_CF_BEACON_TOKEN = ""` 与 AdSense/GA/GSC 注释槽——两条初始化通道产出的 wrangler.toml 从此逐行一致(此前 CLI 走一遍会静默丢掉 beacon 行和可选槽注释)。
 
-## [2.1.0] — 2026-08-26
+### 2.1.0 — 2026-08-26
 
 **SEO 实战文档批:社区实战经验落库(挖词渠道/外链策略/内容准备模板/数据复盘/广告时机与收款)。零代码变更,模板架构与依赖不动——fork 常规 merge 即得。**
 
@@ -874,7 +915,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **首版页数建议**:`game-selection.md` 明确首版只上线 10-15 篇核心页(codes/tier list/guide 高价值词),批量生成 40-60 篇草稿可以但**部署分批**(每周 10+ 翻正一篇上一篇,配合 draft 门控与内容管道)——第一版页面太多质量被稀释,反拖整站排名。
 - **`docs/README.md`**:快速索引 + 路径 A + 一页决策地图收编 sourcing.md / ads.md / requirements/。
 
-## [2.0.1] — 2026-08-24
+### 2.0.1 — 2026-08-24
 
 **v2.0.0 发布当日的全面审计修复(5 视角:代码层/CI+脚本/ops CLI/文档一致性/内容+依赖)。机械门禁当时全绿——本批修的全是门禁看不见的层。**
 
@@ -902,7 +943,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - 测试 111→125(新增 cli-flags 纯函数测试 9 例、resolveEffectiveRoot 错误判别 3 例、包完整性 smoke 3 例替换占位断言;smoke 从 `1+1` 变成 bin/files/version 真校验)。
 
-## [2.0.0] — 2026-08-23
+### 2.0.0 — 2026-08-23
 
 **内容经营操作系统:PR 门控内容管道 + 多站管理 + 封面产能 + 变现建议位。模板仓库零 breaking——fork 用户常规 merge 即可,无迁移步骤;唯一契约变化在 `anvilwiki-ops` 0.x→1.0.0(MCP 工具加可选 `site` 参数,不传行为与 0.x 一致)。**
 
@@ -929,7 +970,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CHANGELOG compare 链接补齐**:[Unreleased] 指针更新为 v2.0.0...HEAD,补 1.15.0–1.19.0 六个缺失链接行。
 - 全仓计数与版本同步:package.json / landing.ts `PROJECT_VERSION` / 中英发布横幅 / AGENTS.md Status 与 Commands(`gen-covers`)与 Ops Toolkit(1.0.0 能力清单)。
 
-## [1.19.0] — 2026-08-22
+### 1.19.0 — 2026-08-22
 
 **SEO 进阶:从被收录到排上去,再到被 AI 引用——对齐 2026 搜索新格局。**
 
@@ -942,7 +983,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/content-format.md` 媒体密度表新增封面图质量三原则(2026-03 起 Google 选图首选 og:image,封面从装饰升级为图片搜索流量入口)。
 - 全仓计数同步:学习手册 10→11 章、可复制提示词 16→18——README 中英(4+2 处)、docs/README(2 处)、PRD §5/§11/§15、`landing.ts` 手册简介(中英 4 处)+ 发布横幅(中英)+ `PROJECT_VERSION`;发版横幅文案与版本号同步(吸取 v1.18.0 漏改横幅的教训)。
 
-## [1.18.0] — 2026-08-20
+### 1.18.0 — 2026-08-20
 
 **关卡7 模板化 + 关卡8 批量内页:跑通一个站之后的两条放大路径。**
 
@@ -956,7 +997,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 全仓计数同步:学习手册 8→10 章、可复制提示词 13→16 个(v1.17.1 加媒体提示词后实际已 14 处但宣传数未同步,本次一并校正)、脚本 9→11、技能 3→4——README 中英、docs/README、PRD §5/§11/§15、`landing.ts` 手册简介、AGENTS.md Status/Commands/技能清单、手册内交叉引用(第 4 章技能数、第 8 章结尾接第 9 章)。
 - `docs/apply-template.md` 末尾新增「模板化进阶:audit + 沉淀」一节;PRD §14 roadmap 补 v1.18 行。
 
-## [1.17.1] — 2026-08-20
+### 1.17.1 — 2026-08-20
 
 **专家团复审补丁:demo 图内事实校正 + fork 素材清理 + 指引闭环。**
 
@@ -968,7 +1009,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - PRD §14 roadmap 补 v1.17 行(v1.15/v1.16 惯例对齐)。
 - 学习手册「前 10 篇文章」章中英新增**提示词 D:配图与视频**(截图/视频来源红线、放置路径、密度表指引),frontmatter description 三段→四段;`content.config.ts` gallery 注释补 demo 目录约定。
 
-## [1.17.0] — 2026-08-20
+### 1.17.0 — 2026-08-20
 
 **demo 媒体增强:每类文章完整示范模板的媒体能力,补齐 AI 内容工作流的媒体密度指引。**
 
@@ -987,7 +1028,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **globals.css 新增 `.prose img:not([class])` 规则**:markdown 正文图预留 16:9 盒子(零 CLS,信箱式不裁剪);`:not([class])` 只命中裸 markdown `<img>`,不影响视频缩略图等组件图。
 - demo 演示视频加注释说明:占位 YouTube ID,fork 后两处(内联 `id` + frontmatter `videos`)替换。
 
-## [1.16.1] — 2026-08-19
+### 1.16.1 — 2026-08-19
 
 **专家团三轮审计修复批:fork 主路径致命 bug + SEO 合规 + 性能 + 文档全面同步。**
 
@@ -1010,7 +1051,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Docs
 - README 英文区补齐中文区 4 个章节(AI 技能表/平台对比/FAQ/技术栈+社区)、"Development 6"→7;AGENTS.md 测试清单与 anvil-ops 60 测试数同步、发布状态更新;deployment.md 死锚点修复;PRD §5 目录树/§5.1/§6.1 schema/§13.2 CI/§15.3 全部同步至当前现实。
 
-## [1.16.0] — 2026-08-18
+### 1.16.0 — 2026-08-18
 
 **社区案例库:首批 3 个真实用户站点上线展示。**
 
@@ -1024,7 +1065,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **anvilwiki-ops 0.1.2**(npm):删了 wrangler.toml 的学习路径用户从 `.env` 读 SITE_URL/PUBLIC_CF_BEACON_TOKEN 回退(原 doctor 必挂且误导);`sc-domain:` 域级资源不再强拼尾斜杠。
 - **根 package.json 设 `private: true`**:模板与 fork 永不可能被误 `npm publish`(当日误发 anvilwiki@1.15.0 已在 72h 窗口内撤回,疫苗性加固)。
 
-## [1.15.0] — 2026-08-18
+### 1.15.0 — 2026-08-18
 
 **站长运营 CLI + MCP:anvilwiki-ops(npm 包)—— AI 拉数据、给洞察、内容走 PR 上线的自动化运营闭环。**
 
@@ -1039,7 +1080,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 全仓手册计数与描述同步(开发手册 6→7 章):landing 中英 hub 副标题 + 手册卡、README 中英、docs/README、AGENTS 状态行 + 新增 Ops Toolkit 章节(含 pnpm workspace 劫持警示)、PRD roadmap v1.15 行。
 - AGENTS.md 产页规则 4 增补 `anvil-ops submit` 可选收尾。
 
-## [1.14.1] — 2026-08-17
+### 1.14.1 — 2026-08-17
 
 **状态同步版:README 重构升级 + 官网/仓库文档全面刷新到最新状态(v1.14 手册分册、8+6 章、零基础优先)。**
 
@@ -1048,7 +1089,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Landing 首页文案刷新**:hub 副标题与两本手册卡片描述改为最新事实(相互独立、8 章/6 章、零基础标准、每步 SOP+提示词)。
 - **仓库文档同步**:`docs/README.md` 手册条目改为 8+6 章 + 两个手册独立页链接;`AGENTS.md` 状态行从 v1.9.0(严重滞后)更新到 v1.14.0(含文档中心/手册结构/源码位置说明)。
 
-## [1.14.0] — 2026-08-17
+### 1.14.0 — 2026-08-17
 
 **手册分册成页 + 章节拆细:学习手册与开发手册各自独立页面,5+4 章拆为 8+6 章,手册页改编号列表展示。**
 
@@ -1059,7 +1100,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **手册页列表化**:每本手册的页面用编号列表逐章展示(序号徽章 + 标题 + 一行简介 + 箭头),比卡片网格更直观;hub 手册卡显示章数。
 - **互链全面重接**:roadmap 10 项、DocsEntry 卡片、章间「下一步」、跨章引用全部指向新 slug;旧 slug(customize/deploy-and-get-indexed/monetize-and-grow)零残留(en 14 章 2 并行 agent 同源重写,13 提示词块守恒,事实限定词逐条存活)。
 
-## [1.13.1] — 2026-08-17
+### 1.13.1 — 2026-08-17
 
 **建站全景清单 + 全书直达链接:回答「一个游戏站要完成哪些工作」,每个「去哪做」都能点进去。**
 
@@ -1067,7 +1108,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **文档中心 hub 新增「建站全景清单」**:从零到赚钱的 10 件工作(选游戏 → 装工具 → 建站 → 10 页 → 上线 → Google 登记 → 买域名 → 接广告 → 周保鲜 → 定制),每项带耗时标注,点击直达对应章节——新访客 10 秒看到全部工作量的地图。
 - **手册外链补齐(zh+en 同步)**:找新游四来源([itch.io newest](https://itch.io/games/newest) / [Steam 新品](https://store.steampowered.com/explore/new/) / [Roblox Discover](https://www.roblox.com/discover) / YouTube)、竞对站([Fandom](https://www.fandom.com) / [Game8](https://game8.co))、工具链([brew.sh](https://brew.sh) / [pnpm.io](https://pnpm.io) / [Claude Code](https://claude.com/claude-code) / [Codex](https://openai.com/codex) / [Cursor](https://cursor.com))、域名注册商([Cloudflare Registrar](https://www.cloudflare.com/products/registrar/) / [Porkbun](https://porkbun.com))、维护文档(development.md)——全部从纯文本变为可点击直达。
 
-## [1.13.0] — 2026-08-17
+### 1.13.0 — 2026-08-17
 
 **双手册全量重写:按「完全零基础也能跟着走」标准,四专家(科普写作/第一性原理架构/新手测试员/模板守门)定档。旧版实测服务的是「半熟手」,新版服务真正的目标用户。**
 
@@ -1081,7 +1122,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - en 两章 title 超 80 字符(schema 拒收)裁剪;frontmatter 全部双引号转义防 YAML 冒号问题。
 
-## [1.12.1] — 2026-08-17
+### 1.12.1 — 2026-08-17
 
 **CLI 清理完整性修复:landing 专属 showcase 截图此前不在删除清单,fork 仓库会残留 3 张无用图片。**
 
@@ -1089,7 +1130,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `apply-template` 的 `LANDING_PATHS` 补上 `public/images/showcase/`(demo-article/home/mobile 三张截图,仅 landing Showcase 组件引用)——此前只删 `wechat-qr.jpg`,fork 的 `public/` 与 `dist/` 会残留这 3 张图。CLI 头部注释/汇总文案同步,组件计数注释修正(13)。
 - **全量 fork 模拟验证零残留**:按最终清单删除全部 8 个路径 + 翻转 `landingLinkEnabled` 后 `pnpm build` 绿;dist 无 landing 路由、无 showcase/wechat 图,llms.txt / sitemap / robots 均零 landing 痕迹。幸存文件中的 landing 引用全部为 flag 门控(SiteHeader / llms.txt)或有意保留(`docs/handbook` 手册源 + `lib/handbook.ts` 纯函数,fork 可直接复用提示词 SOP)。dry-run 计数 23 文件,与清单逐项吻合。
 
-## [1.12.0] — 2026-08-17
+### 1.12.0 — 2026-08-17
 
 **手册章节页三栏布局:左侧手册目录树 + 右侧本页内容目录(scrollspy)。**
 
@@ -1098,7 +1139,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **右侧本页内容目录**:复用 wiki 的 `TableOfContents`(H2/H3 锚点 + IntersectionObserver scrollspy 跟随高亮);组件新增 `desktopAt` prop(`lg` 默认 wiki 不变 / `xl` 手册三栏用),以下屏折叠为 `<details>` 置于 TL;DR 卡之后。
 - 章节页网格 `xl:grid-cols-[13rem_minmax(0,48rem)_13.5rem]`,中列正文 max-w-3xl;`landing.ts` 新增 `onThisPageLabel`/`manualsLabel` 中英文案。
 
-## [1.11.2] — 2026-08-17
+### 1.11.2 — 2026-08-17
 
 **Landing 导航栏手册入口:头部新增「学习手册 / 开发手册」链接,锚定文档中心对应手册区块。**
 
@@ -1106,7 +1147,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - LandingLayout 头部新增两个导航项(Learning Manual / Development Manual,图标 lucide:graduation-cap / wrench,移动端隐藏与 GitHub/Demo 同策略),链接按当前语言指向 `/landing/docs#learn|dev` 或 `/zh/landing/docs#learn|dev`;对全部 landing 族页面(官网/文档 hub/章节页)生效。
 - HandbookHub 手册区块加 `id="learn"` / `id="dev"` + `scroll-mt-20`(锚点定位不被吸顶头部遮挡)。
 
-## [1.11.1] — 2026-08-16
+### 1.11.1 — 2026-08-16
 
 **手册文档专家审查修订版:9 项事实校正(P0×2 + P1×4 + P2×3),中英双语 + 3 份关联文档同步。**
 
@@ -1119,7 +1160,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **[P1] NODE_VERSION 与方案 B 矛盾**:保留 wrangler.toml 时 dashboard 的 NODE_VERSION 被忽略——补充方案 B 需把 `NODE_VERSION = "22"` 写进 `[vars]`。
 - **[P2] SEO 体检提示词 SITE_URL 位置**(site.ts → wrangler.toml/.env)、**CLI 提示表补 Release date 行**、**CI 门禁枚举补全**(八道:lint/typecheck/test/check-config/build/check-content/check-links/check-i18n)。
 
-## [1.11.0] — 2026-08-16
+### 1.11.0 — 2026-08-16
 
 **站内文档中心版:`/landing/docs` + `/zh/landing/docs`——学习/开发双手册(9 章 × 中英),每步 SOP + 可复制 AI 提示词,四专家(游戏wiki站/SEO/自动化/模板架构)讨论定档。**
 
@@ -1135,7 +1176,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - en 手册 frontmatter 的 ASCII 冒号破坏 YAML 解析(plain scalar 含 `: `)——18 文件统一 JSON 双引号转义;tldr 上限 300→480 字符(en 译文天然更长)。
 - DocsEntry 4 卡网格在 3 列下 3+1 孤行换行(v1.10.0 已修,此处确认保持)。
 
-## [1.10.0] — 2026-08-16
+### 1.10.0 — 2026-08-16
 
 **官网开发指南版：landing 新增「怎么用」5 步上手板块——此前只有 4 张文档卡，缺一条"从头到尾怎么走"的向导。**
 
@@ -1146,7 +1187,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - `apply-template` CLI 删除范围确认覆盖新板块：CLI 本就整目录删除 `src/components/landing/`（现为 10 组件）+ `src/config/landing.ts`（含 devGuide 文案）+ 两个 landing 页面；注释计数同步（8 → 10）。dry-run 实测「Removed 15 project landing page files」，fork 用户套用模板后仓库零 landing 残留。
 
-## [1.9.0] — 2026-08-16
+### 1.9.0 — 2026-08-16
 
 **专家团全面审计修复版：5 视角深挖（运行时/配置 CI/SEO i18n/安全 a11y/文档 DX），P0×5 + P1×10 + P2×30 全部清零。**
 
@@ -1197,7 +1238,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Docs
 - PRD Node 20 → 22（两处）；AGENTS.md 版本状态行、组件词汇表补 StatBar、命令表提 pagefind postbuild；deployment.md 期望页数改为不写死数字、curl 示例去尾斜杠、新增 CSP 配置 FAQ；CHANGELOG 补 1.8.1/1.8.2 compare 链接；apply-template.md navigation 示例补必填字段 `isContentType`、home 模块数 4→6；Giscus 口径统一"4 必填 + 1 可选"；anvil-update-codes 技能措辞对齐 frontmatter 时代；seo.md "v1.5–v1.8 资产"章节移到"下一步"之前；3 处注释从 legacy 路径 `src/content/<locale>/` 更正为 `src/content/wiki/<locale>/`。
 
-## [1.8.2] — 2026-08-15
+### 1.8.2 — 2026-08-15
 
 ### Fixed
 - **Lighthouse a11y 100 restored** (regression introduced by v1.5–v1.8 components, caught by a full re-test): small brand-orange text on tinted backgrounds (gameVersion badge, Quick Answer label, BossStatCard labels, codes table headers, article tag chips) now uses foreground color while keeping brand icons/borders; CodeBlock copy button's accessible name no longer mismatches its visible text.
@@ -1209,7 +1250,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Article layout: bottom video section moved up to right after the body; Comments moved to the very end (body → videos → gallery → tags → related → prev/next → feedback → comments → sponsor).
 - i18n: "On this page" (TOC) and "Quick Answer" hardcoded English now read from locale JSON (en/ja).
 
-## [1.8.0] — 2026-08-15
+### 1.8.0 — 2026-08-15
 
 **AnvilWiki v1.8 — AI 原生内容生产 + 新鲜度管道:第一性原理路线落地(技能分发、codes 数据结构、定时审计、选品工作流)。**
 
@@ -1220,7 +1261,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`content-pipeline.yml`**: weekly cron workflow that runs the audit and files a tracking issue. Never mutates content — fixing stays human/AI-gated.
 - **`docs/game-selection.md`**: the fork-user funnel the template was missing — game selection (4-layer scoring incl. Trends demand validation + SERP gap check + two-source rule), then "first-day 10 pages" (codes → beginner guide → bosses → tier list) to compress the 2-8 week golden window.
 
-## [1.7.0] — 2026-08-15
+### 1.7.0 — 2026-08-15
 
 **AnvilWiki v1.7 — 内容表达力二期 + E-E-A-T:画廊、作者体系、联盟链接与内容 lint。**
 
@@ -1233,7 +1274,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Demo: Stormcaller article now carries a gallery + named author; beginner guide demonstrates `<AffiliateLink>`; fixed a duplicate "What to Do Next" link.
 
-## [1.6.0] — 2026-08-15
+### 1.6.0 — 2026-08-15
 
 **AnvilWiki v1.6 — 创作者维护工具 + 部署自动化:翻译覆盖率、内链审计、一键初始化 workflow。**
 
@@ -1251,7 +1292,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tag pages: hreflang alternates and the language switcher only offer locales where the tag actually exists (tag pages don't fall back).
 - Demo content dead links: `/guides/fastest-leveling`, `/updates`, `/guides/video-walkthroughs` (caught by the new check-links on its first run).
 
-## [1.5.0] — 2026-08-15
+### 1.5.0 — 2026-08-15
 
 **AnvilWiki v1.5 — 内链 + 时效性 + 表达力:标签系统、版本号、最近更新页、MDX 组件与草稿流。**
 
@@ -1267,7 +1308,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Sponsor card (env-gated)**: `PUBLIC_SPONSOR_URL` / `PUBLIC_SPONSOR_IMAGE_URL` — empty = renders nothing (same contract as AdSense/Giscus). Plus `.github/FUNDING.yml`.
 - **README fork warning**: wrangler.toml sole-source-of-truth warning surfaced next to the deploy button; `apply-template` also resets the new sponsor vars.
 
-## [1.4.0] — 2026-08-15
+### 1.4.0 — 2026-08-15
 
 **AnvilWiki v1.4 — 官网国际化版:中文官网 + 微信交流群 + demo 双向入口。**
 
@@ -1281,7 +1322,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - Landing announcement bar is now driven by a `PROJECT_VERSION` constant (kept in sync with package.json) — no more stale hand-written version strings.
 
-## [1.3.0] — 2026-08-15
+### 1.3.0 — 2026-08-15
 
 **AnvilWiki v1.3 — 审计清零版:未完成清单全部落地(codes 范式 + 阅读体验全家桶 + fork 工具链)。**
 
@@ -1310,7 +1351,7 @@ The final batch of the 2026-08 expert-audit backlog: a complete codes-content pa
 ### Fixed
 - `migration-from-nextjs.md` now carries an honesty disclaimer (estimates not battle-tested).
 
-## [1.2.0] — 2026-08-15
+### 1.2.0 — 2026-08-15
 
 **AnvilWiki v1.2 — 专家团审计落地版:项目官网 + 阅读体验 + AI 搜索卡位 + 隐私合规。**
 
@@ -1348,7 +1389,7 @@ This release lands the findings of a 4-expert audit (SEO/growth · developer exp
 - `public/ads/` directory (6 standalone ad HTML files) and `src/components/ads/AdBanner.astro` (iframe wrapper component).
 - 7 `PUBLIC_AD_*` env vars (`PUBLIC_AD_MOBILE_320X50`, `PUBLIC_AD_SIDEBAR_160X300/600`, `PUBLIC_AD_BANNER_300X250/728X90/468X60`, `PUBLIC_AD_NATIVE_BANNER`).
 
-## [1.1.0] — 2026-08-14
+### 1.1.0 — 2026-08-14
 
 **AnvilWiki v1.1 — SEO & E-E-A-T 增强版。**
 
@@ -1371,7 +1412,7 @@ This release adds AI-Overview-oriented SEO features (TOC, Quick Answer, author b
 - Ad HTML templates: ad network domain changed to placeholder.
 - SEO docs: all knowledge claims cite public authoritative sources.
 
-## [1.0.0] — 2026-08-13
+### 1.0.0 — 2026-08-13
 
 **AnvilWiki v1.0 — 正式发布 / First stable release.**
 
@@ -1397,7 +1438,7 @@ This release covers everything since v0.2.0: the full PRD roadmap (v1.1–v2.0) 
 - **Cloudflare Pages env injection**: `wrangler.toml` was missing the `[vars]` section, so the build process received ZERO env vars (including `SITE_URL` and all `PUBLIC_GISCUS_*`). Root cause: when `wrangler.toml` exists for a Pages project, it becomes the sole source of truth and the dashboard's "Environment variables" UI is ignored ([Cloudflare docs](https://developers.cloudflare.com/pages/functions/wrangler-configuration/)). Fix: declare all build-time env vars in `[vars]`. This bug was previously masked because `process.env.SITE_URL || 'https://...'` fallback in `astro.config.ts` covered for the missing env.
 - **`SITE_URL` protocol requirement**: now enforced — bare domain `anvilwiki.pages.dev` fails Astro build with `Invalid url`. `.env.example` was already correct (`https://...`), but the Cloudflare dashboard config had a bare domain. Documented in AGENTS.md Hard Rule 9 + `docs/deployment.md`.
 
-## [0.2.0] — 2026-08-12
+### 0.2.0 — 2026-08-12
 
 ### Added
 - `scripts/check-sitemap.ts` — verifies every sitemap URL returns 200
@@ -1415,7 +1456,7 @@ This release covers everything since v0.2.0: the full PRD roadmap (v1.1–v2.0) 
 - `CONTRIBUTING.md`
 - `wrangler.toml` for local Cloudflare preview
 
-## [0.1.0] — 2026-08-11
+### 0.1.0 — 2026-08-11
 
 ### Added
 - Initial public release
@@ -1431,97 +1472,6 @@ This release covers everything since v0.2.0: the full PRD roadmap (v1.1–v2.0) 
 - Docs: PRD (1600+ lines), deployment, apply-template (4-step guide), content-format, seo, ads, migration-from-nextjs
 - Build: 27 pages, typecheck 0 errors
 
-[Unreleased]: https://github.com/PNGTRID/AnvilWiki/compare/v2.39.0...HEAD
-[2.39.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.38.0...v2.39.0
-[2.38.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.37.0...v2.38.0
-[2.37.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.36.1...v2.37.0
-[2.36.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.36.0...v2.36.1
-[2.36.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.35.2...v2.36.0
-[2.35.2]: https://github.com/PNGTRID/AnvilWiki/compare/v2.35.1...v2.35.2
-[2.35.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.35.0...v2.35.1
-[2.35.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.34.0...v2.35.0
-[2.34.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.33.1...v2.34.0
-[2.33.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.33.0...v2.33.1
-[2.33.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.32.0...v2.33.0
-[2.32.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.31.1...v2.32.0
-[2.31.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.31.0...v2.31.1
-[2.31.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.30.0...v2.31.0
-[2.30.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.29.1...v2.30.0
-[2.29.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.29.0...v2.29.1
-[2.29.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.28.0...v2.29.0
-[2.28.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.27.1...v2.28.0
-[2.27.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.27.0...v2.27.1
-[2.27.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.26.1...v2.27.0
-[2.26.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.26.0...v2.26.1
-[2.26.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.25.1...v2.26.0
-[2.25.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.25.0...v2.25.1
-[2.25.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.24.0...v2.25.0
-[2.24.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.23.0...v2.24.0
-[2.23.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.22.0...v2.23.0
-[2.22.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.21.0...v2.22.0
-[2.21.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.20.0...v2.21.0
-[2.20.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.19.0...v2.20.0
-[2.19.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.18.1...v2.19.0
-[2.18.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.18.0...v2.18.1
-[2.18.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.17.0...v2.18.0
-[2.17.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.16.1...v2.17.0
-[2.16.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.16.0...v2.16.1
-[2.16.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.15.1...v2.16.0
-[2.15.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.15.0...v2.15.1
-[2.15.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.14.1...v2.15.0
-[2.14.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.14.0...v2.14.1
-[2.14.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.13.0...v2.14.0
-[2.13.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.12.0...v2.13.0
-[2.12.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.11.0...v2.12.0
-[2.11.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.10.0...v2.11.0
-[2.10.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.9.0...v2.10.0
-[2.9.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.8.0...v2.9.0
-[2.8.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.7.1...v2.8.0
-[2.7.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.7.0...v2.7.1
-[2.7.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.6.3...v2.7.0
-[2.6.3]: https://github.com/PNGTRID/AnvilWiki/compare/v2.6.2...v2.6.3
-[2.6.2]: https://github.com/PNGTRID/AnvilWiki/compare/v2.6.1...v2.6.2
-[2.6.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.6.0...v2.6.1
-[2.6.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.5.1...v2.6.0
-[2.5.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.5.0...v2.5.1
-[2.5.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.4.1...v2.5.0
-[2.4.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.4.0...v2.4.1
-[2.4.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.3.1...v2.4.0
-[2.3.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.3.0...v2.3.1
-[2.3.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.2.0...v2.3.0
-[2.2.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.1.1...v2.2.0
-[2.1.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.1.0...v2.1.1
-[2.1.0]: https://github.com/PNGTRID/AnvilWiki/compare/v2.0.1...v2.1.0
-[2.0.1]: https://github.com/PNGTRID/AnvilWiki/compare/v2.0.0...v2.0.1
-[2.0.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.19.0...v2.0.0
-[1.19.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.18.0...v1.19.0
-[1.18.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.17.1...v1.18.0
-[1.17.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.17.0...v1.17.1
-[1.17.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.16.1...v1.17.0
-[1.16.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.16.0...v1.16.1
-[1.16.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.15.0...v1.16.0
-[1.15.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.14.1...v1.15.0
-[1.14.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.14.0...v1.14.1
-[1.14.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.13.1...v1.14.0
-[1.13.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.13.0...v1.13.1
-[1.13.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.12.1...v1.13.0
-[1.12.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.12.0...v1.12.1
-[1.12.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.11.2...v1.12.0
-[1.11.2]: https://github.com/PNGTRID/AnvilWiki/compare/v1.11.1...v1.11.2
-[1.11.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.11.0...v1.11.1
-[1.11.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.10.0...v1.11.0
-[1.10.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.9.0...v1.10.0
-[1.9.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.8.2...v1.9.0
-[1.8.2]: https://github.com/PNGTRID/AnvilWiki/compare/v1.8.1...v1.8.2
-[1.8.1]: https://github.com/PNGTRID/AnvilWiki/compare/v1.8.0...v1.8.1
-[1.8.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.7.0...v1.8.0
-[1.7.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.6.0...v1.7.0
-[1.6.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.5.0...v1.6.0
-[1.5.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.4.0...v1.5.0
-[1.4.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.3.0...v1.4.0
-[1.3.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.1.0...v1.2.0
-[1.1.0]: https://github.com/PNGTRID/AnvilWiki/compare/v1.0.0...v1.1.0
-[1.0.0]: https://github.com/PNGTRID/AnvilWiki/compare/v0.2.0...v1.0.0
-[0.2.0]: https://github.com/PNGTRID/AnvilWiki/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/PNGTRID/AnvilWiki/releases/tag/v0.1.0
+
+[Unreleased]: https://github.com/surfacex-dev/doublingtimecalculator/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/surfacex-dev/doublingtimecalculator/releases/tag/v0.1.0

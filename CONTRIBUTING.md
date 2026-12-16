@@ -1,6 +1,6 @@
-# Contributing to AnvilWiki
+# Contributing to Doubling Time Calculator
 
-Thanks for your interest in improving AnvilWiki! This guide covers the basics.
+Thanks for your interest in improving doublingtimecalculator.net! This guide covers the basics.
 
 ## Prerequisites
 
