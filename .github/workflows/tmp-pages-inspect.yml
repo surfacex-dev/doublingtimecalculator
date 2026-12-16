@@ -14,33 +14,13 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
-      - name: Probe redirect + plan APIs
+      - name: Dump canonical deployment + domains
         run: |
           set -euo pipefail
-          probe() {
-            code=$(curl -sS -o /tmp/out.json -w '%{http_code}' \
-              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-              "https://api.cloudflare.com/client/v4$1")
-            printf '%-6s %s\n' "$code" "$1"
-            if [ "$code" != "200" ]; then head -c 300 /tmp/out.json; echo; fi
-          }
-          echo "=== account-level bulk redirect lists ==="
-          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/rules/lists"
-          echo
-          echo "=== account subscription / plan ==="
-          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/subscriptions"
-          echo
-          echo "=== pages project ==="
-          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator"
-          echo
-          echo "=== account rulesets (account-wide redirect engine) ==="
-          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/rulesets"
-          echo
-          echo "=== zone rulesets ==="
-          zid=$(curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/zones?name=doublingtimecalculator.net" \
-            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);process.stdout.write(j.result?.[0]?.id||"")})')
-          echo "zone id: $zid"
-          probe "/zones/$zid/rulesets"
-          probe "/zones/$zid/rules/lists"
-          probe "/zones/$zid/rules/phases/redirect/host"
+          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator" \
+            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const p=j.result;if(!p){console.log(JSON.stringify(j.errors));return;}
+          console.log("canonical_deployment:",p.canonical_deployment?.id);
+          console.log("domains:",JSON.stringify(p.domains));
+          console.log("production_branch:",p.production_branch);
+          })'
