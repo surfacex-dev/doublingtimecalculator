@@ -67,10 +67,13 @@ jobs:
           CF_PAGES_COMMIT_SHA: ${{ github.sha }}
 
       # Preflight the token against the Cloudflare API before the upload.
-      # wrangler's own failure for a wrong-scope token is a bare
-      # "Authentication error [code: 10000]" with no hint about which
-      # permission is missing — this step turns that into a named
-      # permission and a link to the token settings.
+      # wrangler's own failure for a bad token is a bare
+      # "Authentication error [code: 10000]" with no hint about the cause.
+      # This step (1) tries the stored value plus whitespace-cleaned
+      # variants, because a secret pasted with a trailing newline breaks the
+      # Authorization header while looking perfectly fine in the UI, and
+      # (2) names the exact missing permission when the token is valid but
+      # not scoped to this account.
       - name: Check deploy credentials
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -78,7 +81,7 @@ jobs:
         run: |
           set -uo pipefail
 
-          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+          if [ -z "${CLOUDFLARE_API_TOKEN:-}" ]; then
             echo "::error::CLOUDFLARE_API_TOKEN is not set."
             echo "Create it in GitHub: Settings → Secrets and variables →"
             echo "Actions → New repository secret. Use a Cloudflare API token"
@@ -86,7 +89,7 @@ jobs:
             exit 1
           fi
 
-          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+          if [ -z "${CLOUDFLARE_ACCOUNT_ID:-}" ]; then
             echo "::error::CLOUDFLARE_ACCOUNT_ID repository variable is not set."
             echo "Set it in GitHub: Settings → Secrets and variables →"
             echo "Actions → Variables → New repository variable."
@@ -95,33 +98,55 @@ jobs:
 
           api() {
             curl -sS -o /tmp/cf.json -w "%{http_code}" \
-              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Authorization: Bearer $1" \
               -H "Content-Type: application/json" \
-              "https://api.cloudflare.com/client/v4$1"
+              "https://api.cloudflare.com/client/v4$2"
           }
 
-          echo "-- token identity"
-          code="$(api /user/tokens/verify)"
-          echo "   /user/tokens/verify → HTTP $code"
-          if [ "$code" != "200" ]; then
-            echo "::error::The token was rejected by the Cloudflare API (HTTP $code)."
-            head -c 400 /tmp/cf.json; echo
+          trimmed="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | tr -d '\r' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//')"
+          first_line="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | head -n 1 | tr -d '\r')"
+
+          echo "-- secret shape (no value is printed)"
+          echo "   stored length: ${#CLOUDFLARE_API_TOKEN} | trimmed length: ${#trimmed} | first-line length: ${#first_line}"
+
+          RESOLVED=""
+          LAST_BODY=""
+          for candidate in "$CLOUDFLARE_API_TOKEN" "$trimmed" "$first_line"; do
+            [ -z "$candidate" ] && continue
+            code="$(api "$candidate" /user/tokens/verify)"
+            echo "   /user/tokens/verify → HTTP $code (candidate length ${#candidate})"
+            if [ "$code" = "200" ]; then
+              RESOLVED="$candidate"
+              break
+            fi
+            LAST_BODY="$(cat /tmp/cf.json)"
+          done
+
+          if [ -z "$RESOLVED" ]; then
+            echo "::error::The Cloudflare API rejected every form of the stored token."
+            echo "::error::Stored length ${#CLOUDFLARE_API_TOKEN}; a Cloudflare API token is 40 characters."
+            if [ "${#CLOUDFLARE_API_TOKEN}" != "${#trimmed}" ]; then
+              echo "::error::The stored secret has leading/trailing whitespace — re-save it without spaces or a trailing newline."
+            fi
+            echo "::error::Also confirm the token was not rolled/regenerated after it was pasted into GitHub."
+            echo "::error::Token page: https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
+            printf '%s' "$LAST_BODY" | head -c 400; echo
             exit 1
           fi
 
-          echo "-- accounts visible to the token"
-          code="$(api /accounts)"
-          echo "   /accounts → HTTP $code"
-          if [ "$code" != "200" ]; then
-            echo "::warning::Cannot list accounts (HTTP $code). Add"
-            echo "::warning::Account → Account Settings → Read to the token."
+          if [ "$RESOLVED" != "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::warning::The stored secret needed whitespace trimming; using the cleaned value for this run."
+            echo "::warning::Re-save the secret without a trailing newline to silence this warning."
           fi
 
+          echo "$RESOLVED" > "$RUNNER_TEMP/cloudflare-token"
+          chmod 600 "$RUNNER_TEMP/cloudflare-token"
+
           echo "-- Pages project access"
-          code="$(api "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator")"
+          code="$(api "$RESOLVED" "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator")"
           echo "   GET /accounts/\$ACCOUNT/pages/projects/doublingtimecalculator → HTTP $code"
           if [ "$code" != "200" ]; then
-            echo "::error::This token cannot access the Pages project in account $CLOUDFLARE_ACCOUNT_ID (HTTP $code)."
+            echo "::error::The token is valid but cannot access the Pages project in account $CLOUDFLARE_ACCOUNT_ID (HTTP $code)."
             echo "::error::Required permission: Account → Cloudflare Pages → Edit,"
             echo "::error::with Account Resources including $CLOUDFLARE_ACCOUNT_ID."
             echo "::error::Edit the token at https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
@@ -132,7 +157,8 @@ jobs:
           echo "✅ token verified — Pages project reachable"
 
       - name: Deploy
-        run: pnpm dlx wrangler@4 pages deploy dist --project-name doublingtimecalculator --branch main
+        run: |
+          export CLOUDFLARE_API_TOKEN="$(cat "$RUNNER_TEMP/cloudflare-token")"
+          pnpm dlx wrangler@4 pages deploy dist --project-name doublingtimecalculator --branch main
         env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
