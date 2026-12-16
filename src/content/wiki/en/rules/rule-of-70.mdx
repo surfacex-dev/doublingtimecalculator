@@ -1,0 +1,83 @@
+---
+title: "Rule of 70 Calculator: Doubling Time for Low Growth"
+description: "Rule of 70 calculator for population, inflation and low-growth scenarios. Compare 70/r with the exact doubling time and see when it beats Rule of 72."
+category: rules
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 70","population","inflation"]
+summary: "The Rule of 70 estimates doubling time as 70 divided by the percentage growth rate. It is the preferred shortcut for low rates — population, inflation and biology — where it sits closer to the exact answer."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the Rule of 70?",
+      "answer": "A shortcut that estimates doubling time by dividing 70 by the growth rate as a percentage. At 2% growth, doubling takes about 35 years."
+    },
+    {
+      "question": "Is Rule 70 or Rule 72 more accurate?",
+      "answer": "Rule 70 is closer for low rates (about 1–4%); Rule 72 is closer around 6–10%. Both are approximations."
+    },
+    {
+      "question": "Is the Rule of 70 used for inflation?",
+      "answer": "Yes. At 3.5% inflation, prices roughly double in 20 years (70 / 3.5), which is a common back-of-the-envelope check."
+    },
+    {
+      "question": "Why is Rule of 70 used for population growth?",
+      "answer": "Population growth usually sits between 0.5% and 3%, which is exactly the band where 70 is closer to the exact constant of 69.3 than 72 is."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## What is the Rule of 70?
+
+Divide 70 by the percentage growth rate to get an approximate doubling time:
+
+```text
+T ≈ 70 / r%
+```
+
+It is widely used in demography and macroeconomics because those growth rates are small. A country growing at 2% a year doubles its population in about 35 years.
+
+<DoublingCalculator id="rule70-calculator" defaultRate={2} emphasize="exact" showAccuracy={true} urlParams={true} />
+
+## Why 70 instead of 72?
+
+The exact constant for continuous growth is `100 * ln 2 = 69.3`. For very low rates, rounding to 70 is closer than rounding to 72. At 2%, Rule 70 gives 35.0 years against an exact 35.0; Rule 72 gives 36.0.
+
+The crossover between the two shortcuts sits at about **4.9%** — the rate where each lands equally far from the exact answer. Below it, Rule 70 wins; above it, Rule 72 pulls ahead and keeps the lead. Rule 70's own best fit is nearer **2%**, where it is essentially exact. The [side-by-side comparison](/rules/rule-of-72-vs-70/) has the full table.
+
+## Examples
+
+| Growth rate | Rule of 70 | Rule of 72 | Exact doubling time | Error of Rule 70 |
+| --- | --- | --- | --- | --- |
+| 0.5% | 140.00 years | 144.0 | 138.98 | +1.02 (over) |
+| 1% | 70.00 years | 72.0 | 69.66 | +0.34 (over) |
+| 2% | 35.00 years | 36.0 | 35.00 | 0.00 (under) |
+| 3% | 23.33 years | 24.0 | 23.45 | −0.12 (under) |
+| 4% | 17.50 years | 18.0 | 17.67 | −0.17 (under) |
+| 5% | 14.00 years | 14.4 | 14.21 | −0.21 (under) |
+| 7% | 10.00 years | 10.3 | 10.24 | −0.24 (under) |
+| 10% | 7.00 years | 7.2 | 7.27 | −0.27 (under) |
+
+Notice that Rule 70 is *never* off by more than about a quarter of a year anywhere in that range, while Rule 72 is off by a full year at 2%. At low rates, where timelines run for decades, that one-year gap is the difference between two plans.
+
+## Where Rule 70 wins
+
+- **Population growth** (typically 0.5%–3%) — its home territory
+- **Inflation and currency debasement** — most inflation sits in the 2–4% band
+- **Bacterial and cell cultures** with slow generation times
+- **Any rate below roughly 4%**
+
+The [population doubling page](/scenarios/population-doubling/) works through demographic examples in detail, and [how fast money loses half its value](/scenarios/inflation-halving/) applies the same shortcut to the halving clock.
+
+## Where it loses
+
+At 8% and above, Rule of 72 is closer to the exact discrete answer. At 15% Rule 70 is off by 0.29 years while Rule 72 is off by 0.16. For high rates, skip both shortcuts and use the logarithmic formula.
+
+## A practical rule
+
+> Below about 5%, use Rule of 70. Between 5% and 11%, use Rule of 72. Above 11%, use the exact formula.
+
+The [accuracy table](/guides/rule-of-72-accuracy/) lists the signed error for every rate from 1% to 30% if you want to check a specific case, and the [formula guide](/guides/doubling-time-formula/) derives where 69.3 comes from. For all five constants compared against the exact answer — and the curve that explains why the best divisor moves with the rate — see [the full rules family guide](/guides/rule-of-72-family/).

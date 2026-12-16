@@ -1,0 +1,15 @@
+---
+import LegalPage from '~/components/layout/LegalPage.astro';
+import LegalContent from '~/components/layout/LegalContent.astro';
+import { defaultLocale } from '~/i18n/routing';
+---
+
+<LegalPage
+  locale={defaultLocale}
+  title="Copyright"
+  description="Copyright notice for Doubling Time Calculator content, third-party trademarks, reuse rules, and how to file a DMCA takedown request."
+  lastUpdated="2026-12-16"
+  slug="copyright"
+>
+  <LegalContent page="copyright" />
+</LegalPage>

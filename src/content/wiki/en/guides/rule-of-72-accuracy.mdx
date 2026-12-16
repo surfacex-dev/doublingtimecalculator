@@ -1,0 +1,117 @@
+---
+title: "Rule of 72 Accuracy Table: 1% to 30% Compared"
+description: "Full Rule of 72 accuracy table from 1% to 30%. See the exact doubling time, the error in years and percent, and which rate range the shortcut handles best."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 72","accuracy","table","guide"]
+summary: "The Rule of 72 is closest to the exact answer near 8%, overestimates below 6% and underestimates above 8%. This page has the full 1% to 30% table with the error in years and in percent."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "At what rate is the Rule of 72 most accurate?",
+      "answer": "Around 8%, where the error is a rounding artefact rather than a real bias: at 8% the shortcut gives 9.00 years against an exact 9.01 years, an error of about 0.1%."
+    },
+    {
+      "question": "Does the Rule of 72 over or under estimate?",
+      "answer": "It overestimates below roughly 8% and underestimates above roughly 8%. The error flips sign between 7% and 8%, where the shortcut becomes almost perfectly exact."
+    },
+    {
+      "question": "How accurate is the Rule of 72 at 10%?",
+      "answer": "Very close: 7.2 years versus an exact 7.27 years, an error of about one percent."
+    },
+    {
+      "question": "Is the Rule of 72 accurate for inflation?",
+      "answer": "At typical inflation rates of 2% to 4% it overestimates the time. Rule of 70 is the better shortcut there, since it is tuned to low rates."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## The short version
+
+The Rule of 72 estimates doubling time as `72 / r%`. It is most accurate near an 8% annual rate, overestimates the wait below roughly 8%, and underestimates it above roughly 8%. Here is the complete table.
+
+## Full accuracy table, 1% to 30%
+
+Exact values use annual discrete compounding: `t = ln(2) / ln(1 + r)`.
+
+| Rate | Exact years | Rule of 72 | Error (years) | Error (%) | Direction |
+| --- | --- | --- | --- | --- | --- |
+| 1% | 69.66 | 72.00 | 2.34 | 3.4% | over |
+| 2% | 35.00 | 36.00 | 1.00 | 2.8% | over |
+| 3% | 23.45 | 24.00 | 0.55 | 2.3% | over |
+| 4% | 17.67 | 18.00 | 0.33 | 1.9% | over |
+| 5% | 14.21 | 14.40 | 0.19 | 1.4% | over |
+| 6% | 11.90 | 12.00 | 0.10 | 0.9% | over |
+| 7% | 10.24 | 10.29 | 0.04 | 0.4% | over |
+| 8% | 9.01 | 9.00 | −0.01 | −0.1% | under |
+| 9% | 8.04 | 8.00 | −0.04 | −0.5% | under |
+| 10% | 7.27 | 7.20 | −0.07 | −1.0% | under |
+| 11% | 6.64 | 6.55 | −0.10 | −1.5% | under |
+| 12% | 6.12 | 6.00 | −0.12 | −1.9% | under |
+| 13% | 5.67 | 5.54 | −0.13 | −2.3% | under |
+| 14% | 5.29 | 5.14 | −0.15 | −2.8% | under |
+| 15% | 4.96 | 4.80 | −0.16 | −3.2% | under |
+| 16% | 4.67 | 4.50 | −0.17 | −3.6% | under |
+| 17% | 4.41 | 4.24 | −0.18 | −4.1% | under |
+| 18% | 4.19 | 4.00 | −0.19 | −4.5% | under |
+| 19% | 3.98 | 3.79 | −0.20 | −4.9% | under |
+| 20% | 3.80 | 3.60 | −0.20 | −5.3% | under |
+| 22% | 3.49 | 3.27 | −0.21 | −6.1% | under |
+| 24% | 3.22 | 3.00 | −0.22 | −6.9% | under |
+| 26% | 3.00 | 2.77 | −0.23 | −7.7% | under |
+| 28% | 2.81 | 2.57 | −0.24 | −8.4% | under |
+| 30% | 2.64 | 2.40 | −0.24 | −9.2% | under |
+
+Read the "Direction" column carefully. The sign of the error is not random — it flips once, near 8%, and stays flipped.
+
+## Why the crossover sits at 8%
+
+The exact constant that makes the shortcut perfect for continuous compounding is `100 * ln(2) ≈ 69.3`. Rule of 72 is nearly three points above that, and it deliberately over-corrects.
+
+The discrete formula uses `ln(1 + r)` in the denominator, not `r`. Because `ln(1+r)` is always smaller than `r`, the exact doubling time is always *longer* than the continuous estimate. That pushes the perfect constant upward. At low rates the correction is proportionally large, so a constant of 70 is nearly right. At high rates the gap grows and the constant needs to be higher still — which is exactly why 72 works best around 8%.
+
+The practical consequence: **the error direction tells you which way you are being fooled.**
+
+- Below 8%, the shortcut tells you the wait is slightly *longer* than it really is. You will actually reach your goal a little sooner than the shortcut implies — it makes growth look slower than it is.
+- Above 8%, it tells you the wait is slightly *shorter* than it really is. You will reach your goal a little later than the shortcut implies — it makes growth look faster than it is. The error stays small in absolute years here, because the doubling times are short.
+
+## How much error actually matters
+
+The percent error looks alarming at 30%, but context matters more than the percentage.
+
+At 30%, the shortcut is off by 0.24 years — about three months — on a doubling time of 2.64 years. That is a 9.2% error but only three months of real difference.
+
+At 2%, the shortcut is off by a full year on a 35-year doubling time. That is a 2.8% error but twelve months of real difference. **At low rates the absolute error matters more, because the timelines are long.**
+
+For anything with a multi-year horizon — retirement, a mortgage payoff, a child's college fund — use the exact formula even if the shortcut looked close on paper.
+
+## Which shortcut to use
+
+| Your rate | Use | Why |
+| --- | --- | --- |
+| 1%–4.9% | Rule of 70 | Closer to the exact answer than Rule of 72; the gap is a full year at 2% |
+| 4.9%–10% | Rule of 72 | Closer to the exact answer, and under 1.5% error from 6% upward |
+| 10%–12% | Rule of 72 | Error stays under 2%, absolute error under three months |
+| Above 12% | Exact formula | Percentage error grows fast; exact values are easy to compute anyway |
+
+A useful rule of thumb: **the shortcut is safe while the error stays under 1% of the answer.** From the table that means roughly 6% to 10%. Outside that band, compute the exact value.
+
+<DoublingCalculator id="accuracy-calculator" defaultRate={8} emphasize="rule72" showAccuracy={true} urlParams={true} />
+
+## The error is not symmetric
+
+One more thing worth internalising: the absolute error is remarkably flat above 8%. From 15% to 30% the shortfall only grows from 0.16 to 0.24 years, even though the rate doubles. The shortcut does not get progressively *worse* in years — it gets worse in percentage terms because the answer itself is shrinking.
+
+This is why high-growth contexts — startups, viral products, bacterial cultures — are where people most often get burned. At 20% per month the Rule of 72 does not even apply in its normal form: you would divide 72 by a monthly rate and get a number of months, which sounds right but ignores the fact that monthly compounding makes the effective annual rate far higher. See [the formula guide](/guides/doubling-time-formula/) for the frequency problem in detail.
+
+## Working with the error instead of avoiding it
+
+You do not need to memorise a table. If you need precision, use the calculator and read the exact column. If you are doing mental math and want to know which way you are off, remember one sentence:
+
+> Below 8% the Rule of 72 makes growth look slower than it is; above 8% it makes growth look faster than it is.
+
+One direction makes you plan for a later date than you need, the other makes you plan for an earlier one, so the safe habit is to state the shortcut as an approximation every time you use it. For a full comparison of the two shortcuts see [Rule of 72 vs Rule of 70](/rules/rule-of-72-vs-70/), for the shortcut itself with its own calculator see the [Rule of 72 page](/rules/rule-of-72/), and for all five constants in the family compared against the exact answer see [the rules family guide](/guides/rule-of-72-family/).

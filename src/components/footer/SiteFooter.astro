@@ -1,0 +1,169 @@
+---
+/**
+ * Site footer — social links, legal links, copyright.
+ * All text comes from locale JSON (footer.* namespace).
+ */
+import { Icon } from 'astro-icon/components';
+import { site } from '~/config/site';
+import { type Locale } from '~/i18n/routing';
+import { getUi } from '~/i18n/ui';
+import { localizePath, recentPath, tagsPath } from '~/lib/url';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+const ui = getUi(locale);
+const footer = ui.footer;
+// Reuse the shared labels (recentTitle / allTags exist in every locale) —
+// /recent and /tags used to be orphan pages with zero internal inbound links.
+const shared = ui.shared;
+
+const socials = ([
+  { key: 'playGame', href: site.social.official, icon: 'lucide:external-link' },
+  { key: 'officialDiscord', href: site.social.discord, icon: 'lucide:message-circle' },
+  { key: 'officialYoutube', href: site.social.youtube, icon: 'lucide:youtube' },
+  { key: 'officialTwitter', href: site.social.twitter, icon: 'lucide:twitter' },
+  { key: 'officialReddit', href: site.social.reddit, icon: 'lucide:globe' },
+] satisfies Array<{ key: keyof typeof footer; href: string | undefined; icon: string }>).filter((s) => s.href);
+
+// Legal column. The slug list is explicit (rather than derived from the
+// label key) because "privacyPolicy" -> "privacy-policy" is a rule, not a
+// coincidence, and the new pages made the old key-name-to-path mapping
+// ambiguous.
+const legalLinks: Array<{ slug: string; label: keyof typeof footer }> = [
+  { slug: 'about', label: 'about' },
+  { slug: 'faq', label: 'faq' },
+  { slug: 'privacy-policy', label: 'privacyPolicy' },
+  { slug: 'cookie-policy', label: 'cookiePolicy' },
+  { slug: 'terms-of-service', label: 'termsOfService' },
+  { slug: 'disclaimer', label: 'disclaimer' },
+  { slug: 'advertising-disclosure', label: 'advertisingDisclosure' },
+  { slug: 'copyright', label: 'copyright' },
+  { slug: 'contact', label: 'contact' },
+];
+---
+
+<footer class="mt-16 border-t border-border bg-muted/30">
+  <div class="mx-auto max-w-7xl px-4 py-10">
+    <div class="grid gap-8 md:grid-cols-3">
+      {/* Brand */}
+      <div>
+        <div class="flex items-center gap-2 font-bold">
+          <Icon name="lucide:calculator" class="h-6 w-6 text-nav" />
+          <span>{site.name}</span>
+        </div>
+        <p class="mt-2 text-sm text-muted-foreground">{site.tagline}</p>
+        <p class="mt-3 text-xs">
+          <a href={recentPath(locale)} class="text-foreground/70 transition hover:text-nav">
+            {shared.recentTitle}
+          </a>
+          <span class="mx-1 text-muted-foreground">·</span>
+          <a href={tagsPath(locale)} class="text-foreground/70 transition hover:text-nav">
+            {shared.allTags}
+          </a>
+        </p>
+      </div>
+
+      {/* Socials */}
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+          {footer.community ?? 'Community'}
+        </h2>
+        <ul class="mt-3 space-y-2">
+          <li>
+            <a
+              href={localizePath('/embed', locale)}
+              class="inline-flex items-center gap-2 text-sm text-foreground/80 transition hover:text-nav"
+            >
+              <Icon name="lucide:code" class="h-4 w-4" />
+              {footer.embed ?? 'Embed calculator'}
+            </a>
+          </li>
+          <li>
+            <a
+              href={localizePath('/cheat-sheet', locale)}
+              class="inline-flex items-center gap-2 text-sm text-foreground/80 transition hover:text-nav"
+            >
+              <Icon name="lucide:file-down" class="h-4 w-4" />
+              {footer.cheatSheet ?? 'Cheat sheet (PDF)'}
+            </a>
+          </li>
+          {
+            socials.map((s) => (
+              <li>
+                <a
+                  href={s.href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                  class="inline-flex items-center gap-2 text-sm text-foreground/80 transition hover:text-nav"
+                >
+                  <Icon name={s.icon} class="h-4 w-4" />
+                  {footer[s.key]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      {/* Legal */}
+      <div>
+        <h2 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">{footer.legal ?? 'Legal'}</h2>
+        <ul class="mt-3 space-y-2">
+          {
+            legalLinks.map((item) => (
+              <li>
+                <a
+                  href={localizePath(`/${item.slug}`, locale)}
+                  class="text-sm text-foreground/80 transition hover:text-nav"
+                >
+                  {footer[item.label]}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+
+    <div class="mt-8 space-y-1 border-t border-border pt-6">
+      {/* Copyright line and the fan-site legal notice are SEPARATE lines —
+          a `copyrightText ?? legalNotice` short-circuit left forks (whose
+          CLI rewrites copyrightText without the disclaimer) with no notice. */}
+      {footer.copyrightText && (
+        <p class="text-xs text-muted-foreground">{footer.copyrightText}</p>
+      )}
+      {site.legalNotice && <p class="text-xs text-muted-foreground">{site.legalNotice}</p>}
+      <p class="pt-1 text-xs">
+        {/* GDPR requires consent to be withdrawable as easily as it is given.
+            The banner removes itself from the DOM after a choice, so without
+            this control a visitor who accepted could never change their mind
+            — and the privacy policy promises they can. */}
+        <button
+          type="button"
+          data-privacy-choices
+          class="underline underline-offset-2 transition hover:text-nav"
+        >
+          {footer.privacyChoices ?? 'Privacy choices'}
+        </button>
+      </p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  import { CONSENT_STORAGE_KEY } from '~/lib/shared-ui';
+
+  document.addEventListener('click', (event) => {
+    const target = event.target as HTMLElement | null;
+    if (!target || !target.closest('[data-privacy-choices]')) return;
+
+    try {
+      window.localStorage.removeItem(CONSENT_STORAGE_KEY);
+    } catch {
+      /* storage unavailable — the reload still shows the banner once */
+    }
+    window.location.reload();
+  });
+</script>

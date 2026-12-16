@@ -1,0 +1,110 @@
+---
+title: "Methodology, Sources and How We Calculate"
+description: "Our calculation methodology, formulas, assumptions and review process. Learn how Doubling Time Calculator keeps every number consistent across pages."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["methodology","sources","transparency"]
+summary: "Every number on this site comes from one shared math module. This page documents the formulas, compounding assumptions, rounding rules, sources and review dates behind the tools."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "Where do your formulas come from?",
+      "answer": "They are standard mathematical identities for exponential growth, cross-checked against educational sources such as Investopedia and SEC Investor.gov."
+    },
+    {
+      "question": "How do you keep numbers consistent?",
+      "answer": "Every tool and table calls one shared calculation module, so the same input always produces the same output across the entire site."
+    },
+    {
+      "question": "Do you include taxes, fees or inflation?",
+      "answer": "Only where a page explicitly states it, such as the fee drag page. The default calculators show gross growth with no fees, taxes or inflation unless you enter an inflation rate."
+    },
+    {
+      "question": "How often are the numbers checked?",
+      "answer": "Every table on the site is generated programmatically from the same module rather than typed by hand, so the values cannot drift out of sync with the calculators."
+    }
+  ]
+---
+
+## One source of truth
+
+All calculators, tables and examples on this site call the same pure calculation module (the same module also generates the [downloadable cheat sheet](/cheat-sheet/)). No page recomputes a formula independently — this prevents the inconsistency common across template calculator sites, where one page says 9.01 years and another says 9 years for the same input with no explanation.
+
+If the module changes, every table, chart and FAQ on the site changes with it.
+
+## Formulas used
+
+| Purpose | Formula |
+| --- | --- |
+| Discrete doubling | `T = ln(2) / ln(1 + r)` |
+| Continuous doubling | `T = ln(2) / r` |
+| Rule shortcuts | `T ≈ N / r%` for N = 69.3, 70, 72, 114, 144 |
+| Reverse rate | `r = 2^(1/t) - 1` |
+| Real return (Fisher) | `real = (1 + nominal) / (1 + inflation) - 1` |
+| Sequence value | `V(n) = V_0 * 2^n` |
+| Reverse sequence | `n = log2(target / start)` |
+| Tripling shortcut | `T ≈ 114 / r%` |
+| Quadrupling shortcut | `T ≈ 144 / r%` |
+
+The tripling and quadrupling constants are derived rather than fitted: tripling is about 1.585 doublings, so `72 * 1.585 ≈ 114`; quadrupling is exactly 2 doublings, so `72 * 2 = 144`.
+
+## Assumptions
+
+1. Rates are constant unless stated otherwise.
+2. A "period" matches the unit of the input rate — a monthly rate produces an answer in months.
+3. Discrete compounding defaults to once per period.
+4. Taxes, fees and changing rates are excluded unless the page says so.
+5. Results are rounded to two decimals for display only; calculations use full precision.
+6. The doubling sequence mode assumes each step is exactly a doubling, with no rate variation between steps.
+
+## Rounding and display
+
+| Item | Display | Internal precision |
+| --- | --- | --- |
+| Doubling times | 2 decimals | full double precision |
+| Rates from inverse calculation | 2 decimals | full double precision |
+| Large sequence values | thousands separators | full double precision |
+| Very large sequence values | compact form (1.07B) | full double precision |
+| Error columns in accuracy tables | 2 decimals | full double precision |
+
+When a displayed value and a table value look different, it is always because one is a shortcut and the other is the exact formula — never because of rounding drift.
+
+## Sources
+
+- Investopedia — Rule of 72 definition and worked examples
+- SEC Investor.gov — compound interest educational material
+- Luca Pacioli, *Summa de arithmetica* (1494) — historical reference for the origin of the rule
+- Standard mathematical identities for logarithms and exponentials
+
+These are used for cross-checking definitions and framing, not as a substitute for the formulas themselves.
+
+## Where each formula is used on this site
+
+| Formula | Used by |
+| --- | --- |
+| `ln(2)/ln(1+r)` | The [doubling time calculator](/tools/doubling-time-calculator/), the accuracy table, every worked example |
+| `ln(2)/r` | The continuous model in the calculator and the [Rule of 69.3 page](/rules/rule-of-69-3/) |
+| `72/r%` | The [Rule of 72 page](/rules/rule-of-72/) and the [Rule of 72 vs Rule of 70 comparison](/rules/rule-of-72-vs-70/) |
+| `70/r%` | The [Rule of 70 page](/rules/rule-of-70/), population and inflation examples |
+| `114/r%`, `144/r%` | The [Rule of 114](/rules/rule-of-114/) and [Rule of 144](/rules/rule-of-144/) pages |
+| `2^(1/t) - 1` | The [required rate calculator](/tools/required-rate/) |
+| Fisher real rate | The [real doubling time calculator](/tools/real-doubling/) and the [nominal vs real guide](/guides/nominal-vs-real-doubling/) |
+| `V(n) = V_0 * 2^n` | The [doubling sequence calculator](/tools/doubling-sequence/) |
+
+The full derivation of each is on the [doubling time formula page](/guides/doubling-time-formula/), and the errors that produce wrong answers are catalogued in [common doubling time mistakes](/guides/common-doubling-time-mistakes/).
+
+## Review process
+
+Formulas are reviewed against the exact logarithmic results; accuracy tables are generated programmatically rather than transcribed. Pages carry a last-updated date in the frontmatter and are rechecked whenever related formulas or assumptions change.
+
+## Known limitations
+
+- **Variable rates are not modelled.** A rate that changes year to year needs a simulation, not a formula. The tools here assume a constant rate by design.
+- **Currency effects are out of scope.** Exchange rate moves can dominate nominal returns for international investors, and are not represented.
+- **Precision beyond two decimals is not meaningful.** The inputs themselves — a rate quoted to one decimal — carry far more uncertainty than the output digits suggest.
+
+## Disclaimer
+
+This site is educational. Results are estimates for understanding and comparison, not financial advice. Past growth rates do not predict future growth rates.

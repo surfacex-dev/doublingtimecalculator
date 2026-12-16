@@ -1,0 +1,87 @@
+---
+title: "Real Doubling Time Calculator: After Inflation"
+description: "Calculate how long it takes money to double in purchasing power, not just in nominal terms. Compare nominal and real doubling time side by side."
+category: tools
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["calculator","inflation","real return"]
+summary: "Nominal gains can mislead. This tool adjusts your return for inflation and shows when your money actually doubles in buying power, alongside the nominal figure for comparison."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the difference between nominal and real doubling time?",
+      "answer": "Nominal doubling time ignores inflation. Real doubling time measures when purchasing power doubles, using the inflation-adjusted return."
+    },
+    {
+      "question": "Can I just subtract inflation from the return?",
+      "answer": "That is a rough approximation. The exact Fisher relation divides (1 + nominal) by (1 + inflation), which matters more when rates are high."
+    },
+    {
+      "question": "Does inflation halve money the same way growth doubles it?",
+      "answer": "The timing is identical: halving at 3% inflation takes 23.45 years, and doubling at 3% takes exactly the same 23.45 years under discrete compounding. The halving time is the same logarithm with the opposite sign."
+    },
+    {
+      "question": "What happens if inflation equals my return?",
+      "answer": "Your purchasing power never doubles, at any horizon. At 6% nominal with 6% inflation the real return is exactly zero and the real doubling time is infinite."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Why nominal doubles are not enough
+
+A balance that grows 6% a year while prices rise 3% a year is not doubling your purchasing power. The real return is roughly 3%, so the real doubling time is about 24 years — not 12.
+
+Enter your return and your inflation rate below and the tool reports both numbers side by side.
+
+<DoublingCalculator id="real-doubling-calculator" defaultRate={6} defaultInflation={3} emphasize="exact" showAccuracy={true} urlParams={true} />
+
+## The correct formula
+
+The exact real return is not nominal minus inflation; it is the Fisher relation:
+
+```text
+1 + r_{real} = \frac{1 + r_{nominal}}{1 + i}
+```
+
+At 6% nominal and 3% inflation, `r_{real} = 1.06/1.03 - 1 = 2.91\%`, giving a real doubling time near 24.1 years.
+
+## What the same 6% looks like at different inflation rates
+
+| Inflation | Real rate | Real doubling time | Against the nominal 11.90 years |
+| --- | --- | --- | --- |
+| 0% | 6.00% | 11.90 years | same |
+| 1% | 4.95% | 14.35 years | +2.4 years |
+| 2% | 3.92% | 18.02 years | +6.1 years |
+| 3% | 2.91% | 24.14 years | +12.2 years |
+| 4% | 1.92% | 36.39 years | +24.5 years |
+| 5% | 0.95% | 73.13 years | +61.2 years |
+| 6% | 0.00% | never | your money never doubles in real terms |
+
+Two things jump out. The gap is not linear — it roughly doubles with every point of inflation, because the real return falls faster than inflation rises. And the last row is the cliff: once inflation matches your nominal return, the real return is zero and no amount of waiting helps.
+
+## The halving clock running in the background
+
+Inflation does not just slow growth down, it actively shrinks what your balance buys. The halving time uses the same logarithm with the opposite sign:
+
+```text
+t_halving = ln(2) / ln(1 + inflation)
+```
+
+At 3% inflation that is 23.45 years — exactly the same number as the doubling time at 3%, because `ln(0.5) = -ln(2)`. Cash under a mattress loses half its buying power in under 24 years. Run the same clock against a 1% savings account with 3% inflation and the real return is negative, so the halving arrives in about 35 years.
+
+## When to use this
+
+- **Long-horizon retirement planning.** A 24-year real doubling time behaves very differently from a 12-year nominal one, and only the first number is about your actual life.
+- **Comparing cash, bonds and equities in today's money.** Nominal yields put them on the same scale; real yields tell you which one is actually keeping pace.
+- **Evaluating whether a raise beats local inflation.** A 7% raise with 5% inflation is a 1.9% raise in buying power, and at that rate a cost of living doubles in 37 years rather than 10.
+
+For the full arithmetic behind the adjustment, see [nominal vs real doubling time](/guides/nominal-vs-real-doubling/). The same halving clock, run against inflation directly, is covered in [how fast money loses half its value](/scenarios/inflation-halving/), and the gap it creates shows up concretely in [how fees change doubling time](/scenarios/fee-drag/).
+
+If you need the plain headline number first, run it through the [doubling time calculator](/tools/doubling-time-calculator/) and then adjust for inflation here. If you are working backwards from a target date instead, use the [required rate calculator](/tools/required-rate/).
+
+## Caveat
+
+Inflation rates are estimates and vary by basket and country. Treat the real result as a planning range, not a precise promise. And remember the tool assumes one constant rate for the whole horizon — real returns wobble, and the sequence of those returns matters as much as the average. Check [common doubling time mistakes](/guides/common-doubling-time-mistakes/) before you commit either number to a plan.

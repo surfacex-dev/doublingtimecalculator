@@ -1,0 +1,76 @@
+---
+/**
+ * Standalone embed widget — loaded inside a host site's <iframe>.
+ *
+ * Deliberately does NOT use BaseLayout / LocaleLayout: no header, no footer,
+ * no ad slots, no consent banner, no analytics. The embedding site owns its
+ * own chrome; this page is only the calculator plus an optional attribution
+ * backlink (the link-building engine behind /embed/).
+ *
+ * Config via query string (applied client-side by DoublingCalculator):
+ *   ?rate=7&emphasize=rule72&theme=dark&brand=0
+ */
+import '~/styles/globals.css';
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+import { siteUrl } from '~/config/site';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Doubling Time Calculator</title>
+    {/* No-FOUC theme init — mirrors BaseLayout so ?theme=dark paints dark
+        from the first frame instead of flashing white. */}
+    <script is:inline>
+      (() => {
+        let stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        const params = new URLSearchParams(window.location.search);
+        const forced = params.get('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        if (forced === 'dark' || stored === 'dark' || stored === 'black' || (!stored && !forced && prefersDark)) {
+          document.documentElement.classList.add('dark');
+          if (stored === 'black') document.documentElement.classList.add('black');
+        }
+      })();
+    </script>
+  </head>
+  <body class="bg-background text-foreground antialiased">
+    <div class="p-3 sm:p-4">
+      <DoublingCalculator
+        id="embed-widget-calculator"
+        compact={true}
+        urlParams={true}
+        themeParam={true}
+        defaultRate={8}
+      />
+      <p class="mt-3 text-center text-[11px] text-muted-foreground">
+        <a
+          href={siteUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="font-medium text-nav hover:underline"
+          data-embed-brand
+        >
+          Doubling Time Calculator
+        </a>
+        <span> · exact doubling math, free</span>
+      </p>
+    </div>
+    {/* Hide the attribution only when the host explicitly opts out (?brand=0). */}
+    <script is:inline>
+      (() => {
+        const brand = new URLSearchParams(window.location.search).get('brand');
+        if (brand === '0') {
+          document.querySelectorAll('[data-embed-brand]').forEach((el) => {
+            const holder = el.closest('p');
+            if (holder) holder.setAttribute('hidden', '');
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

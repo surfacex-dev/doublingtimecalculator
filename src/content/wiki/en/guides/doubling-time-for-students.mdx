@@ -1,0 +1,195 @@
+---
+title: "Doubling Time for Students: AP Calc, AP Human Geo, Biology"
+description: "Doubling time for AP Human Geography, AP Calculus and biology: the log derivation, population doubling, bacterial cultures, and worked exam questions."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["doubling time","population","mathematics","biology","economics","guide","tutorial"]
+summary: "One formula, four subjects. Doubling time shows up in AP Calculus, AP Human Geography, biology and economics, and every one of them uses the same logarithm. Here it is derived, applied and tested with worked answers."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How do I calculate doubling time for AP Human Geography?",
+      "answer": "Use t = ln(2) / ln(1 + r) with the growth rate as a decimal. At 2% annual growth a population doubles in 35.0 years. The Rule of 70 gives 35.0 as well, which is why demographers use it rather than the Rule of 72."
+    },
+    {
+      "question": "What is the doubling time formula for AP Calculus?",
+      "answer": "Solve (1 + r)^t = 2 for t, giving t = ln(2) / ln(1 + r). If a question gives the growth factor rather than the rate, divide out the factor first — for example 1.045 per year means r = 0.045."
+    },
+    {
+      "question": "How long does it take for bacteria to double?",
+      "answer": "It depends on the organism and conditions. E. coli in ideal conditions divides every 20 minutes, so one cell becomes 1,024 cells in 200 minutes and a million cells in about 6.6 hours. The doubling time is the interval, not the total."
+    },
+    {
+      "question": "Should I use the Rule of 72 in an exam?",
+      "answer": "Only when the question asks for an estimate or gives you the Rule of 72 to use. Otherwise write ln(2) / ln(1 + r) and get the exact answer. The shortcut is for quick estimates in real life, not for exam credit."
+    }
+  ]
+---
+
+Doubling time is one of the few ideas that shows up in every subject you might study: AP Calculus, AP Human Geography, biology, and economics all ask the same question in different clothing. If you understand the logarithm behind it once, the rest is just choosing which numbers to plug in.
+
+## The one formula behind all four subjects
+
+Everything starts here. A quantity `P` growing at a constant rate `r` per year is worth `P × (1 + r)^t` after `t` years. It has doubled when:
+
+```
+(1 + r)^t = 2
+```
+
+Take natural logarithms of both sides:
+
+```
+t × ln(1 + r) = ln(2)
+```
+
+Therefore:
+
+```
+t = ln(2) / ln(1 + r)
+```
+
+where `r` is written as a decimal. That single line is the whole subject. The [doubling time formula guide](/guides/doubling-time-formula/) takes it further, including the continuous version `t = ln(2) / r` and the mental shortcuts.
+
+## AP Calculus: working the derivation
+
+In a Calculus course the derivation is usually the point rather than the application. Here it is with real numbers.
+
+**Example.** An investment grows at 8% a year. How long until it doubles?
+
+```
+(1.08)^t = 2
+t ln(1.08) = ln(2)
+t = 0.693147 / 0.076961
+t = 9.0065 years
+```
+
+Note what the calculator is doing at each step: `ln(1.08)` is not `ln(8)`, and the rate must be a decimal, not `8`. A question that gives you a growth *factor* — say "the value increases by a factor of 1.045 each year" — means `r = 0.045`, not `r = 1.045` or `r = 45`.
+
+**A common exam trap.** Students sometimes compute `ln(2) / (r/100)` and get 8.66 for 8%. That answer belongs to continuous compounding, where the growth is `(e^r)^t` rather than `(1 + r)^t`. Both are legitimate models; they answer different questions. The [discrete versus continuous guide](/guides/discrete-vs-continuous-compounding/) shows when each applies.
+
+**Checking with the shortcut.** ln(2) ≈ 0.693, so `t ≈ 0.693 / r`, which in percentage points is the Rule of 69.3. At 8% that is 8.66 years — a good first guess, and a useful sanity check that your logarithm arithmetic is on the right track.
+
+## AP Human Geography: population doubling
+
+This is the subject where the Rule of 70 lives, because population growth rates are small.
+
+**Example.** A country's population grows at 2% a year. How long until it doubles?
+
+```
+t = ln(2) / ln(1.02) = 0.693147 / 0.019803 = 35.0 years
+```
+
+And the shortcut? 70 ÷ 2 = 35.0 years — exactly the same answer. At a 2% rate the Rule of 70 is essentially perfect, which is exactly why demographers adopted it. The Rule of 72 would say 36 years, three weeks out.
+
+**Example.** A city grows at 1.5% a year.
+
+```
+t = ln(2) / ln(1.015) = 46.6 years
+```
+
+The Rule of 70 gives 46.7 — again nearly exact. Compare the Rule of 72, which gives 48 years, a full year and a half out.
+
+**The projection question.** Geography exams often ask what the population looks like in a future year rather than when it doubles. That is a different use of the same formula:
+
+```
+P(t) = P₀ × (1 + r)^t
+```
+
+| Growth rate | Doubling time | Population after 50 years |
+| --- | --- | --- |
+| 1.0% | 69.7 years | 1.64× |
+| 1.5% | 46.6 years | 2.11× |
+| 2.0% | 35.0 years | 2.69× |
+| 2.5% | 28.1 years | 3.44× |
+
+This table is where doubling time stops being a trivia fact and becomes a planning tool: a 2% growth rate sounds modest, but it means the population is **2.69 times** larger after fifty years.
+
+**The world population case.** At roughly 1.1% annual growth, the world population doubles in about 63 years. At that rate a 1.73× multiplier over fifty years is the realistic figure, and every projection of "when does the world reach ten billion" is really a question about the doubling time.
+
+## Biology: cultures, cells and tumours
+
+In biology the rate is often given as a **time per doubling** rather than a growth rate, so the question runs the other way.
+
+**Example.** E. coli divide every 20 minutes in ideal conditions. Starting from one cell, how many cells are there after three hours?
+
+Three hours is 180 minutes, and 180 ÷ 20 = 9 doublings. Each doubling doubles the count:
+
+```
+2^9 = 512 cells
+```
+
+The [doubling sequence tool](/tools/doubling-sequence/) runs this ladder for you and shows every step. Two facts fall out of it that are worth memorising:
+
+- **Doubling 10 times multiplies by 1,024.** Not 10, not 100 — 1,024. One cell becomes about a thousand in 200 minutes, and a million in about 6.6 hours.
+- **The last doubling is bigger than all the others combined.** After nine doublings a culture has 512 cells; the tenth doubles that to 1,024, so the tenth step adds more cells than the first nine steps put together. This is why exponential growth feels slow and then feels explosive.
+
+**The tumour version.** A tumour with a doubling time of 30 days grows from 1 cm³ to 8 cm³ in 90 days — three doublings, each one multiplying the volume by two. The [doubling time calculator](/tools/doubling-time-calculator/) handles a fixed doubling time as well as a fixed rate, which is the form most clinical questions use.
+
+**Why the doubling time, and not the growth rate?** In biology the doubling time is usually the measured quantity and the rate is derived from it. They are interchangeable, but the formula flips:
+
+```
+r = 2^(1/t) − 1
+```
+
+A doubling time of 30 minutes is a growth rate of about 138% per 30 minutes. If a question asks for the rate, that is the formula you need.
+
+## Economics: output, wages and prices
+
+The same mathematics runs through macroeconomics, usually as the Rule of 72.
+
+**Example.** An economy grows at 3% a year. How long to double its output?
+
+```
+t = ln(2) / ln(1.03) = 23.45 years
+```
+
+The Rule of 72 gives 24 years; the Rule of 70 gives 23.3 years, which is closer. At 3% the Rule of 70 wins — the crossover between the two shortcuts is at about 4.9%, and 3% is below it.
+
+**The same reasoning explains why inflation works the way it does.** Prices rising at 3% a year double every 23.45 years, so a cash pile loses half its purchasing power in the same span. In discrete compounding the halving time and the doubling time are *exactly equal* — they are the same number, which is a good question to be ready for. The [inflation halving scenario](/scenarios/inflation-halving/) covers it.
+
+## Exam-style questions with answers
+
+**Q1.** A population grows at 2.5% a year. How long to double?
+
+```
+t = ln(2) / ln(1.025) = 0.693147 / 0.024693 = 28.07 years
+```
+Answer: **28.1 years** (the Rule of 70 says 28.0 — essentially exact; the Rule of 72 says 28.8).
+
+**Q2.** A culture doubles every 30 minutes. How many cells after 4 hours?
+
+4 hours = 240 minutes; 240 ÷ 30 = 8 doublings; `2^8` = **256 cells**.
+
+**Q3.** You need to double an investment in 18 years. What return do you need?
+
+```
+r = 2^(1/18) − 1 = 0.03926
+```
+Answer: **3.93% a year**. The Rule of 72 gives 4.0% — close enough to plan with, not close enough to commit to.
+
+**Q4.** A tumour doubles every 30 days. How long until it reaches 16 times its original volume?
+
+Four doublings: `2^4` = 16, so **120 days**.
+
+**Q5.** Which is closer to the true doubling time at a 2% rate — 35 years or 36 years, and why?
+
+35 years. `ln(2) / ln(1.02) = 35.00`, and the Rule of 70 gives 35.0 while the Rule of 72 gives 36.0. The reason is that the optimal shortcut constant at 2% is about 70.0, not 72 — the [Rule of 72 family guide](/guides/rule-of-72-family/) derives that curve.
+
+**Q6.** A country grows at 2% a year. What is the population in 50 years, relative to today?
+
+`1.02^50` = **2.69**. Slightly less than three doublings, because three doublings would take 105 years.
+
+## The shortcut, honestly
+
+Use the Rule of 72 in real life, where you are checking the order of magnitude of something. In an exam, write the logarithm unless the question specifically asks for an estimate or hands you the rule to use.
+
+The shortcut is genuinely good: within about 1% between 5% and 10%, and the Rule of 70 is within a fraction of a percent between 1% and 4%. But an exact answer is always available for the cost of one logarithm, and in an exam the exact answer is what earns the mark.
+
+## Where to go next
+
+- The [doubling time formula](/guides/doubling-time-formula/) — the derivation, the continuous version, and the shortcuts.
+- The [doubling time calculator](/tools/doubling-time-calculator/) — run any rate or doubling time.
+- The [population doubling scenario](/scenarios/population-doubling/) — demography, and why the Rule of 70 exists.
+- The [methodology page](/guides/methodology/) — how the numbers on this site are computed and checked.

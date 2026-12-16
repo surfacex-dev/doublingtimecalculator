@@ -1,0 +1,148 @@
+---
+title: "Nominal vs Real Doubling Time: The Fisher Equation Explained"
+description: "Nominal doubling time uses the headline rate. Real doubling time uses the inflation-adjusted Fisher rate. See why the difference matters for purchasing power."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["inflation","real return","fisher equation","guide"]
+summary: "A 7% investment with 3% inflation grows your balance in about 10.2 years but your purchasing power in about 18.2 years. The Fisher equation converts nominal to real rates so both numbers stay honest."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the difference between nominal and real doubling time?",
+      "answer": "Nominal doubling time uses the headline growth rate. Real doubling time uses the inflation-adjusted rate, so it measures when your purchasing power doubles rather than when the account balance does."
+    },
+    {
+      "question": "What is the Fisher equation?",
+      "answer": "The approximate real rate equals (1 + nominal) / (1 + inflation) - 1. The exact form is (1 + nominal) / (1 + inflation) - 1, and the common shortcut is real ≈ nominal - inflation."
+    },
+    {
+      "question": "How do I calculate real doubling time?",
+      "answer": "First convert the nominal rate to a real rate using the Fisher equation, then apply the doubling time formula. For 7% nominal and 3% inflation the real rate is 3.88%, giving a real doubling time of about 18.2 years."
+    },
+    {
+      "question": "Does the Rule of 72 work for real returns?",
+      "answer": "Yes, as long as you feed it the real rate rather than the nominal one. Using the nominal rate with the Rule of 72 will overstate how fast your purchasing power grows."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Two different questions, two different answers
+
+A balance that doubles and a purchasing power that doubles are two separate events, and they can be years apart.
+
+- **Nominal doubling time** — when the account balance reaches twice its starting value. This is what the [doubling time calculator](/tools/doubling-time-calculator/) shows by default.
+- **Real doubling time** — when that balance buys twice as much as it did at the start, after inflation.
+
+Most of the disappointment in personal finance comes from confusing them. A portfolio doubling in ten years sounds like success until you notice prices rose 40% over the same decade.
+
+## The gap in one example
+
+An investment growing at 7% nominal while inflation runs at 3%:
+
+| Measure | Rate | Doubling time |
+| --- | --- | --- |
+| Nominal balance | 7.00% | 10.24 years |
+| Real purchasing power | 3.88% | 18.22 years |
+
+The balance doubles in about ten years. Your buying power takes nearly **eight years longer**. Over a thirty-year retirement, that gap is the difference between comfortable and tight.
+
+Notice the real rate is **3.88%, not 4%**. Subtracting inflation from nominal is a good approximation, but it is not the real rate. This matters more than most people expect.
+
+## The Fisher equation
+
+The exact relationship between nominal and real rates is:
+
+```text
+1 + real = (1 + nominal) / (1 + inflation)
+```
+
+Solving for the real rate:
+
+```text
+real = (1 + nominal) / (1 + inflation) - 1
+```
+
+With 7% nominal and 3% inflation:
+
+```text
+real = (1.07 / 1.03) - 1
+real = 0.0388  →  3.88%
+```
+
+The common shortcut `real ≈ nominal − inflation` gives 4%. The gap between 3.88% and 4% is small but it compounds: at 3.88% the doubling time is 18.22 years, at 4% it is 17.67 years — a difference of about six months per doubling, forever.
+
+The shortcut is most reliable when inflation is low. At 8% nominal and 6% inflation the shortcut says 2% while the exact real rate is 1.89%, and the doubling times diverge by more than a year.
+
+## Putting it into the doubling time formula
+
+Once you have the real rate, the standard formula applies unchanged:
+
+```text
+t_real = ln(2) / ln(1 + real)
+```
+
+Using the real rate of 3.88%:
+
+```text
+t_real = 0.6931 / ln(1.0388)
+t_real = 0.6931 / 0.03807
+t_real ≈ 18.2 years
+```
+
+The [real doubling time calculator](/tools/real-doubling/) does this in one field. And the Rule of 72 works too — feed it 3.88 and you get 18.6 years, close enough for a mental estimate.
+
+<DoublingCalculator id="real-calculator" defaultRate={4} showAccuracy={true} urlParams={true} />
+
+## When inflation is high enough to matter
+
+Real returns only become interesting when inflation is meaningful. Here is the picture at a 7% nominal return:
+
+| Inflation | Real rate | Real doubling time | vs nominal 10.24 years |
+| --- | --- | --- | --- |
+| 0% | 7.00% | 10.24 years | same |
+| 1% | 5.94% | 12.01 years | +1.8 years |
+| 2% | 4.90% | 14.48 years | +4.2 years |
+| 3% | 3.88% | 18.19 years | +8.0 years |
+| 4% | 2.88% | 24.37 years | +14.1 years |
+| 5% | 1.90% | 36.74 years | +26.5 years |
+| 6% | 0.94% | 73.82 years | +63.6 years |
+
+The pattern is not linear. At 2% inflation you lose about four years per doubling. At 4% you lose fourteen. At 6% inflation the balance still doubles on schedule but your purchasing power is essentially flat — the doubling time of 74 years is longer than most careers.
+
+**This is the trap of nominal-only thinking.** A 7% return feels safe in a 6% inflation environment and is not.
+
+## The other direction: halving time
+
+Inflation destroys purchasing power, which means it also halves it. The same formula with the inflation rate as the growth rate gives the halving time:
+
+```text
+t_halving = ln(2) / ln(1 + inflation)
+```
+
+| Inflation | Halving time of purchasing power |
+| --- | --- |
+| 1% | 69.7 years |
+| 2% | 35.0 years |
+| 3% | 23.4 years |
+| 4% | 17.7 years |
+| 5% | 14.2 years |
+
+Cash held under a mattress loses half its buying power in 23.4 years at 3% inflation. That is the same math as [Rule of 72 for inflation](/scenarios/inflation-halving/), just pointed at the other direction.
+
+## Common mistakes
+
+1. **Subtracting inflation and calling it exact.** The shortcut `nominal − inflation` is an approximation. Use the Fisher equation when the rate is above about 5% or when the timeline is long.
+2. **Applying the Rule of 72 to the nominal rate.** This is the most common version of the mistake. The shortcut is not wrong — it is answering the wrong question. Feed it the real rate when the question is about purchasing power.
+3. **Ignoring that inflation is not constant.** A 2% average over thirty years with 6% in some years does not behave like 2% every year. Rates compound differently at different points in the cycle.
+4. **Forgetting taxes and fees.** A 7% gross return with 2% fees and 15% tax on gains is closer to 4% net, which doubles in about 17 years, not 10.
+5. **Comparing a nominal number to a real goal.** "I need 500,000 for retirement" is a real target in today's money. Solve for the real rate when you project.
+
+## When nominal and real are the same
+
+If the thing you are measuring has no purchasing power — a count of users, a population, a bacterial colony, a download count — then the nominal rate is the only rate that exists. Inflation is irrelevant to a count. The same distinction applies when you are tracking something in a fixed unit that cannot inflate.
+
+For finance and personal wealth, the real rate is the number that tells the truth. For the difference between this forward-looking rate and the backward-looking one, see [doubling time vs CAGR](/guides/doubling-time-vs-cagr/).

@@ -1,0 +1,161 @@
+---
+title: "How to Calculate Doubling Time: A Step-by-Step Method"
+description: "A practical walkthrough for calculating doubling time: pick the model, set the period, use the right rate, and read the answer. With worked examples."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["how to","tutorial","guide","step by step"]
+summary: "Doubling time takes four decisions: choose a model, label the period, use the effective rate, and pick exact or shortcut. Here is the full method with worked examples for each case."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How do I calculate doubling time step by step?",
+      "answer": "Choose discrete or continuous compounding, label the period so the rate and answer match, convert to an effective rate if needed, then apply ln(2) divided by ln(1 + r)."
+    },
+    {
+      "question": "What is the fastest way to estimate a doubling time?",
+      "answer": "Divide 72 by the rate as a percentage. It is accurate to within about 1% between 5% and 11%, and close enough for a rough estimate outside that band."
+    },
+    {
+      "question": "How do I double an investment manually without a calculator?",
+      "answer": "Divide 72 by the annual rate as a percentage. At 7%, 72 divided by 7 is about 10.3 years, which is within a month of the exact answer of 10.24 years."
+    },
+    {
+      "question": "What if my rate changes over time?",
+      "answer": "Then a doubling time formula does not apply. Either use the average rate over the period as an approximation, or model the actual path year by year."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## The method in four steps
+
+Most doubling time errors come from skipping a step rather than from bad arithmetic. Here is the full method.
+
+## Step 1: Decide discrete or continuous
+
+Ask what the growth process actually looks like.
+
+- Growth applied in fixed steps — interest, inflation, population, investment returns → **discrete**
+- Growth applied smoothly at every instant — bacterial cultures, decay, theoretical continuous compounding → **continuous**
+
+The default for anything involving money or a population is discrete. Use continuous only when the process genuinely has no steps.
+
+## Step 2: Label the period
+
+The period is the unit the rate is quoted in, and it becomes the unit of your answer.
+
+- 6% per year → answer in years
+- 0.5% per month → answer in months
+- 1.2% per quarter → answer in quarters
+
+The period is a **label, not a multiplier**. It tells you what the number means. If your rate is monthly and you want years, convert the rate — do not convert the answer.
+
+## Step 3: Get the effective rate
+
+If the rate is quoted with a compounding frequency different from the period you want, convert it:
+
+```text
+effective rate = (1 + rate/n)^n - 1
+```
+
+A 6% annual rate compounded monthly has an effective annual rate of `(1 + 0.06/12)^12 - 1 = 6.17%`.
+
+If your rate is already an effective rate for the period you want, skip this step.
+
+## Step 4: Apply the formula
+
+Discrete:
+
+```text
+T = ln(2) / ln(1 + r)
+```
+
+Continuous:
+
+```text
+T = ln(2) / r
+```
+
+Or, for a rough estimate, use the shortcut: `T ≈ 72 / r%` near 8%, `T ≈ 70 / r%` at low rates.
+
+<DoublingCalculator id="howto-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
+
+## Worked example 1: a retirement portfolio
+
+**Question:** my portfolio grows at 7% a year. How long until it doubles?
+
+- Step 1: discrete — investment returns accrue in periods
+- Step 2: period is a year
+- Step 3: 7% is already an effective annual rate
+- Step 4: `ln(2) / ln(1.07) = 0.6931 / 0.0677 = 10.24 years`
+
+Sanity check with the shortcut: `72/7 = 10.29`. Off by five days.
+
+## Worked example 2: a credit card balance
+
+**Question:** 20% APR compounded monthly. How fast does the balance double if I pay nothing?
+
+- Step 1: discrete — interest is credited monthly
+- Step 2: the natural period is a month, but we want years, so convert the rate
+- Step 3: effective annual rate = `(1 + 0.20/12)^12 - 1 = 21.94%`
+- Step 4: `ln(2) / ln(1.2194) = 0.6931 / 0.1983 = 3.50 years`
+
+Sanity check: `72/21.94 = 3.28`. Slightly optimistic, because the shortcut is tuned for 8%.
+
+## Worked example 3: a startup user metric
+
+**Question:** we grow 12% month over month. When do we double?
+
+- Step 1: discrete — monthly compounding
+- Step 2: the period is a month
+- Step 3: 12% monthly is already the effective monthly rate
+- Step 4: `ln(2) / ln(1.12) = 0.6931 / 0.1133 = 6.12 months`
+
+Note the shortcut does *not* apply cleanly here: `72/12 = 6 months` treats the rate as if it were annual. The answer happens to look similar, but for the wrong reason.
+
+## Worked example 4: a city growing 1.5% a year
+
+**Question:** when does the population double?
+
+- Step 1: discrete
+- Step 2: period is a year
+- Step 3: already effective
+- Step 4: `ln(2) / ln(1.015) = 0.6931 / 0.01489 = 46.6 years`
+
+Sanity check: `70/1.5 = 46.7`. Rule of 70 wins at this rate.
+
+## Worked example 5: how long to reach a target rate
+
+**Question:** I need to double my money in 12 years. What return do I need?
+
+This runs the formula backwards. From `2 = (1+r)^T`:
+
+```text
+r = 2^(1/T) - 1
+r = 2^(1/12) - 1 = 0.0595  →  5.95% per year
+```
+
+The [required rate calculator](/tools/required-rate/) does this directly.
+
+## Worked example 6: the sequence question
+
+**Question:** what does 200 look like after being doubled 5 times?
+
+This is not a rate question at all. The [doubling sequence calculator](/tools/doubling-sequence/) steps through it: `200 → 400 → 800 → 1,600 → 3,200 → 6,400`.
+
+## A checklist
+
+- [ ] Discrete or continuous — and stated
+- [ ] Period labelled, and the answer matches it
+- [ ] Effective rate used if the frequency differs from the period
+- [ ] Exact formula used if the number drives a decision
+- [ ] Fees and inflation netted out if the question is about purchasing power
+
+## When not to use this at all
+
+Doubling time assumes a constant rate. If rates vary year to year, the formula describes a hypothetical path rather than reality. For a changing rate, either use the long-run average as an approximation and say so, or step through the actual numbers with the [sequence calculator](/tools/doubling-sequence/).
+
+The [formula guide](/guides/doubling-time-formula/) derives the maths behind each step, and [common mistakes](/guides/common-doubling-time-mistakes/) covers what each skipped step costs you.

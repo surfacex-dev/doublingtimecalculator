@@ -1,0 +1,15 @@
+---
+import LegalPage from '~/components/layout/LegalPage.astro';
+import LegalContent from '~/components/layout/LegalContent.astro';
+import { defaultLocale } from '~/i18n/routing';
+---
+
+<LegalPage
+  locale={defaultLocale}
+  title="Disclaimer"
+  description="Doubling Time Calculator provides educational estimates, not financial, investment, tax or legal advice. Read the assumptions behind every result before relying on it."
+  lastUpdated="2026-12-16"
+  slug="disclaimer"
+>
+  <LegalContent page="disclaimer" />
+</LegalPage>

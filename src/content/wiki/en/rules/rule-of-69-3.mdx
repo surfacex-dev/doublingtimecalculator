@@ -1,0 +1,83 @@
+---
+title: "Rule of 69.3: The Most Accurate Doubling Shortcut"
+description: "Rule of 69.3 comes from 100 × ln(2) and is the mathematically exact divisor for continuous compounding. See how it compares to Rule 70 and 72."
+category: rules
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 69.3","continuous compounding","formula"]
+summary: "The Rule of 69.3 uses 100 × ln(2), the exact constant for continuous compounding. It is the most theoretically precise shortcut, though 70 and 72 divide more easily in your head."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "Why is the constant 69.3?",
+      "answer": "Because 100 × ln(2) = 69.3147. Dividing 69.3 by the percentage rate is the exact continuous-compounding doubling time."
+    },
+    {
+      "question": "Is Rule 69.3 better than Rule 72?",
+      "answer": "It is more accurate for continuous compounding, but 72 is more practical for mental math and better for discrete annual compounding near 8%."
+    },
+    {
+      "question": "Is 69.3 the same as 69.31?",
+      "answer": "Almost. The exact value is 69.3147..., so 69.3 introduces a tiny extra error. Rounding to 69.31 or 69.315 is marginally more precise but harder to remember."
+    },
+    {
+      "question": "When is Rule 69.3 actually the right choice?",
+      "answer": "When your model assumes continuous compounding and you want the exact answer without a calculator — for example documenting a theoretical model or checking someone else's continuous-compounding calculation."
+    }
+  ]
+---
+
+## Where 69.3 comes from
+
+For continuous compounding, doubling time is exactly `ln(2)/r`. Multiplying the natural log of 2 by 100 gives 69.3147…, so dividing 69.3 by a percentage rate is the exact shortcut:
+
+```text
+T = ln(2)/r = 69.3/r%
+```
+
+This is the only one of the three constants that is derived rather than rounded for convenience. Rule of 70 and Rule of 72 both deviate from it deliberately, to buy mental arithmetic speed and to compensate for discrete compounding.
+
+## How it compares
+
+| Rate | Rule 69.3 | Rule 70 | Rule 72 | Exact continuous |
+| --- | --- | --- | --- | --- |
+| 2% | 34.65 | 35.00 | 36.00 | 34.66 |
+| 5% | 13.86 | 14.00 | 14.40 | 13.86 |
+| 8% | 8.66 | 8.75 | 9.00 | 8.66 |
+| 10% | 6.93 | 7.00 | 7.20 | 6.93 |
+| 15% | 4.62 | 4.67 | 4.80 | 4.62 |
+
+Rule 69.3 is exact for continuous compounding at every rate. That is its entire virtue and its entire limitation.
+
+## Why nobody uses it in daily life
+
+69.3 is awkward to divide mentally. At 3% you get 23.1 — where Rule 70 gives a clean 23.33 and Rule 72 gives 24. Rule 70 is close enough at low rates and far easier. Rule 72 wins in finance because 72 divides cleanly by common rates and happens to correct for discrete compounding near 8%.
+
+The [history of the Rule of 72](/guides/history-of-rule-of-72/) explains the Renaissance origin: 69.3 was always the mathematically correct answer, and 72 was the practical one.
+
+## Why it loses to Rule 72 in the real world
+
+Real growth is rarely continuous. Interest is credited in periods, prices adjust on a schedule, populations grow in yearly steps. When the underlying process is discrete, the exact answer is *longer* than the continuous estimate — because `ln(1+r)` is smaller than `r`. Rule 69.3 does not correct for that, so it increasingly understates the wait as the rate climbs.
+
+At 8% the continuous answer is 8.66 years but the discrete answer is 9.01 — Rule 69.3 is off by four months, while Rule 72 is off by one day.
+
+| Rate | Exact discrete | Rule 69.3 error | Rule 72 error |
+| --- | --- | --- | --- |
+| 2% | 35.00 | −0.35 | +1.00 |
+| 5% | 14.21 | −0.35 | +0.19 |
+| 8% | 9.01 | −0.35 | −0.01 |
+| 10% | 7.27 | −0.34 | −0.07 |
+
+## When to use it
+
+Use 69.3 when you want the exact continuous result without a calculator, or when documenting a model where continuous compounding is assumed. For everything else, [Rule of 70](/rules/rule-of-70/) and [Rule of 72](/rules/rule-of-72/) are faster and equally good.
+
+If you are unsure which model your situation needs, the [discrete vs continuous compounding](/guides/discrete-vs-continuous-compounding/) guide covers when the difference actually matters — and it turns out the gap in *years* is almost constant at about 0.35, even as the percentage error grows.
+
+## Related
+
+- [Rule of 72 vs Rule of 70](/rules/rule-of-72-vs-70/) — the practical comparison
+- [The doubling time formula](/guides/doubling-time-formula/) — full derivation
+- [Common doubling time mistakes](/guides/common-doubling-time-mistakes/) — including mixing the two models
+- [The full rules family](/guides/rule-of-72-family/) — 69.3, 70, 72, 114 and 144 side by side

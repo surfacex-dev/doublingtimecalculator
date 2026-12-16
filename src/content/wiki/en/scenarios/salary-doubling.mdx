@@ -1,0 +1,79 @@
+---
+title: "How Long Does It Take to Double Your Salary?"
+description: "Apply doubling time to income growth. See how long it takes to double a salary at 3%, 5%, 8% and 10% annual raises, and what it means for living standards."
+category: scenarios
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["salary","income","growth"]
+summary: "A 5% annual raise doubles a salary in about 14 years. This page applies the doubling formula to income growth and compares raises with inflation."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How long to double a salary with 5% raises?",
+      "answer": "About 14 years (72 / 5 = 14.4). The exact annual-compounding result is 14.2 years."
+    },
+    {
+      "question": "Does a raise above inflation matter?",
+      "answer": "Yes. Only the portion above inflation increases real purchasing power. A 5% raise with 3% inflation is roughly a 2% real raise."
+    },
+    {
+      "question": "How long does a salary double at 3% raises?",
+      "answer": "About 23.5 years exactly, or 24 years with the Rule of 72. At that rate a raise barely keeps pace with inflation."
+    },
+    {
+      "question": "Does a promotion count as a raise?",
+      "answer": "Only if it changes your salary by a percentage. A promotion with a flat pay rise is a step change, not a new growth rate, and the doubling time restarts from the new base."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Raises compound too
+
+A salary growing at a steady annual rate follows the same doubling math as an investment. Divide 72 by the raise percentage for a quick estimate.
+
+| Annual raise | Rule of 72 | Exact doubling time | Doubles in |
+| --- | --- | --- | --- |
+| 2% | 36 years | 35.00 years | 35 years |
+| 3% | 24 years | 23.45 years | about 23.5 years |
+| 5% | 14.4 years | 14.21 years | about 14 years |
+| 8% | 9 years | 9.01 years | 9 years |
+| 10% | 7.2 years | 7.27 years | about 7 years |
+| 15% | 4.8 years | 4.96 years | 5 years |
+
+A 5% raise doubles a salary in about fourteen years — roughly the time it takes to raise two children or finish a mortgage. A 10% raise does it in seven.
+
+## Real income growth
+
+If raises match inflation at 3%, your real income does not grow. Your salary doubles in nominal terms while prices double too — and you are exactly where you started.
+
+**Why it matters:** the doubling time of your *real* salary is the number that describes your life. At 3% raises and 3% inflation the real doubling time is infinite. At 5% raises and 3% inflation, the real rate is about 1.94%, giving a real doubling time of roughly 36 years — a long time to wait for a change in lifestyle.
+
+| Nominal raise | Inflation | Real rate | Real doubling time |
+| --- | --- | --- | --- |
+| 3% | 3% | 0.00% | never |
+| 4% | 3% | 0.97% | 71.7 years |
+| 5% | 3% | 1.94% | 36.0 years |
+| 6% | 3% | 2.91% | 24.1 years |
+| 8% | 3% | 4.85% | 14.6 years |
+| 10% | 3% | 6.80% | 10.5 years |
+
+## Career implications
+
+Early-career raises often exceed 8% because you are moving from a low base, so the fastest doublings usually happen in the first decade of a career. Later raises tend toward 3–5%, and at that point the doubling time stretches out and the compounding advantage shifts from salary growth to saving rate.
+
+That is the real lesson of applying doubling time to income: **doubling your savings rate is worth more than doubling your raise.** A 1% higher raise adds roughly 0.6 years of real doubling time. A 10 percentage point higher savings rate can remove an entire doubling from a retirement plan — about a decade of your working life.
+
+## Where the doubling lands
+
+Doubling time is useful for setting expectations, not just measuring. If you know your raise is 5%, you can check in ten years whether your salary actually doubled. If it did not, something changed: a promotion you did not get, a role change, or a raise that fell below plan. Checking at the doubling mark is a natural checkpoint that most people never schedule.
+
+<DoublingCalculator id="salary-calculator" defaultRate={5} showAccuracy={true} urlParams={true} />
+
+## Caveat
+
+Raises are not perfectly smooth, and a step change (a promotion, a job change) resets the doubling clock from the new base. Treat the rate as an average over a multi-year window rather than a constant. The full method, with worked examples for each case, is on the [how to calculate doubling time](/guides/how-to-calculate-doubling-time/) page.
+
+For the inflation-adjusted version of your raise — which is the number that describes your actual living standard — see [nominal vs real doubling time](/guides/nominal-vs-real-doubling/). And if your raises are not keeping pace, [how fast money loses half its value](/scenarios/inflation-halving/) explains the halving clock running in the background.

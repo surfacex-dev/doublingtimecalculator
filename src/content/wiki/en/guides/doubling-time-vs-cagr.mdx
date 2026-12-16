@@ -1,0 +1,152 @@
+---
+title: "Doubling Time vs CAGR: Which One Should You Use?"
+description: "Doubling time and CAGR measure different things. Learn which question each one answers, how they convert, and when you actually need both."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["cagr","comparison","guide","compound growth"]
+summary: "Doubling time tells you when something gets twice as big. CAGR tells you the steady rate that produced a start-to-end change. They answer different questions and convert cleanly into each other."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the difference between doubling time and CAGR?",
+      "answer": "Doubling time answers 'when does this reach twice its current size at the current rate'. CAGR answers 'what constant rate would produce this start-to-end change'. One looks forward from a rate, the other looks back from an outcome."
+    },
+    {
+      "question": "How do I convert CAGR to doubling time?",
+      "answer": "Divide ln(2) by ln(1 + CAGR). For a 7% CAGR that gives 10.24 years. The Rule of 72 is a fast approximation of the same thing."
+    },
+    {
+      "question": "Which is better for comparing two investments?",
+      "answer": "CAGR, because it normalises different time periods into one comparable number. Doubling time is better for thinking about how long a plan takes."
+    },
+    {
+      "question": "Is CAGR the same as average annual return?",
+      "answer": "No. CAGR is the geometric rate that smooths a start-to-end change into a single annual figure. The arithmetic average of yearly returns is a different and often misleading number."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Two questions, two different tools
+
+These two numbers get confused constantly, because they are both "a rate and a time" and they look interchangeable. They are not.
+
+| | Doubling time | CAGR |
+| --- | --- | --- |
+| Direction | Forward from a rate | Backward from an outcome |
+| Question | "At this rate, when does it double?" | "What steady rate explains this change?" |
+| Inputs | One rate | Start value, end value, number of periods |
+| Best for | Planning a timeline | Comparing two investments |
+| Weakness | Says nothing about the path | Hides everything that happened along the way |
+
+Think of it this way. Doubling time is a **projection**. CAGR is a **retrofit**. You use a projection to plan and a retrofit to describe.
+
+## How they convert
+
+The two are mathematically linked, and the conversion is worth knowing because it lets you move between a plan and a report.
+
+**CAGR → doubling time:**
+
+```text
+T = ln(2) / ln(1 + CAGR)
+```
+
+For a 7% CAGR: `0.6931 / 0.0677 = 10.24 years`.
+
+**Doubling time → CAGR:**
+
+```text
+CAGR = 2^(1/T) - 1
+```
+
+For a 10-year doubling target: `2^(1/10) - 1 = 7.18%`.
+
+The [required rate calculator](/tools/required-rate/) does the second calculation directly.
+
+## A worked comparison
+
+Say an investment goes from 10,000 to 21,000 over six years.
+
+First, the CAGR:
+
+```text
+CAGR = (21000 / 10000)^(1/6) - 1
+CAGR = 2.1^(1/6) - 1
+CAGR = 0.1311  →  13.11%
+```
+
+Now convert that to a doubling time:
+
+```text
+T = ln(2) / ln(1.1311)
+T = 0.6931 / 0.1232
+T = 5.63 years
+```
+
+So: **the portfolio grew at an annualised 13.11%, which is the same as doubling every 5.63 years.** Those are two views of one fact.
+
+Now the crucial caveat: the actual path was not smooth. If the portfolio fell 20% in year two, the CAGR still reports 13.11% — because CAGR only knows the endpoints. That is its strength as a comparison tool and its weakness as a description of risk.
+
+## Why CAGR is the better comparison tool
+
+Two investments over different time periods can only be compared with CAGR.
+
+| Investment | Start | End | Period | CAGR |
+| --- | --- | --- | --- | --- |
+| A | 10,000 | 18,000 | 4 years | 15.83% |
+| B | 10,000 | 31,000 | 7 years | 17.56% |
+
+B looks better on CAGR even though A returned more in raw money over fewer years. A raw percentage comparison would be meaningless because the periods differ; CAGR normalises them.
+
+This is why fund tables, corporate finance and performance reviews all report CAGR. It is the standard way to put two different journeys on the same scale.
+
+## Why doubling time is the better planning tool
+
+CAGR tells you nothing about *when*. If you are building a plan that has to hit a number by a date, doubling time is the unit that matters.
+
+A portfolio doubling every 7 years needs four doublings — 16x — to reach a target that is 16 times the starting point. That gives you a timeline you can check against: "in 28 years I should be at 16x, and I need to be at 16x by then."
+
+The [doubling sequence calculator](/tools/doubling-sequence/) counts those doublings and shows every step, which is the practical form of the same idea.
+
+## What CAGR hides
+
+CAGR treats the whole period as if the growth were constant. Three specific things disappear:
+
+1. **Volatility.** A smooth 7% CAGR is not the same risk as a 7% CAGR produced by a 25% drop and a 40% rally.
+2. **The path.** Money that doubled and then halved is back where it started, but the CAGR over the full period is still positive if the endpoints are higher.
+3. **Negative years.** A CAGR can be positive while the worst year on the way was −45%. Nobody experiences a CAGR.
+
+If a risk metric matters to you, look at maximum drawdown alongside CAGR, not instead of it.
+
+## A common third confusion: average annual return
+
+The arithmetic average of yearly returns is not CAGR and not doubling time.
+
+| Year | Return |
+| --- | --- |
+| 1 | +50% |
+| 2 | −30% |
+| 3 | +10% |
+
+Arithmetic average: 10%. Geometric (CAGR): `(1.5 * 0.7 * 1.1)^(1/3) - 1 = 4.83%`. The gap of more than five points is the volatility drag — the reason a bumpy 10% average return produces far less growth than a steady 10%.
+
+Doubling time from the geometric rate: `ln(2) / ln(1.0483) = 14.7 years`. From the arithmetic rate it would show 7.2 years. That is a seven-year error from using the wrong average.
+
+## Which to use, in one line each
+
+- **"How long until this doubles?"** → doubling time, using the exact formula.
+- **"Which of these two performed better?"** → CAGR.
+- **"Did I actually earn what I planned?"** → both, plus drawdown.
+
+<DoublingCalculator id="cagr-calculator" defaultRate={7} showAccuracy={true} urlParams={true} />
+
+For the third use case, note that the plan was built on a *rate* and the reality is measured by an *outcome*. That is exactly the gap between the two tools, and it is why a plan should be re-checked against CAGR rather than against a projection.
+
+## Related reading
+
+- [The doubling time formula](/guides/doubling-time-formula/) — the exact derivation behind the forward-looking number.
+- [Common doubling time mistakes](/guides/common-doubling-time-mistakes/) — including the arithmetic-versus-geometric error that catches people out here.
+- [Compound interest basics](/scenarios/fee-drag/) — how fees move both numbers.

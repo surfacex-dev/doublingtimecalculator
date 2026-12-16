@@ -1,0 +1,84 @@
+---
+title: "Population Doubling Time: Formula and Examples"
+description: "Calculate how long it takes a population, city or species to double at a constant growth rate. Rule of 70 examples for demography and ecology."
+category: scenarios
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["population","rule of 70","demography"]
+summary: "Population growth is the classic Rule of 70 use case. At 1.5% annual growth a city doubles in about 47 years. This page explains the formula and why demographers prefer 70 over 72."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How do you calculate population doubling time?",
+      "answer": "Divide 70 by the annual growth percentage. At 2% growth, a population doubles in about 35 years."
+    },
+    {
+      "question": "Why do demographers use Rule of 70?",
+      "answer": "Because population growth rates are low and 70 is closer to the exact constant 69.3 than 72 is."
+    },
+    {
+      "question": "How long does it take a city to double at 1.5% growth?",
+      "answer": "About 46.6 years using the exact formula, or 46.7 years with the Rule of 70."
+    },
+    {
+      "question": "Does the doubling time account for migration?",
+      "answer": "No. The formula assumes the growth rate already includes net migration and is constant over the whole period."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Low rates, long horizons
+
+Population growth usually runs between 0.5% and 3% per year, which is exactly where the Rule of 70 is most accurate. Divide 70 by the growth percentage:
+
+```text
+T ≈ 70 / r%
+```
+
+At low rates the doubling time is long — often longer than a career or a generation — which is precisely why demographers care about it.
+
+## Examples
+
+| Growth rate | Rule of 70 | Rule of 72 | Exact doubling time | Population after 50 years |
+| --- | --- | --- | --- | --- |
+| 0.5% | 140 years | 144.0 years | 139.0 years | 1.28× |
+| 1.0% | 70 years | 72.0 years | 69.7 years | 1.64× |
+| 1.5% | 47 years | 48.0 years | 46.6 years | 2.11× |
+| 2.0% | 35 years | 36.0 years | 35.0 years | 2.69× |
+| 2.5% | 28 years | 28.8 years | 28.1 years | 3.44× |
+| 3.0% | 23 years | 24.0 years | 23.4 years | 4.38× |
+
+At 1.5% growth, a city of 500,000 passes one million in roughly 47 years. At 3% — close to the historical peak for many developing cities — the same doubling happens in under 24 years, and the population grows more than sevenfold in a lifetime.
+
+**Why it matters:** a 1% difference in growth rate changes the doubling time by about 18 years at the 1.5% level. For a city planning schools, transit and housing, that is the difference between one expansion cycle and two.
+
+## Why demographers use 70
+
+The exact constant is `100 * ln 2 = 69.3`. At the low rates typical of demography, rounding to 70 is closer than rounding to 72, and the mental arithmetic stays easy.
+
+The crossover between the two shortcuts sits around 4.9%. Below that, Rule of 70 wins; above it, Rule of 72 pulls ahead. Population growth is almost always below the crossover, so demographers settled on 70 and economists settled on 72 for the same underlying idea. The [side-by-side comparison](/rules/rule-of-72-vs-70/) shows where exactly each one wins.
+
+## Reading the long horizon
+
+Doubling time is unusually useful here because population projections are genuinely long-horizon problems. A city plan has to work for fifty years, and the doubling time is a unit that survives that horizon without becoming meaningless.
+
+Some reference points:
+
+- At 2% growth, the population doubles in 35 years and quadruples in 70.
+- At 1.5% growth, the population doubles in 47 years and doubles again in 47 more.
+- At 0.5% growth, doubling takes 139 years — more than a lifetime.
+
+## Beyond human populations
+
+The same formula applies to any quantity growing at a roughly constant percentage per period: animal populations, bacterial cultures, website users, and market size.
+
+<DoublingCalculator id="population-calculator" defaultRate={1.5} showAccuracy={true} urlParams={true} />
+
+## Caveat
+
+Real populations are not exponential. Growth rates decline as density rises, migration shifts, and shocks happen. The doubling time is best read as "at this rate, and if it holds", which is exactly the assumption every use of this formula makes.
+
+The [formula page](/guides/doubling-time-formula/) derives where the 70 constant comes from, and [common doubling time mistakes](/guides/common-doubling-time-mistakes/) covers the unit errors that are most damaging at long horizons. Geography students usually meet this as a worked example — see the AP Human Geography sections in [doubling time for students](/guides/doubling-time-for-students/).

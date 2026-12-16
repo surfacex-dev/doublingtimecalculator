@@ -1,0 +1,47 @@
+---
+/**
+ * Non-default-locale legal pages: /[locale]/about, /[locale]/privacy-policy, etc.
+ * Body stays in English (per PRD), but chrome respects locale.
+ *
+ * The page list comes from src/config/legal.ts so a new legal page only has
+ * to be declared once — the root route and this catch-all stay in sync.
+ */
+import LegalPage from '~/components/layout/LegalPage.astro';
+import LegalContent from '~/components/layout/LegalContent.astro';
+import { isLocale, defaultLocale, locales, type Locale } from '~/i18n/routing';
+import { LEGAL_PAGES } from '~/config/legal';
+
+export function getStaticPaths() {
+  // Astro compiles getStaticPaths into its own module scope — external
+  // top-level consts are NOT visible here. But module-level imports ARE.
+  // `locales` comes from routing.ts, so it is safe to use here.
+  const nonDefault = locales.filter((l) => l !== defaultLocale);
+  return nonDefault.flatMap((locale) =>
+    LEGAL_PAGES.map((page) => ({
+      params: { locale, legal: page.slug },
+    })),
+  );
+}
+
+// Route params surface on Astro.params, NOT Astro.props (AGENTS.md gotcha #4).
+const { locale: localeParam, legal } = Astro.params as { locale?: string; legal?: string };
+if (!localeParam || !legal || !isLocale(localeParam) || localeParam === defaultLocale) {
+  return new Response('Not Found', { status: 404 });
+}
+const locale: Locale = localeParam;
+
+const pageDef = LEGAL_PAGES.find((p) => p.slug === legal);
+if (!pageDef) {
+  return new Response('Not Found', { status: 404 });
+}
+---
+
+<LegalPage
+  locale={locale}
+  title={pageDef.title}
+  description={pageDef.description}
+  lastUpdated={pageDef.lastUpdated}
+  slug={pageDef.slug}
+>
+  <LegalContent page={pageDef.slug as Parameters<typeof LegalContent>[0]['page']} />
+</LegalPage>

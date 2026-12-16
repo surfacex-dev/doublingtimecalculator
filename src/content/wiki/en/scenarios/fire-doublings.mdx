@@ -1,0 +1,85 @@
+---
+title: "Doubling Time and FIRE: Planning Multiple Doublings"
+description: "Use doubling time to plan a FIRE journey. Work backwards from your target number and see how many doublings stand between you and financial independence."
+category: scenarios
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["FIRE","investing","planning"]
+summary: "FIRE is a series of doublings, not a single leap. This page shows how to count the doublings to your target and how each one shortens or lengthens with your savings rate."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How many doublings do I need to retire?",
+      "answer": "For a 4% withdrawal rate you need about 25× annual spending, which is roughly 4.6 doublings from a 1× starting point."
+    },
+    {
+      "question": "Does doubling time include contributions?",
+      "answer": "No. It assumes a lump sum growing at a constant rate. Regular contributions shorten the path substantially."
+    },
+    {
+      "question": "How many doublings for a 3% or 5% withdrawal rate?",
+      "answer": "At 3% you need about 33× annual spending, which is roughly 5.1 doublings. At 5% you need 20×, about 4.3 doublings."
+    },
+    {
+      "question": "What is the Rule of 72 for FIRE?",
+      "answer": "Divide 72 by your expected real annual return to get the years per doubling, then multiply by the number of doublings you need to count your runway."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## FIRE is a counting problem
+
+Financial independence is not a single leap. It is a number of doublings, and you can count them before you start.
+
+If your portfolio needs to reach 25× your annual spending (the classic 4% withdrawal rule) and you are starting from 1× your current spending saved, you need `log2(25) ≈ 4.64` doublings. At a 7% real return each doubling takes about 10.2 years — roughly 47 years of pure compounding from a standing start.
+
+## How the count depends on withdrawal rate
+
+| Withdrawal rate | Multiple needed | Doublings from 1× |
+| --- | --- | --- |
+| 3% | 33× | 5.04 |
+| 3.5% | 29× | 4.85 |
+| 4% | 25× | 4.64 |
+| 5% | 20× | 4.32 |
+
+Moving from a 4% to a 3.5% withdrawal rate adds a fifth of a doubling — about two extra years at 7% real. The count is stable, which makes it a good planning unit.
+
+## Savings rate changes the count
+
+Compounding alone is glacial. Contributions shorten the journey because you are not waiting for each doubling to happen passively — and because contributions are themselves invested.
+
+| Savings rate | Approx. years to FIRE (7% real) | vs 30-year baseline |
+| --- | --- | --- |
+| 10% | ~50 years | +20 years |
+| 25% | ~32 years | +2 years |
+| 50% | ~17 years | −13 years |
+| 70% | ~9 years | −21 years |
+
+The relationship is brutal and non-linear. Moving from a 10% to a 25% savings rate cuts roughly eighteen years. Moving from 25% to 50% cuts another fifteen. The last stretch to 70% saves only eight more years — because you are already close.
+
+**Why it matters:** every additional doubling you remove from the plan is worth roughly a decade of your working life. That is a much more concrete unit for a savings-rate decision than "a higher rate gives a better retirement."
+
+## Use doubling time as a sanity check
+
+The [doubling sequence calculator](/tools/doubling-sequence/) lets you count doublings directly and step through each one.
+
+Two sanity checks worth running on your own plan:
+
+- If your plan needs 6 doublings in 20 years, each must take 3.3 years — that requires a 22% real return, which nobody should plan on.
+- If you need 4 doublings in 30 years, each can take 7.5 years, which corresponds to a 9.6% real return. Also aggressive.
+- If you need 4.6 doublings in 40 years, each takes 8.7 years, a 8.3% real return. Still optimistic but within the realm of a good diversified portfolio.
+
+The check that matters is the last one: **the required return implied by your timeline should look like a return you have actually earned.**
+
+## Counting doublings against a starting balance
+
+If you already have 3× your spending saved, you are partway through the ladder. From 3× to 25× you need `log2(25/3) ≈ 3.06` doublings. Use the sequence calculator's reverse mode to confirm: start at 3, target at 25, and it reports how many doublings stand between you.
+
+## Caveat
+
+Returns are volatile, taxes are real, and the 4% rule itself rests on historical US equity data and a 30-year horizon. Doubling time is a planning heuristic for sense-checking your assumptions, not a projection.
+
+For the inflation-adjusted version of the return you should be using, see [nominal vs real doubling time](/guides/nominal-vs-real-doubling/). And if you are benchmarking your plan against a historical average, [doubling time vs CAGR](/guides/doubling-time-vs-cagr/) explains why the CAGR figure people quote is not the same number as a forward-looking rate.

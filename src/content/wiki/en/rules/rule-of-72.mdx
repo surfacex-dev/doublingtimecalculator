@@ -1,0 +1,87 @@
+---
+title: "Rule of 72 Calculator: Formula, Examples and Accuracy"
+description: "Rule of 72 calculator: divide 72 by your annual rate to estimate doubling time. See the exact result, the error, and worked examples from 2% to 20%."
+category: rules
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 72","calculator","finance"]
+summary: "The Rule of 72 estimates doubling time as 72 divided by the annual rate. At 8% money doubles in about 9 years. This page gives the formula, worked examples, and the exact error at every rate."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the Rule of 72 formula?",
+      "answer": "Doubling time in years is approximately 72 divided by the annual rate as a percentage. At 8%, 72 / 8 = 9 years."
+    },
+    {
+      "question": "Why is the Rule of 72 used instead of Rule of 70?",
+      "answer": "72 divides evenly by 2, 3, 4, 6, 8, 9 and 12, making mental math easier. It is also slightly more accurate near 8%, a common equity return assumption."
+    },
+    {
+      "question": "How accurate is the Rule of 72 at 10%?",
+      "answer": "Very close: it gives 7.2 years versus an exact annual-compounding result of 7.27 years — an error under 1%."
+    },
+    {
+      "question": "When should I not use the Rule of 72?",
+      "answer": "Below about 5% the shortcut overestimates by a meaningful amount in absolute years, and above 12% the percentage error grows quickly. Use the exact formula whenever the number drives a decision."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## What is the Rule of 72?
+
+The Rule of 72 is a mental shortcut for estimating how long an investment takes to double at a constant annual rate. Divide 72 by the rate expressed as a percentage:
+
+```text
+T ≈ 72 / r%
+```
+
+At 8% the answer is `72/8 = 9` years. The exact discrete answer is 9.01 years, so the shortcut is nearly perfect there.
+
+<DoublingCalculator id="rule72-calculator" defaultRate={8} emphasize="rule72" showAccuracy={true} urlParams={true} />
+
+## Why 72?
+
+The mathematically ideal constant is `100 * ln 2 ≈ 69.3`. But 72 has many small divisors — 2, 3, 4, 6, 8, 9, 12 — which makes mental division clean at common interest rates. It also sits slightly above 69.3, which happens to compensate for discrete compounding at rates near 8%.
+
+The [history of the Rule of 72](/guides/history-of-rule-of-72/) traces this back to Luca Pacioli in 1494, when merchants needed a rule they could apply in their heads while negotiating a loan.
+
+## Examples
+
+| Annual return | Rule of 72 | Exact (annual compounding) | Error |
+| --- | --- | --- | --- |
+| 2% | 36.0 years | 35.00 years | +1.00 (over) |
+| 4% | 18.0 years | 17.67 years | +0.33 (over) |
+| 6% | 12.0 years | 11.90 years | +0.10 (over) |
+| 8% | 9.0 years | 9.01 years | −0.01 (under) |
+| 10% | 7.2 years | 7.27 years | −0.07 (under) |
+| 12% | 6.0 years | 6.12 years | −0.12 (under) |
+| 15% | 4.8 years | 4.96 years | −0.16 (under) |
+| 20% | 3.6 years | 3.80 years | −0.20 (under) |
+
+Two patterns jump out. Below 6% the Rule of 72 **overestimates** the waiting time; above 8% it **underestimates** it. And it crosses over near 8%, which is exactly why 8% is treated as the sweet spot. The [full accuracy table](/guides/rule-of-72-accuracy/) covers every rate from 1% to 30%.
+
+## Where it breaks
+
+Above roughly 12% the shortcut drifts noticeably in percentage terms. At 20% it is off by 5.3%, and at 30% by 9.2%. For precise work, use the exact formula in the calculator above — the [formula guide](/guides/doubling-time-formula/) shows the derivation and when the rate unit matters.
+
+## Which shortcut to use
+
+| Your rate | Use | Why |
+| --- | --- | --- |
+| 1%–5% | Rule of 70 | Closer to the exact answer than Rule 72; Rule 72 overestimates by a full year at 2% |
+| 5%–9% | Rule of 72 | Its sweet spot, error within 1.5% across the band |
+| 9%–12% | Rule of 72 | Error stays under 2% |
+| Above 12% | Exact formula | Percentage error grows fast |
+
+The crossover against Rule 70 sits at about 4.9%. The [side-by-side comparison](/rules/rule-of-72-vs-70/) shows exactly where each rule wins.
+
+## Use it for planning, not for promises
+
+The shortcut assumes a constant rate forever. Real returns wobble, so treat the answer as an orientation. If you are projecting a retirement date, use the [real doubling time](/tools/real-doubling/) so inflation is accounted for, and check [common doubling time mistakes](/guides/common-doubling-time-mistakes/) before you commit the number to a plan.
+
+## Related rules
+
+Once 72 was established, companion constants followed: [Rule of 70](/rules/rule-of-70/) for low rates, [Rule of 69.3](/rules/rule-of-69-3/) for the exact continuous case, [Rule of 114](/rules/rule-of-114/) for tripling and [Rule of 144](/rules/rule-of-144/) for quadrupling. All five side by side, with the rate at which each one is most accurate, are in [the full rules family guide](/guides/rule-of-72-family/). To run the shortcut against the exact answer, use the [Rule of 72 calculator](/tools/rule-of-72-calculator/).

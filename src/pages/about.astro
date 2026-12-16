@@ -1,0 +1,15 @@
+---
+import LegalPage from '~/components/layout/LegalPage.astro';
+import LegalContent from '~/components/layout/LegalContent.astro';
+import { defaultLocale } from '~/i18n/routing';
+---
+
+<LegalPage
+  locale={defaultLocale}
+  title="About"
+  description="What Doubling Time Calculator covers, how every number is computed and tested, and the editorial standards behind our formulas, tables and guides."
+  lastUpdated="2026-12-16"
+  slug="about"
+>
+  <LegalContent page="about" />
+</LegalPage>

@@ -1,0 +1,62 @@
+---
+/**
+ * LegalPage layout — wraps legal pages (About/Privacy/Terms/Copyright).
+ *
+ * Per PRD, legal page body text is hardcoded English (not translated) but
+ * the surrounding chrome (nav, footer, theme) respects the current locale.
+ *
+ * Every legal page carries a "Related pages" block at the bottom. Google
+ * treats a privacy policy with no route to the terms (and vice versa) as an
+ * unfinished policy, and a reader who lands on one page usually needs the
+ * other two — so the block is functional, not decoration.
+ */
+import LocaleLayout from './LocaleLayout.astro';
+import { type Locale } from '~/i18n/routing';
+import { site } from '~/config/site';
+import { LEGAL_PAGES } from '~/config/legal';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description?: string;
+  /** ISO date string for "last updated". */
+  lastUpdated?: string;
+  /** Slug of the current page — excluded from the related-pages list. */
+  slug?: string;
+}
+const { locale, title, description = `${title} for ${site.name}.`, lastUpdated, slug } = Astro.props;
+
+const related = LEGAL_PAGES.filter((p) => p.slug !== slug);
+---
+
+<LocaleLayout locale={locale} title={title} description={description}>
+  <article class="mx-auto max-w-3xl">
+    <h1 class="text-3xl font-extrabold tracking-tight md:text-4xl">{title}</h1>
+    {lastUpdated && <p class="mt-2 text-sm text-muted-foreground">Last updated: {lastUpdated}</p>}
+    <div
+      class="prose prose-lg mt-8 max-w-none dark:prose-invert prose-headings:scroll-mt-20 prose-a:text-nav"
+    >
+      <slot />
+    </div>
+
+    <nav
+      aria-label="Other policy pages"
+      class="mt-12 rounded-xl border border-border bg-muted/30 p-5 text-sm"
+    >
+      <h2 class="text-sm font-semibold uppercase tracking-wider text-muted-foreground">
+        Other policy pages
+      </h2>
+      <ul class="mt-3 grid gap-2 sm:grid-cols-2">
+        {
+          related.map((p) => (
+            <li>
+              <a href={`/${p.slug}/`} class="text-foreground/80 transition hover:text-nav">
+                {p.title}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+  </article>
+</LocaleLayout>

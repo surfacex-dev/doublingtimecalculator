@@ -1,0 +1,15 @@
+---
+import LegalPage from '~/components/layout/LegalPage.astro';
+import LegalContent from '~/components/layout/LegalContent.astro';
+import { defaultLocale } from '~/i18n/routing';
+---
+
+<LegalPage
+  locale={defaultLocale}
+  title="Privacy Policy"
+  description="How Doubling Time Calculator handles data: no accounts, calculator inputs stay in your browser, and what Google AdSense, Google Analytics and Cloudflare collect."
+  lastUpdated="2026-12-16"
+  slug="privacy-policy"
+>
+  <LegalContent page="privacy-policy" />
+</LegalPage>

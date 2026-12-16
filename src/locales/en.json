@@ -1,0 +1,375 @@
+{
+  "$schema": "../../docs/home.schema.json",
+  "site": {
+    "name": "Doubling Time Calculator",
+    "shortName": "DTC",
+    "description": "Free doubling time calculator with exact formulas and Rule of 72, 70 and 69.3 side by side.",
+    "tagline": "See how fast anything doubles.",
+    "legalNotice": "An independent educational tool. Results are estimates, not financial advice."
+  },
+  "nav": {
+    "home": "Home",
+    "tools": "Calculators",
+    "rules": "Rules",
+    "scenarios": "Scenarios",
+    "guides": "Guides",
+    "recipes": "Recipes",
+    "toggleTheme": "Toggle theme",
+    "menu": "Menu",
+    "close": "Close",
+    "search": "Search",
+    "language": "Language",
+    "embed": "Embed"
+  },
+  "search": {
+    "placeholder": "Search calculators and guides...",
+    "noResults": "No matches found",
+    "loadError": "Search failed to load — refresh the page and try again."
+  },
+  "shared": {
+    "lastUpdated": "Last updated",
+    "publishedOn": "Published",
+    "noArticles": "No articles yet. Check back soon!",
+    "defaultListDescription": "Browse every {title} page — formulas, examples and reference tables in one place.",
+    "relatedArticles": "Related Pages",
+    "onThisPage": "On this page",
+    "browseAll": "Browse all",
+    "viewAll": "View all",
+    "commentsHeading": "Comments",
+    "share": "Share",
+    "copyLink": "Copy link",
+    "copied": "Copied!",
+    "consentText": "We use cookies for analytics and ads to keep this site free.",
+    "accept": "Accept",
+    "decline": "Decline",
+    "consentTitle": "Cookies",
+    "bossCard": {
+      "title": "Overview",
+      "hp": "Value",
+      "weakness": "Weakness",
+      "resistant": "Resistant",
+      "location": "Location",
+      "level": "Rec. Level"
+    },
+    "codesTable": {
+      "active": "Active",
+      "expired": "Expired",
+      "reward": "Reward",
+      "expires": "Expires",
+      "source": "Source",
+      "code": "Code"
+    },
+    "codesFaq": [],
+    "possiblyOutdated": "This page was last checked on",
+    "outdatedNote": "— the numbers may have changed since. Some details could be out of date.",
+    "prevArticle": "Previous",
+    "nextArticle": "Next",
+    "minuteRead": "min read",
+    "wasThisHelpful": "Was this helpful?",
+    "feedbackThanks": "Thanks for the feedback!",
+    "sponsoredLabel": "Sponsored",
+    "visitSite": "Visit site",
+    "recipeCard": {
+      "servings": "Servings",
+      "prepTime": "Prep",
+      "cookTime": "Cook",
+      "cuisine": "Cuisine",
+      "ingredients": "Ingredients",
+      "tools": "Tools"
+    },
+    "relatedVideos": "Related videos",
+    "gallery": "Gallery",
+    "gameVersion": "Version",
+    "allTags": "All Tags",
+    "tagsIndexDescription": "Browse all pages by topic.",
+    "articlesCount": "pages",
+    "recentTitle": "Recent Updates",
+    "recentDescription": "The latest calculators and guides, newest first.",
+    "sponsorTitle": "Support this site",
+    "sponsorText": "If these tools helped you, consider supporting the site.",
+    "sponsorButton": "Support us",
+    "notFoundSearchHint": "Try searching the site instead.",
+    "notFoundPopular": "Popular pages",
+    "notFoundTitle": "404 - Page Not Found",
+    "notFoundDescription": "The page you are looking for does not exist.",
+    "notFoundHeading": "Page Not Found",
+    "notFoundText": "The page you are looking for might have been removed or is temporarily unavailable.",
+    "notFoundBackHome": "Back to home",
+    "galleryLabels": {
+      "close": "Close",
+      "prev": "Previous image",
+      "next": "Next image"
+    },
+    "quickAnswer": "Quick Answer",
+    "skipToContent": "Skip to content",
+    "tapToCopy": "Tap to copy",
+    "open": "Open",
+    "playVideo": "Play video",
+    "watchVideo": "Watch video",
+    "gameTrailer": "intro",
+    "closeAd": "Close ad",
+    "adLabel": "Advertisement",
+    "codesFaqTitle": "FAQ",
+    "faqTitle": "FAQ",
+    "toggleTheme": "Toggle theme",
+    "themeToggleTitle": "Light / Dark / AMOLED black",
+    "fallbackNotice": "English version",
+    "copyQuickAnswer": "Copy quick answer",
+    "feedbackYes": "Yes",
+    "feedbackNo": "No",
+    "breadcrumbAria": "Breadcrumb",
+    "wikiNavAria": "Main navigation",
+    "paginationAria": "Page navigation"
+  },
+  "overview": {
+    "tools": {
+      "overviewTitle": "All Calculators",
+      "overviewDescription": "Interactive calculators for doubling time, required rate, and real (inflation-adjusted) doubling."
+    },
+    "rules": {
+      "overviewTitle": "Doubling Rules",
+      "overviewDescription": "Rule of 72, Rule of 70, Rule of 69.3, Rule of 114 and Rule of 144 — with accuracy ranges and worked examples."
+    },
+    "scenarios": {
+      "overviewTitle": "Real-World Scenarios",
+      "overviewDescription": "Apply doubling time to inflation, debt, fees, FIRE, income growth and population."
+    },
+    "guides": {
+      "overviewTitle": "Guides & Methodology",
+      "overviewDescription": "The formula, accuracy analysis, history and methodology behind every number on this site."
+    },
+    "recipes": {
+      "overviewTitle": "Recipes",
+      "overviewDescription": "Cooking recipes."
+    }
+  },
+  "home": {
+    "meta": {
+      "title": "Doubling Time Calculator: Exact Formula, Rule of 72 & 70",
+      "description": "Free doubling time calculator. Compare the exact formula with Rule of 72, 70 and 69.3 side by side, see the error, and explore real-world doubling scenarios."
+    },
+    "hero": {
+      "badge": "Fast, honest math",
+      "title": "Doubling Time Calculator",
+      "description": "Turn any growth rate into the time it takes to double. Exact formula and the classic rules of thumb, side by side — with the error shown.",
+      "ctaPrimary": "Open the calculator",
+      "ctaSecondary": "Browse guides",
+      "videoId": ""
+    },
+    "updates": {
+      "title": "Explore the tools"
+    },
+    "start": {
+      "badge": "Start here",
+      "title": "Pick your question",
+      "cards": [
+        {
+          "number": "1",
+          "title": "Rule of 72",
+          "description": "The finance classic: 72 divided by your annual return. See where it is sharp and where it drifts.",
+          "icon": "lucide:calculator",
+          "href": "/rules/rule-of-72"
+        },
+        {
+          "number": "2",
+          "title": "Required rate",
+          "description": "Reverse the question: what annual return do you need to double in a target number of years?",
+          "icon": "lucide:target",
+          "href": "/tools/required-rate"
+        },
+        {
+          "number": "3",
+          "title": "Accuracy table",
+          "description": "Every rate from 1% to 30% compared against the exact logarithmic result.",
+          "icon": "lucide:bar-chart-3",
+          "href": "/guides/rule-of-72-accuracy"
+        },
+        {
+          "number": "4",
+          "title": "Scenarios",
+          "description": "Inflation, debt, fees, FIRE and population — doubling time in the wild.",
+          "icon": "lucide:trending-up",
+          "href": "/scenarios"
+        }
+      ]
+    },
+    "popular": {
+      "badge": "Popular",
+      "title": "Quick links",
+      "quickLinks": [
+        {
+          "label": "Rule of 72 calculator",
+          "href": "/rules/rule-of-72"
+        },
+        {
+          "label": "Rule of 70 vs 72",
+          "href": "/rules/rule-of-72-vs-70"
+        },
+        {
+          "label": "Doubling time formula",
+          "href": "/guides/doubling-time-formula"
+        },
+        {
+          "label": "Inflation halving",
+          "href": "/scenarios/inflation-halving"
+        }
+      ]
+    },
+    "explore": {
+      "title": "Everything about doubling",
+      "description": "Tools, rules, scenarios and guides — organized so you can find the right number fast.",
+      "modules": [
+        {
+          "order": 1,
+          "name": "Doubling Time Calculators",
+          "description": "The core tool plus reverse and real-return calculators.",
+          "href": "/tools",
+          "displayType": "badge-list",
+          "highlights": [
+            {
+              "label": "Main calculator",
+              "detail": "Exact + Rule 70/72/69.3",
+              "badge": "Core"
+            },
+            {
+              "label": "Required rate",
+              "detail": "Double in N years",
+              "badge": "Reverse"
+            },
+            {
+              "label": "Real doubling",
+              "detail": "After inflation",
+              "badge": "Advanced"
+            }
+          ]
+        },
+        {
+          "order": 2,
+          "name": "Doubling Rules",
+          "description": "Every mental shortcut, with its accuracy range.",
+          "href": "/rules",
+          "displayType": "labeled-cards",
+          "highlights": [
+            {
+              "label": "Rule of 72",
+              "detail": "Best around 8%, finance favorite"
+            },
+            {
+              "label": "Rule of 70",
+              "detail": "Best for low rates, population"
+            },
+            {
+              "label": "Rule of 114 / 144",
+              "detail": "Tripling and quadrupling"
+            }
+          ]
+        },
+        {
+          "order": 3,
+          "name": "How to calculate",
+          "description": "From the formula to common mistakes, in plain language.",
+          "href": "/guides",
+          "displayType": "steps",
+          "highlights": [
+            {
+              "label": "1",
+              "detail": "Pick a compounding model"
+            },
+            {
+              "label": "2",
+              "detail": "Enter the rate per period"
+            },
+            {
+              "label": "3",
+              "detail": "Read exact and shortcut results"
+            },
+            {
+              "label": "4",
+              "detail": "Check the error direction"
+            }
+          ]
+        },
+        {
+          "order": 4,
+          "name": "Real-world scenarios",
+          "description": "Where doubling time actually shows up.",
+          "href": "/scenarios",
+          "displayType": "ranked-grid",
+          "highlights": [
+            {
+              "label": "Investing",
+              "detail": "Retirement and portfolio growth"
+            },
+            {
+              "label": "Inflation",
+              "detail": "Purchasing power halving"
+            },
+            {
+              "label": "Debt",
+              "detail": "How balances snowball"
+            },
+            {
+              "label": "FIRE",
+              "detail": "Planning multiple doublings"
+            }
+          ]
+        }
+      ]
+    },
+    "faq": {
+      "title": "Frequently asked questions",
+      "description": "Quick answers about doubling time and the Rule of 72.",
+      "items": [
+        {
+          "question": "What is the doubling time formula?",
+          "answer": "For discrete growth at rate r per period, doubling time T = ln(2) / ln(1 + r). For continuous compounding, T = ln(2) / r. The Rule of 70 and Rule of 72 are mental shortcuts that divide 70 or 72 by the percentage rate."
+        },
+        {
+          "question": "How accurate is the Rule of 72?",
+          "answer": "Very close around 8% — roughly a tenth of a year off at 8% annual compounding. It drifts as rates rise; above about 15% you should use the exact logarithmic formula."
+        },
+        {
+          "question": "When should I use Rule of 70 instead of 72?",
+          "answer": "Rule of 70 is closer for low growth rates such as population (1–4%). Rule of 72 is closer around 6–10%, which is why finance textbooks favor it."
+        },
+        {
+          "question": "Does the time unit matter?",
+          "answer": "Yes. A monthly rate gives a doubling time in months, and a daily rate gives days. The calculator labels the result in the same unit as your rate."
+        },
+        {
+          "question": "Is doubling time guaranteed?",
+          "answer": "No. It assumes a constant rate. Real returns wobble, so doubling time is an orientation, not a prediction."
+        }
+      ]
+    },
+    "closingCta": {
+      "title": "Run your own numbers",
+      "description": "Open the calculator and compare the exact answer with the rules of thumb in one place.",
+      "primary": "Open calculator",
+      "secondary": ""
+    }
+  },
+  "footer": {
+    "playGame": "Open calculator",
+    "officialDiscord": "",
+    "officialYoutube": "",
+    "officialTwitter": "",
+    "officialReddit": "",
+    "about": "About",
+    "faq": "FAQ",
+    "privacyPolicy": "Privacy Policy",
+    "cookiePolicy": "Cookie Policy",
+    "disclaimer": "Disclaimer",
+    "advertisingDisclosure": "Advertising Disclosure",
+    "termsOfService": "Terms of Service",
+    "copyright": "Copyright",
+    "contact": "Contact",
+    "copyrightText": "© 2026 Doubling Time Calculator. Educational use only — not financial advice.",
+    "community": "Explore",
+    "legal": "Legal",
+    "embed": "Embed calculator",
+    "embedDesc": "Free widget for your site",
+    "privacyChoices": "Privacy choices",
+    "cheatSheet": "Cheat sheet (PDF)"
+  }
+}

@@ -1,0 +1,15 @@
+---
+import LegalPage from '~/components/layout/LegalPage.astro';
+import LegalContent from '~/components/layout/LegalContent.astro';
+import { defaultLocale } from '~/i18n/routing';
+---
+
+<LegalPage
+  locale={defaultLocale}
+  title="Contact"
+  description="Reach Doubling Time Calculator: report a calculation error, request a correction, file a copyright claim or ask about advertising and partnerships."
+  lastUpdated="2026-12-16"
+  slug="contact"
+>
+  <LegalContent page="contact" />
+</LegalPage>

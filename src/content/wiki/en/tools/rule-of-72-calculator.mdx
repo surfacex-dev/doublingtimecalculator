@@ -1,0 +1,119 @@
+---
+title: "Rule of 72 Calculator: Estimate Any Doubling Time"
+description: "The Rule of 72 in a calculator: divide 72 by your rate, see the exact answer beside it, and find the return you need to double in a target number of years."
+category: tools
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 72","calculator","shortcut","finance","doubling time"]
+summary: "Type a rate, get the Rule of 72 answer and the exact doubling time side by side, with the error in years and in percent. Switch on the reverse mode to find the return needed to double within a target number of years."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How do you calculate the Rule of 72?",
+      "answer": "Divide 72 by the annual growth rate in percentage points. At 8% that is 72 / 8 = 9 years to double. The exact answer is ln(2) / ln(1 + r), which at 8% is 9.01 years."
+    },
+    {
+      "question": "Is the Rule of 72 accurate?",
+      "answer": "Within about 1% between 5% and 10%, and closest to the exact answer at 8%, where it gives 9.00 years against an exact 9.01. Below 2% and above 15% it drifts, so use the exact formula there."
+    },
+    {
+      "question": "Why is it called the Rule of 72 and not the Rule of 69.3?",
+      "answer": "69.3 is the mathematically exact constant for continuous compounding, but it does not divide cleanly by anything useful. 72 divides evenly by 2, 3, 4, 6, 8, 9 and 12, so 72 / 6 = 12 and 72 / 8 = 9 stay easy to do in your head."
+    },
+    {
+      "question": "Does the Rule of 72 work backwards?",
+      "answer": "Yes. Divide 72 by the number of years instead: to double in 10 years you need 72 / 10 = 7.2% a year. The exact figure is 7.18%, so the shortcut is close to a third of a percent."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+The Rule of 72 is the fastest way to answer "how long until this doubles?" You divide 72 by the annual rate, in percentage points, and you have your answer. At 8% it is nine years. At 6% it is twelve. At 12% it is six.
+
+This calculator runs the shortcut and shows the exact answer beside it, so you always know how much you are trusting the estimate.
+
+## The Rule of 72 calculator
+
+The headline result is the Rule of 72 itself. Below it you get the exact logarithmic answer, the Rule of 70, the Rule of 69.3, and the error between the shortcut and the truth. Change the rate and everything recalculates together.
+
+<DoublingCalculator id="rule-of-72-calculator" defaultRate={8} emphasize="rule72" showAccuracy={true} urlParams={true} />
+
+If you would rather work from a deadline than from a rate, the [required rate calculator](/tools/required-rate/) runs the same formula in reverse: give it a number of years and it tells you the return you need.
+
+## How the shortcut is worked out
+
+The shortcut is not a separate invention — it falls out of the exact formula when you make one approximation.
+
+Start with a balance growing at `r` per year. After `t` years it is worth `P × (1 + r)^t`. It has doubled when:
+
+```
+(1 + r)^t = 2
+```
+
+Take natural logarithms of both sides and `t ln(1 + r) = ln 2`, so:
+
+```
+t = ln(2) / ln(1 + r)
+```
+
+That is the exact answer, and it is not something you want to do at a bus stop. The shortcut makes one substitution: for small `r`, `ln(1 + r)` is close to `r` itself. Dropping the `+1` gives:
+
+```
+t ≈ ln(2) / r = 0.6931 / r
+```
+
+Written in percentage points, that constant is **69.3**, so `69.3 / r%` is the continuous-growth shortcut.
+
+Annual compounding is slightly slower than continuous growth, so the constant that fits annual compounding is slightly larger — and it grows with the rate. It is about 70.0 at a 2% rate, about 72.05 at 8%, and about 76 at 20%. **72 is the round number in the middle of the range where real returns live.** The [Rule of 72 family guide](/guides/rule-of-72-family/) works through that curve in full.
+
+## The shortcut step by step
+
+Three worked examples, showing the arithmetic rather than just the answer.
+
+**At 8%.** 72 ÷ 8 = 9 years. The exact formula gives ln(2) ÷ ln(1.08) = 0.6931 ÷ 0.0770 = 9.01 years. The shortcut is out by one day.
+
+**At 6%.** 72 ÷ 6 = 12 years. The exact answer is 0.6931 ÷ ln(1.06) = 0.6931 ÷ 0.0583 = 11.90 years. The shortcut overstates by about 37 days — it tells you to wait slightly longer than you actually will.
+
+**At 3%.** 72 ÷ 3 = 24 years. The exact answer is 23.45 years. The shortcut is out by nearly four months, and here the Rule of 70 (70 ÷ 3 = 23.33 years) is closer.
+
+That last example is the pattern worth remembering: **the lower the rate, the more the Rule of 72 overshoots.** Below about 4.9% the Rule of 70 is the better shortcut. Above it, Rule of 72 takes over for good.
+
+## Which shortcut to use
+
+| Rate | Use | Why |
+| --- | --- | --- |
+| Below 5% | Rule of 70 | It is tuned to low rates — inflation, population growth, biology |
+| 5% to 20% | Rule of 72 | Tuned to investment returns; within about 1% across most of the band |
+| Continuous growth | Rule of 69.3 | The mathematically exact constant for smooth growth |
+| Above 20% | The exact formula | The shortcut drifts too far to be useful |
+
+At 20% the Rule of 72 gives 3.6 years against an exact 3.80 — an error of 5.3%. At 30% it is 2.4 against 2.64, a 9.2% error. The absolute gap stays small because the doubling times are short, but the relative error does not.
+
+The [accuracy guide](/guides/rule-of-72-accuracy/) has the full table from 1% to 30% with errors in both years and percent, and the [Rule of 72 versus Rule of 70 page](/rules/rule-of-72-vs-70/) has the head-to-head at every rate.
+
+## Running it in reverse
+
+The shortcut works backwards as cleanly as it works forwards. To find the rate needed to double in a target time, divide 72 by the number of years.
+
+| Target | Rule of 72 gives | Exact answer | Continuous |
+| --- | --- | --- | --- |
+| 5 years | 14.40% | 14.87% | 13.86% |
+| 10 years | 7.20% | 7.18% | 6.93% |
+| 20 years | 3.60% | 3.53% | 3.47% |
+| 30 years | 2.40% | 2.34% | 2.31% |
+
+At ten years the two agree to within a third of a percent. At five years they diverge by nearly half a point — a sign that a five-year doubling demands an aggressive return.
+
+## What the shortcut is and is not
+
+The Rule of 72 tells you how long a value takes to double **if the rate is constant**. It does not account for money you add along the way, money you take out, fees, taxes, inflation or a rate that changes. A portfolio that returns 8% on average does not double every nine years — it might take less, or much longer, depending on the path it took to get there.
+
+Treat the shortcut as a sanity check on the scale of a plan, and the exact number as the thing you put in a spreadsheet. The [common doubling time mistakes](/guides/common-doubling-time-mistakes/) guide covers the errors that produce wrong answers that look reasonable on the page.
+
+## Related
+
+- The [doubling time calculator](/tools/doubling-time-calculator/) for the full model — compounding frequency, continuous versus discrete, inflation, and the doubling sequence.
+- The [doubling time by rate table](/tools/doubling-time-by-rate/) if you would rather read the answer off a table than run it.
+- The [embeddable widget](/embed/) if you want this calculator on your own site.

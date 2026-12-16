@@ -1,0 +1,117 @@
+---
+title: "Discrete vs Continuous Compounding for Doubling Time"
+description: "The two doubling time formulas differ by up to 10% at high rates. Learn which model fits your situation and how to convert between them."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["compounding","continuous","discrete","guide"]
+summary: "Discrete compounding gives ln(2) divided by ln(1 + r). Continuous gives ln(2) divided by r. They agree at low rates and diverge sharply above 15%, so choosing the right one matters."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "Should I use discrete or continuous compounding?",
+      "answer": "Use discrete for anything that compounds in fixed steps such as interest, inflation or population. Use continuous for smooth processes such as bacterial growth, radioactive decay or continuously compounded returns."
+    },
+    {
+      "question": "What is the difference between the two formulas?",
+      "answer": "Discrete uses ln(2) / ln(1 + r) and continuous uses ln(2) / r. The only difference is the denominator: ln(1 + r) is always smaller than r, so discrete always gives a longer doubling time."
+    },
+    {
+      "question": "At what rate do the two formulas differ significantly?",
+      "answer": "Below about 5% the difference is under half a percent. At 10% it is around 5%, and at 20% the discrete answer is nearly 10% longer than the continuous one."
+    },
+    {
+      "question": "Is a continuously compounded investment realistic?",
+      "answer": "Not exactly, but it is a standard theoretical benchmark. Some brokerages advertise continuously compounded returns, which makes it worth understanding what the number means."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## The same idea, two denominators
+
+Both models describe exponential growth. They differ in how growth is applied over time.
+
+**Discrete compounding** applies the rate once per period, in steps. A bank credits interest monthly. A population grows in yearly steps.
+
+```text
+T = ln(2) / ln(1 + r)
+```
+
+**Continuous compounding** applies the rate at every instant, so growth flows smoothly with no steps at all.
+
+```text
+T = ln(2) / r
+```
+
+The discrete formula is the same derivation as the continuous one with `ln(1+r)` swapped for `r`. Since `ln(1+r)` is always smaller than `r` — for every positive rate — the discrete doubling time is **always longer** than the continuous one.
+
+## Where the gap opens up
+
+| Rate | Discrete years | Continuous years | Difference | Gap % |
+| --- | --- | --- | --- | --- |
+| 1% | 69.66 | 69.31 | 0.35 | 0.5% |
+| 2% | 35.00 | 34.66 | 0.35 | 1.0% |
+| 5% | 14.21 | 13.86 | 0.34 | 2.4% |
+| 8% | 9.01 | 8.66 | 0.34 | 3.8% |
+| 10% | 7.27 | 6.93 | 0.34 | 4.7% |
+| 15% | 4.96 | 4.62 | 0.34 | 6.8% |
+| 20% | 3.80 | 3.47 | 0.34 | 8.8% |
+| 30% | 2.64 | 2.31 | 0.33 | 12.5% |
+| 50% | 1.71 | 1.39 | 0.32 | 18.9% |
+
+Look closely at the "Difference" column. It stays remarkably close to **0.35 years** across the whole range from 1% to 30%, and only drifts further apart past that. The gap in *years* is almost constant. The gap in *percentage* terms grows because the answer itself shrinks.
+
+That is a genuinely useful fact: **choosing the wrong model rarely costs you much in absolute terms, and always costs you in relative terms.** At 20% the difference is 0.34 years. At 2% it is 0.35 years. You are wrong by the same amount of time either way — it just feels bigger when the timeline is short.
+
+## Which model fits your situation
+
+| Situation | Model | Why |
+| --- | --- | --- |
+| Bank interest, credit cards | Discrete | Interest is credited on a schedule |
+| Inflation, cost of living | Discrete | Prices adjust in steps, monthly or annually |
+| Population growth | Discrete | Census and demographic growth is annual |
+| Investment returns | Discrete | Returns accrue continuously but settle in periods |
+| Bacterial or tumour growth | Continuous | Cell division is smooth at the population level |
+| Radioactive decay | Continuous | Decay constant is defined per unit time |
+| Theoretical continuously compounded returns | Continuous | That is what the phrase means |
+
+<DoublingCalculator id="model-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
+
+## Converting between the two models
+
+If you know the continuous rate and want the discrete answer — or the reverse — the adjustment is the difference between `ln(1+r)` and `r`.
+
+**Continuous rate → equivalent discrete rate:**
+
+```text
+r_discrete = e^(r_continuous) - 1
+```
+
+At a continuous rate of 8%: `e^0.08 - 1 = 0.0833`, so 8.33% discrete. Doubling times: `ln(2)/0.08 = 8.66` years continuous, `ln(2)/ln(1.0833) = 9.01` years discrete.
+
+**Discrete rate → equivalent continuous rate:**
+
+```text
+r_continuous = ln(1 + r_discrete)
+```
+
+At 8% discrete: `ln(1.08) = 0.0770`, so 7.70% continuous.
+
+These conversions are exactly how banks describe "continuously compounded" advertised returns. A broker quoting 8.21% continuously compounded is quoting the equivalent of 8.58% nominally compounded — a real difference once you compare it to a fund that reports a headline 8% with fees taken monthly.
+
+## Where people actually get burned
+
+**The high-rate trap.** Most explanations of this gap focus on low rates where it does not matter, then ignore the case that matters. At 20% growth the models differ by 9.8%. If you are projecting a startup metric, a product adoption curve or a pandemic-era growth rate, choosing the model changes your forecast.
+
+**The frequency trap.** The more common real-world error is not choosing a model but ignoring compounding frequency within the discrete model. A 12% APR compounded monthly has an effective annual rate of 12.68%, and the balance doubles in 5.81 years, not the 6.12 years you would get from a 12% annual rate. Small, but compounding frequency errors are the ones that scale badly because they compound too.
+
+**The switching trap.** Using the discrete formula for interest and then the continuous formula to sanity-check it produces two different numbers from the same stated assumptions, with no way to tell which is right. Pick one model, apply it consistently, and state it.
+
+## A practical rule
+
+Below 5%, use whichever you have and mention the model once. Between 5% and 15%, state which model you used. Above 15%, use the discrete formula unless the underlying process is genuinely continuous — because in the real world, discrete is the default, and continuous is the theoretical ideal you are approximating.
+
+The [formula guide](/guides/doubling-time-formula/) derives both from first principles, [Rule of 69.3](/rules/rule-of-69-3/) is the exact continuous constant, and [common mistakes](/guides/common-doubling-time-mistakes/) covers what happens when the two get mixed up mid-analysis.

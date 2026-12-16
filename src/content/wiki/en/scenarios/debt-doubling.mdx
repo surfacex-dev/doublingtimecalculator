@@ -1,0 +1,88 @@
+---
+title: "How Fast Does Debt Double? Credit Card and Loan Compounding"
+description: "See how quickly credit card balances and high-interest debt can double. Apply doubling time to APRs from 5% to 30% with monthly compounding."
+category: scenarios
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["debt","credit card","compounding"]
+summary: "At a 20% APR with monthly compounding, debt doubles in roughly 3.5 years. This page shows how doubling time exposes the cost of high-interest borrowing."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How fast does credit card debt double?",
+      "answer": "At a 20% APR compounded monthly, a balance doubles in about 3.5 years if no payments are made. At 25% APR it is roughly 2.8 years."
+    },
+    {
+      "question": "Does doubling time include minimum payments?",
+      "answer": "No. It assumes a constant rate and no payments, showing the raw compounding force. Payments change the calculation entirely."
+    },
+    {
+      "question": "Why is my balance growing even though I pay the minimum?",
+      "answer": "When the monthly interest charge exceeds the principal reduction your payment makes, the balance grows. The doubling clock keeps running even as you pay."
+    },
+    {
+      "question": "Does paying off debt use the same doubling math?",
+      "answer": "Yes but in reverse. A debt at 20% APR can be paid down by making payments larger than the interest charge, and the same exponential structure governs how quickly the balance falls."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Debt compounds against you
+
+The same exponential force that grows an investment grows a balance you owe. The arithmetic is identical — only the sign of the outcome differs.
+
+A credit card charging 20% APR compounded monthly has an effective annual rate above 21%, so the balance doubles in a little over three and a half years if no payments are made. That is the number that makes high-interest debt feel different from a slow, steady leak.
+
+## Monthly compounding changes the effective rate
+
+The APR on a card is a nominal rate. Interest is added monthly, so the rate you actually pay each year is higher:
+
+```text
+effective annual rate = (1 + APR/12)^12 - 1
+```
+
+| APR | Effective annual rate | Doubling time |
+| --- | --- | --- |
+| 5% | 5.12% | 13.9 years |
+| 10% | 10.47% | 7.0 years |
+| 15% | 16.08% | 4.6 years |
+| 18% | 19.56% | 3.9 years |
+| 20% | 21.94% | 3.5 years |
+| 25% | 28.07% | 2.8 years |
+| 30% | 34.49% | 2.3 years |
+
+The Rule of 72 gives a rough sanity check: 72/20 = 3.6 years against an exact 3.5, and 72/30 = 2.4 against an exact 2.3. The shortcut runs slightly fast here because these rates sit above the 8% band where it is tuned.
+
+## Why minimum payments feel endless
+
+Minimum payments are usually set as a small percentage of the balance or a flat floor amount. When the interest charge in a month exceeds the principal reduction your payment makes, the balance grows — and the doubling clock keeps running underneath your efforts.
+
+At 20% APR on a 5,000 balance, the first month's interest alone is about 83. A 150 minimum payment barely touches the principal. You would be paying 150 a year for a balance that is compounding toward 11,000 in under four years.
+
+**Why it matters:** a balance that doubles every 3.5 years is not a slow problem you can wait out. It is a problem with a deadline you did not set.
+
+## The practical takeaway
+
+Cutting the rate roughly doubles the time debt has to grow. Refinancing a 20% balance to 10% turns a 3.5-year doubling into a 7.0-year one — and because the exponential runs on the balance, not the payment, the total interest saved is far larger than the rate difference suggests.
+
+Doubling time also reframes why small extra payments matter so much. Every payment above the interest charge attacks the principal, and the principal is what the compounding applies to. Reducing the base of the exponential has a leveraged effect that a small percentage difference in rate cannot match.
+
+## Reading a debt doubling time as urgency
+
+| Doubling time | How to read it |
+| --- | --- |
+| Under 3 years | Emergency. The balance can outgrow any payment you can realistically add. |
+| 3–6 years | Serious. A structured payoff plan is worth the effort. |
+| 6–10 years | Manageable if payments are consistent. |
+| Over 10 years | Often cheaper to pay off than to refinance. |
+
+<DoublingCalculator id="debt-calculator" defaultRate={20} showAccuracy={true} urlParams={true} />
+
+## Caveat
+
+These figures assume no payments at all, which overstates the danger of a well-managed balance and understates the danger of a minimum-only one. The [sequence calculator](/tools/doubling-sequence/) lets you step through the actual balance growth from your starting point, which is closer to what actually happens on a statement. For the other ways a doubling time goes wrong, see [common doubling time mistakes](/guides/common-doubling-time-mistakes/).
+
+Run the rate through the [doubling time calculator](/tools/doubling-time-calculator/) for the exact figure, and see [how fees change doubling time](/scenarios/fee-drag/) for the same analysis applied to ongoing charges on either side of the balance sheet.

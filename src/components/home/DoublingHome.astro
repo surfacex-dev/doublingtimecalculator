@@ -1,0 +1,335 @@
+---
+/**
+ * DoublingHome — purpose-built homepage for the doubling-time tool site.
+ * No game-wiki residue. Calculator above the fold, then definition, formula,
+ * scenario strip and FAQ. Zero JS except the calculator island.
+ */
+import { Icon } from 'astro-icon/components';
+import LocaleLayout from '~/components/layout/LocaleLayout.astro';
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+import InContentAd from '~/components/ads/InContentAd.astro';
+import CommonMistakes from '~/components/article/CommonMistakes.astro';
+import { getUi, type HomeUi } from '~/i18n/ui';
+import { websiteJsonLd, faqPageJsonLd } from '~/lib/seo';
+import { type Locale } from '~/i18n/routing';
+import { detailPath, listPath, localizePath } from '~/lib/url';
+
+interface Props {
+  locale: Locale;
+  jsonLd?: Record<string, unknown>[];
+  alternates?: Array<{ hreflang: string; href: string }>;
+}
+
+const { locale, jsonLd = [], alternates = [] } = Astro.props;
+const ui = getUi(locale);
+const home: HomeUi = ui.home;
+const meta = home.meta;
+const shared = ui.shared;
+
+const faqItems = home.faq.items;
+
+const pageJsonLd = [
+  websiteJsonLd(locale),
+  ...(faqItems.length > 0 ? [faqPageJsonLd(faqItems)] : []),
+  ...jsonLd,
+];
+
+const scenarios = [
+  { label: 'Investing', detail: '7% annual return → doubles in 10.2 years', href: detailPath('scenarios', 'salary-doubling', locale), icon: 'lucide:trending-up' },
+  { label: 'Inflation', detail: '3% prices → purchasing power halves in 23.5 years', href: detailPath('scenarios', 'inflation-halving', locale), icon: 'lucide:arrow-down-right' },
+  { label: 'Debt', detail: '20% APR → balance doubles in 3.5 years', href: detailPath('scenarios', 'debt-doubling', locale), icon: 'lucide:credit-card' },
+  { label: 'FIRE', detail: 'Count the doublings to your target', href: detailPath('scenarios', 'fire-doublings', locale), icon: 'lucide:flag' },
+  { label: 'Fees', detail: 'A 1% fee can add 17 months to doubling', href: detailPath('scenarios', 'fee-drag', locale), icon: 'lucide:coins' },
+  { label: 'Population', detail: '1.5% growth → doubles in 46.6 years', href: detailPath('scenarios', 'population-doubling', locale), icon: 'lucide:users' },
+];
+---
+
+<LocaleLayout
+  locale={locale}
+  title={meta.title}
+  description={meta.description}
+  alternates={alternates}
+  jsonLd={pageJsonLd}
+>
+  <!-- Hero -->
+  <section class="relative overflow-hidden border-b border-border">
+    <div aria-hidden="true" class="pointer-events-none absolute inset-0 hero-glow"></div>
+    <div class="relative mx-auto max-w-7xl px-4 py-12 md:py-16">
+      <div class="inline-flex items-center gap-2 rounded-full border border-nav/20 bg-nav/[0.06] px-3 py-1 text-xs font-medium text-nav">
+        <span class="h-1.5 w-1.5 rounded-full bg-nav"></span>
+        {home.hero.badge}
+      </div>
+      <div class="mt-5 grid items-end gap-6 lg:grid-cols-[1.15fr_0.85fr]">
+        <div>
+          <h1 class="text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-6xl">
+            {home.hero.title}
+          </h1>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
+            {home.hero.description}
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a href="#calculator" class="btn-primary">
+              <Icon name="lucide:arrow-down" class="mr-2 h-4 w-4" />
+              {home.hero.ctaPrimary}
+            </a>
+            <a href={listPath('guides', locale)} class="btn-outline">
+              {home.hero.ctaSecondary}
+            </a>
+          </div>
+        </div>
+        <div class="hidden rounded-xl border border-border bg-card/70 p-5 backdrop-blur lg:block">
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">The idea in one line</p>
+          <p class="mt-3 font-mono text-2xl font-medium text-foreground">T = 72 / r%</p>
+          <p class="mt-2 text-sm leading-relaxed text-muted-foreground">
+            At 8% a year, money doubles in about 9 years. The exact answer is 9.01 — the shortcut is almost perfect here.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Calculator -->
+  <section id="calculator" class="mx-auto max-w-7xl scroll-mt-20 px-4 py-10 md:py-14">
+    <div class="mb-5 flex items-baseline justify-between gap-4">
+      <div>
+        <h2 class="text-xl font-semibold tracking-tight">Calculate doubling time</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Change the rate — every number updates together.</p>
+      </div>
+      <div class="hidden shrink-0 text-right text-sm md:block">
+        <a href={detailPath('guides', 'doubling-time-formula', locale)} class="block text-nav hover:underline">See the formula →</a>
+        <a href={detailPath('guides', 'how-to-calculate-doubling-time', locale)} class="mt-1 block text-muted-foreground hover:text-foreground">Step-by-step method →</a>
+        <a href={detailPath('guides', 'discrete-vs-continuous-compounding', locale)} class="mt-1 block text-muted-foreground hover:text-foreground">Discrete vs continuous →</a>
+        <a href={detailPath('tools', 'rule-of-72-calculator', locale)} class="mt-1 block text-muted-foreground hover:text-foreground">Rule of 72 shortcut →</a>
+        <a href={detailPath('tools', 'doubling-time-by-rate', locale)} class="mt-1 block text-muted-foreground hover:text-foreground">Rate lookup table →</a>
+        <a href={localizePath('/cheat-sheet', locale)} class="mt-1 block text-muted-foreground hover:text-foreground">Cheat sheet (PDF) →</a>
+      </div>
+    </div>
+    <DoublingCalculator id="home-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
+  </section>
+
+  <!-- What is doubling time -->
+  <section class="border-t border-border bg-muted/30">
+    <div class="mx-auto grid max-w-7xl gap-8 px-4 py-12 md:grid-cols-[0.9fr_1.1fr] md:py-16">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">Definition</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight">What is doubling time?</h2>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Doubling time is the period a quantity needs to grow to twice its starting size at a constant rate. It turns an abstract percentage into a number you can picture: years, months or days until the value doubles.
+        </p>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Rule of 72</p>
+          <p class="mt-2 font-mono text-lg text-foreground">T ≈ 72 / r%</p>
+          <p class="mt-1 text-xs text-muted-foreground">Finance favorite, sharpest near 8%.</p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Exact (discrete)</p>
+          <p class="mt-2 font-mono text-lg text-foreground">T = ln2 / ln(1+r)</p>
+          <p class="mt-1 text-xs text-muted-foreground">Use when precision matters.</p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Rule of 70</p>
+          <p class="mt-2 font-mono text-lg text-foreground">T ≈ 70 / r%</p>
+          <p class="mt-1 text-xs text-muted-foreground">Better for low rates like population.</p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Reverse</p>
+          <p class="mt-2 font-mono text-lg text-foreground">r = 2^(1/t) − 1</p>
+          <p class="mt-1 text-xs text-muted-foreground">Rate needed to double in t years.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Rule of 70 vs Rule of 72 -->
+  <section class="mx-auto max-w-7xl px-4 py-12 md:py-16">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">Shortcuts</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight">Rule of 70 vs Rule of 72</h2>
+        <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+          Both divide a constant by your growth rate to estimate the wait. The two points between them decide which one to trust — and it depends entirely on your rate.
+        </p>
+      </div>
+      <div class="flex flex-wrap gap-4">
+        <a href={detailPath('rules', 'rule-of-72-vs-70', locale)} class="text-sm text-nav hover:underline">Full comparison →</a>
+        <a href={detailPath('guides', 'rule-of-72-family', locale)} class="text-sm text-nav hover:underline">The whole family: 69.3, 70, 72, 114, 144 →</a>
+      </div>
+    </div>
+
+    <div class="mt-6 grid gap-3 md:grid-cols-2">
+      <div class="rounded-xl border border-border bg-card p-5">
+        <div class="flex items-baseline justify-between gap-3">
+          <p class="text-sm font-semibold">Rule of 70</p>
+          <span class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Best below ~4.9%</span>
+        </div>
+        <p class="mt-3 font-mono text-xl text-foreground">T ≈ 70 / r%</p>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+          Closer to the exact constant of 69.3, so it wins at low rates. The standard in demography, ecology and macroeconomics — and the right choice for typical inflation too.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+          At 2% it gives 35.0 years against an exact 35.0. Rule of 72 would say 36.
+        </p>
+      </div>
+      <div class="rounded-xl border border-border bg-card p-5">
+        <div class="flex items-baseline justify-between gap-3">
+          <p class="text-sm font-semibold">Rule of 72</p>
+          <span class="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground">Best above ~4.9%</span>
+        </div>
+        <p class="mt-3 font-mono text-xl text-foreground">T ≈ 72 / r%</p>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+          72 divides cleanly by 2, 3, 4, 6, 8, 9 and 12, which makes mental arithmetic painless. It also over-corrects for discrete compounding just enough to be sharpest near 8%.
+        </p>
+        <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+          At 8% it gives 9.0 years against an exact 9.01. Rule of 70 would say 8.75.
+        </p>
+      </div>
+    </div>
+
+    <div class="mt-4 overflow-x-auto rounded-xl border border-border">
+      <table class="w-full min-w-[520px] text-left text-sm">
+        <thead class="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+          <tr>
+            <th scope="col" class="px-4 py-3 font-medium">Rate</th>
+            <th scope="col" class="px-4 py-3 font-medium">Exact</th>
+            <th scope="col" class="px-4 py-3 font-medium">Rule of 70</th>
+            <th scope="col" class="px-4 py-3 font-medium">Rule of 72</th>
+            <th scope="col" class="px-4 py-3 font-medium">Closer</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-border">
+          <tr>
+            <td class="px-4 py-3 font-mono">2%</td>
+            <td class="px-4 py-3 font-mono text-muted-foreground">35.00 y</td>
+            <td class="px-4 py-3 font-mono">35.0</td>
+            <td class="px-4 py-3 font-mono">36.0</td>
+            <td class="px-4 py-3 text-nav">Rule of 70</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-mono">8%</td>
+            <td class="px-4 py-3 font-mono text-muted-foreground">9.01 y</td>
+            <td class="px-4 py-3 font-mono">8.75</td>
+            <td class="px-4 py-3 font-mono">9.00</td>
+            <td class="px-4 py-3 text-nav">Rule of 72</td>
+          </tr>
+          <tr>
+            <td class="px-4 py-3 font-mono">15%</td>
+            <td class="px-4 py-3 font-mono text-muted-foreground">4.96 y</td>
+            <td class="px-4 py-3 font-mono">4.67</td>
+            <td class="px-4 py-3 font-mono">4.80</td>
+            <td class="px-4 py-3 text-nav">Rule of 72</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-3 text-xs text-muted-foreground">
+      The crossover sits at about 4.9% — the rate where each rule lands equally far from the exact answer. Below it Rule of 70 wins; above it Rule of 72 pulls ahead and keeps the lead. Each also has its own sweet spot: Rule of 70 is sharpest near 2%, Rule of 72 near 8%.
+    </p>
+  </section>
+
+  <!-- Scenarios -->
+  <section class="mx-auto max-w-7xl px-4 py-12 md:py-16">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">In the wild</p>
+        <h2 class="mt-2 text-2xl font-semibold tracking-tight">Where doubling time shows up</h2>
+      </div>
+      <a href={listPath('scenarios', locale)} class="text-sm text-nav hover:underline">{shared.browseAll} →</a>
+    </div>
+    <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      {scenarios.map((item) => (
+        <a href={item.href} class="group rounded-xl border border-border bg-card p-4 transition hover:-translate-y-0.5 hover:border-nav/40 hover:shadow-md">
+          <div class="flex items-center gap-2 text-nav">
+            <Icon name={item.icon} class="h-4 w-4" />
+            <span class="text-sm font-semibold">{item.label}</span>
+          </div>
+          <p class="mt-2 text-sm text-muted-foreground">{item.detail}</p>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <!-- In-content ad between scenarios and FAQ (gated on PUBLIC_ADSENSE_* env). -->
+  <div class="mx-auto max-w-4xl px-4">
+    <InContentAd />
+  </div>
+
+  <!-- Common mistakes -->
+  <section class="mx-auto max-w-7xl px-4 py-12 md:py-16">
+    <CommonMistakes
+      guideHref={detailPath('guides', 'common-doubling-time-mistakes', locale)}
+      guideLabel="See all seven in detail"
+    />
+  </section>
+
+  <!-- Doubling time vs CAGR -->
+  <section class="border-t border-border bg-muted/30">
+    <div class="mx-auto max-w-7xl px-4 py-12 md:py-16">
+      <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">Comparison</p>
+          <h2 class="mt-2 text-2xl font-semibold tracking-tight">Doubling time vs CAGR</h2>
+          <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+            Two numbers that look interchangeable and are not. One looks forward from a rate, the other looks back from an outcome.
+          </p>
+        </div>
+        <a href={detailPath('guides', 'doubling-time-vs-cagr', locale)} class="text-sm text-nav hover:underline">Full comparison →</a>
+      </div>
+
+      <div class="mt-6 grid gap-3 md:grid-cols-2">
+        <div class="rounded-xl border border-border bg-card p-5">
+          <p class="text-sm font-semibold">Doubling time</p>
+          <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+            A forward projection. Give it a rate and it tells you when the value reaches twice its current size. It answers "how long until this doubles?" — which is exactly the question a plan needs answered.
+          </p>
+          <p class="mt-3 font-mono text-sm text-foreground">T = ln2 / ln(1 + r)</p>
+          <p class="mt-3 text-xs leading-relaxed text-muted-foreground">
+            Weakness: says nothing about the path, and it assumes the rate never changes.
+          </p>
+        </div>
+        <div class="rounded-xl border border-border bg-card p-5">
+          <p class="text-sm font-semibold">CAGR</p>
+          <p class="mt-3 text-sm leading-relaxed text-muted-foreground">
+            A backward retrofit. Give it a start value, an end value and a number of years and it returns the steady annual rate that would have produced that change. It answers "which of these performed better?" — the only fair way to compare two investments over different periods.
+          </p>
+          <p class="mt-3 font-mono text-sm text-foreground">CAGR = (FV / PV)^(1/n) − 1</p>
+          <p class="mt-3 text-xs leading-relaxed text-muted-foreground">
+            Weakness: hides everything that happened between the endpoints, including volatility and drawdown.
+          </p>
+        </div>
+      </div>
+
+      <p class="mt-4 text-sm leading-relaxed text-muted-foreground">
+        The two convert cleanly into each other. A 7% CAGR is the same fact as a 10.24-year doubling time — so you can plan with one and report with the other.
+      </p>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="border-t border-border bg-muted/30">
+    <div class="mx-auto max-w-4xl px-4 py-12 md:py-16">
+      <h2 class="text-2xl font-semibold tracking-tight">{home.faq.title}</h2>
+      <p class="mt-1 text-sm text-muted-foreground">{home.faq.description}</p>
+      <div class="mt-6 space-y-2">
+        {faqItems.map((item: HomeUi['faq']['items'][number]) => (
+          <details class="group rounded-xl border border-border bg-card">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-4 py-3 text-sm font-medium [&::-webkit-details-marker]:hidden">
+              {item.question}
+              <Icon name="lucide:chevron-down" class="h-4 w-4 shrink-0 text-muted-foreground transition group-open:rotate-180" />
+            </summary>
+            <div class="border-t border-border px-4 py-3 text-sm leading-relaxed text-muted-foreground">{item.answer}</div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+</LocaleLayout>
+
+<style>
+  .hero-glow {
+    background:
+      radial-gradient(60% 120% at 85% 0%, hsl(var(--brand) / 0.10), transparent 70%),
+      radial-gradient(50% 100% at 10% 100%, hsl(var(--brand) / 0.06), transparent 70%);
+  }
+</style>

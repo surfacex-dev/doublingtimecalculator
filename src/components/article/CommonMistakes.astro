@@ -1,0 +1,75 @@
+---
+/**
+ * CommonMistakes — the reusable "seven mistakes that produce wrong doubling
+ * times" block.
+ *
+ * Rendered on the homepage as a section and available for scenario pages that
+ * want a compact callout. The data comes from src/lib/common-mistakes.ts so
+ * this component and the long guide page can never disagree.
+ */
+import { Icon } from 'astro-icon/components';
+import { COMMON_MISTAKES } from '~/lib/common-mistakes';
+
+interface Props {
+  /** Compact list (scenario-page callout) vs full cards (homepage). */
+  variant?: 'cards' | 'list';
+  /** Heading shown above the block. */
+  title?: string;
+  /** Eyebrow label above the heading. */
+  eyebrow?: string;
+  /** Link to the full guide. */
+  guideHref?: string;
+  /** Link label. */
+  guideLabel?: string;
+  /** Intro paragraph. */
+  intro?: string;
+}
+
+const {
+  variant = 'cards',
+  title = 'Common doubling time mistakes',
+  eyebrow = 'Avoid these',
+  guideHref = '/guides/common-doubling-time-mistakes/',
+  guideLabel = 'See all seven in detail',
+  intro = 'Most wrong doubling times are not arithmetic errors. They come from skipping a step — and each one produces a number that looks perfectly reasonable.',
+} = Astro.props;
+---
+
+<div>
+  <div class="flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-[0.14em] text-nav">{eyebrow}</p>
+      <h2 class="mt-2 text-2xl font-semibold tracking-tight">{title}</h2>
+    </div>
+    <a href={guideHref} class="text-sm text-nav hover:underline">{guideLabel} →</a>
+  </div>
+
+  {variant === 'cards' ? (
+    <>
+      <p class="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{intro}</p>
+      <div class="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {COMMON_MISTAKES.map((item) => (
+          <div class="rounded-xl border border-border bg-card p-4">
+            <div class="flex items-center gap-2 text-nav">
+              <Icon name={item.icon} class="h-4 w-4 shrink-0" />
+              <span class="text-sm font-semibold leading-snug">{item.title}</span>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
+            <p class="mt-2 text-xs leading-relaxed text-foreground/70">
+              <span class="font-medium text-nav">Fix:</span> {item.fix}
+            </p>
+          </div>
+        ))}
+      </div>
+    </>
+  ) : (
+    <ul class="mt-5 space-y-2">
+      {COMMON_MISTAKES.map((item) => (
+        <li class="rounded-xl border border-border bg-card px-4 py-3">
+          <p class="text-sm font-medium">{item.title}</p>
+          <p class="mt-1 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
+        </li>
+      ))}
+    </ul>
+  )}
+</div>

@@ -1,0 +1,1124 @@
+---
+/**
+ * DoublingCalculator — the shared interactive tool.
+ *
+ * Pure Astro + vanilla TS: zero framework JS shipped. The exact math lives in
+ * src/lib/doubling.ts; this component only owns DOM wiring and presentation.
+ *
+ * Two modes share this component:
+ *  - "rate"     : growth rate → doubling time (the finance/compare view)
+ *  - "sequence" : start × 2^n or reverse — the homework-style view that
+ *                 captures queries like "200 double 5 times" / "1 to 1 billion"
+ */
+import { Icon } from 'astro-icon/components';
+import { accuracyRows, TIME_UNITS, type TimeUnit } from '~/lib/doubling';
+interface Props {
+  id?: string;
+  /** Preset rate (%) shown on load in rate mode. */
+  defaultRate?: number;
+  /** Which estimate to feature in the headline result (rate mode). */
+  emphasize?: 'exact' | 'rule72' | 'rule70';
+  /** Show the accuracy table below the rate tool. */
+  showAccuracy?: boolean;
+  /** Compact variant for embedding inside guide pages. */
+  compact?: boolean;
+  label?: string;
+  /** Widget mode: read params from the URL query string at runtime. */
+  urlParams?: boolean;
+  /** Which panel opens first. */
+  defaultMode?: 'rate' | 'sequence';
+  /** Sequence-mode defaults. */
+  defaultStart?: number;
+  defaultTimes?: number;
+  defaultTarget?: number;
+  defaultDirection?: 'forward' | 'reverse';
+  defaultTimePer?: number;
+  defaultUnit?: TimeUnit;
+  /** Compounding model preselected (discrete = fixed steps, continuous = smooth). */
+  defaultModel?: 'discrete' | 'continuous';
+  /** Inflation rate percentage used for the real (purchasing power) result. */
+  defaultInflation?: number;
+  /**
+   * Additionally honour a `theme` query param (light/dark). Widget-only:
+   * the embedded widget needs it because the host page cannot reach into
+   * the iframe; the main site owns its own theme toggle.
+   */
+  themeParam?: boolean;
+}
+
+const {
+  id = 'doubling-calculator',
+  defaultRate = 8,
+  emphasize = 'exact',
+  showAccuracy = false,
+  compact = false,
+  label = 'Doubling time calculator',
+  urlParams = false,
+  defaultMode = 'rate',
+  defaultStart = 200,
+  defaultTimes = 5,
+  defaultTarget = 1000000000,
+  defaultDirection = 'forward',
+  defaultTimePer = 0,
+  defaultUnit = 'hours',
+  defaultModel = 'discrete',
+  defaultInflation = 0,
+  themeParam = false,
+} = Astro.props;
+
+const rows = showAccuracy ? accuracyRows() : [];
+---
+
+<section
+  class:list={[
+    'rounded-2xl border border-border bg-card shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_36px_-18px_rgba(15,23,42,0.25)]',
+    compact ? 'p-5' : 'p-5 sm:p-7',
+  ]}
+  data-doubling-calculator
+  data-url-params={urlParams ? 'true' : 'false'}
+  data-theme-param={themeParam ? 'true' : 'false'}
+  data-default-rate={defaultRate}
+  data-emphasize={emphasize}
+  data-url-params={urlParams ? 'true' : 'false'}
+  data-default-mode={defaultMode}
+  data-default-start={defaultStart}
+  data-default-times={defaultTimes}
+  data-default-target={defaultTarget}
+  data-default-direction={defaultDirection}
+  data-default-time-per={defaultTimePer}
+  data-default-unit={defaultUnit}
+  id={id}
+  aria-label={label}
+>
+  <!-- Mode switcher -->
+  <div class="mb-6 inline-flex rounded-lg border border-border bg-muted/40 p-1" role="tablist" aria-label="Calculator mode">
+    <button
+      type="button"
+      data-mode-btn="rate"
+      class="rounded-md px-3 py-1.5 text-sm font-medium transition"
+      aria-selected={defaultMode === 'rate' ? 'true' : 'false'}
+    >
+      By growth rate
+    </button>
+    <button
+      type="button"
+      data-mode-btn="sequence"
+      class="rounded-md px-3 py-1.5 text-sm font-medium transition"
+      aria-selected={defaultMode === 'sequence' ? 'true' : 'false'}
+    >
+      Doubling sequence
+    </button>
+  </div>
+
+  <!-- ============ RATE MODE ============ -->
+  <div data-panel="rate" class:list={[defaultMode === 'rate' ? 'block' : 'hidden']}>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <!-- Inputs -->
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-nav/10 text-nav">
+            <Icon name="lucide:calculator" class="h-4 w-4" />
+          </span>
+          <h2 class="text-base font-semibold tracking-tight">Set your growth rate</h2>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <div>
+            <label for={`${id}-rate`} class="flex items-baseline justify-between text-sm font-medium">
+              <span>Annual growth rate</span>
+              <span class="font-mono text-xs text-muted-foreground">% per year</span>
+            </label>
+            <div class="mt-2 flex items-center gap-3">
+              <input
+                id={`${id}-rate`}
+                type="range"
+                min="0.1"
+                max="50"
+                step="0.1"
+                value={defaultRate}
+                class="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-[hsl(var(--brand))]"
+                data-input="rate-range"
+                aria-label="Growth rate slider"
+              />
+              <div class="relative shrink-0">
+                <input
+                  type="number"
+                  min="0.1"
+                  max="100"
+                  step="0.1"
+                  value={defaultRate}
+                  data-input="rate"
+                  class="w-20 rounded-lg border border-border bg-background py-2 pl-3 pr-7 text-right font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+                  aria-label="Growth rate percent"
+                />
+                <span class="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-xs text-muted-foreground">%</span>
+              </div>
+            </div>
+            <div class="mt-2 flex gap-2 text-[11px] text-muted-foreground">
+              <button type="button" data-preset="2" class="rounded border border-border px-2 py-0.5 transition hover:border-nav hover:text-nav">2%</button>
+              <button type="button" data-preset="7" class="rounded border border-border px-2 py-0.5 transition hover:border-nav hover:text-nav">7%</button>
+              <button type="button" data-preset="8" class="rounded border border-border px-2 py-0.5 transition hover:border-nav hover:text-nav">8%</button>
+              <button type="button" data-preset="10" class="rounded border border-border px-2 py-0.5 transition hover:border-nav hover:text-nav">10%</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for={`${id}-model`} class="block text-sm font-medium">Compounding</label>
+              <select
+                id={`${id}-model`}
+                data-input="model"
+                class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+              >
+                <option value="discrete" selected={defaultModel === 'discrete'}>Discrete (periodic)</option>
+                <option value="continuous" selected={defaultModel === 'continuous'}>Continuous</option>
+              </select>
+            </div>
+            <div>
+              <label for={`${id}-compounds`} class="block text-sm font-medium">Compounds / year</label>
+              <select
+                id={`${id}-compounds`}
+                data-input="compounds"
+                class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+              >
+                <option value="1" selected>1 — yearly</option>
+                <option value="2">2 — semi-annual</option>
+                <option value="4">4 — quarterly</option>
+                <option value="12">12 — monthly</option>
+                <option value="52">52 — weekly</option>
+                <option value="365">365 — daily</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label for={`${id}-inflation`} class="flex items-baseline justify-between text-sm font-medium">
+              <span>Inflation rate <span class="font-normal text-muted-foreground">(optional)</span></span>
+              <span class="font-mono text-xs text-muted-foreground">% per year</span>
+            </label>
+            <input
+              id={`${id}-inflation`}
+              type="number"
+              min="0"
+              max="50"
+              step="0.1"
+              value={String(defaultInflation)}
+              data-input="inflation"
+              class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+              placeholder="0 for nominal only"
+            />
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="flex flex-col rounded-xl border border-nav/15 bg-background/60 p-5 sm:p-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Doubling time</p>
+        <div class="mt-2 flex items-baseline gap-2">
+          <span data-output="headline" class="font-mono text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">9.01</span>
+          <span class="text-sm text-muted-foreground">years</span>
+        </div>
+        <p data-output="headline-caption" class="mt-1 text-xs text-muted-foreground">Exact result at 8% discrete annual growth</p>
+
+        <div class="mt-5 grid grid-cols-3 gap-2" role="group" aria-label="Rule of thumb comparison">
+          <div class="rounded-lg border border-border bg-card px-3 py-3 text-center">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Rule 70</p>
+            <p class="mt-1 font-mono text-lg font-semibold tabular-nums" data-output="rule70">8.75</p>
+          </div>
+          <div class="rounded-lg border border-nav/30 bg-nav/[0.06] px-3 py-3 text-center">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-nav">Rule 72</p>
+            <p class="mt-1 font-mono text-lg font-semibold tabular-nums text-nav" data-output="rule72">9.00</p>
+          </div>
+          <div class="rounded-lg border border-border bg-card px-3 py-3 text-center">
+            <p class="text-[11px] font-medium uppercase tracking-wide text-muted-foreground">Rule 69.3</p>
+            <p class="mt-1 font-mono text-lg font-semibold tabular-nums" data-output="rule693">8.66</p>
+          </div>
+        </div>
+
+        <p data-output="error" class="mt-3 rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground">
+          Rule 72 is off by <strong class="font-semibold text-foreground">0.01 years</strong> here — about <strong class="font-semibold text-foreground">0.1%</strong>.
+        </p>
+
+        <div data-output="real-wrap" class="mt-3 hidden rounded-lg border border-border px-3 py-2 text-xs">
+          <span class="text-muted-foreground">Real doubling time (after inflation): </span>
+          <strong class="font-mono font-semibold text-foreground" data-output="real">—</strong>
+        </div>
+
+        <details data-steps class="mt-3 rounded-lg border border-border px-3 py-2 text-xs">
+          <summary class="cursor-pointer font-medium text-foreground transition hover:text-nav">
+            How this is worked out
+          </summary>
+          <ol data-output="steps" class="mt-2 list-decimal space-y-1 pl-4 text-muted-foreground"></ol>
+        </details>
+
+        <div class="mt-auto pt-5">
+          <div class="flex h-24 items-end gap-1" data-chart aria-hidden="true"></div>
+          <div class="mt-2 flex justify-between text-[11px] text-muted-foreground">
+            <span>Start</span><span>2×</span><span>4×</span><span>8×</span>
+          </div>
+        </div>
+
+        <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-border pt-4">
+          <button
+            type="button"
+            data-action="copy-link"
+            class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:border-nav/50 hover:text-nav"
+          >
+            Copy link
+          </button>
+          <button
+            type="button"
+            data-action="save-scenario"
+            class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:border-nav/50 hover:text-nav"
+          >
+            Save scenario
+          </button>
+          <span
+            data-action-status
+            role="status"
+            aria-live="polite"
+            class="text-xs text-muted-foreground"
+          ></span>
+        </div>
+      </div>
+    </div>
+
+    {showAccuracy && (
+      <div class="mt-7 border-t border-border pt-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold">How close are the shortcuts?</h3>
+            <p class="mt-1 text-xs text-muted-foreground">
+              Full 1%–30% comparison against the exact discrete formula.
+            </p>
+          </div>
+          <button
+            type="button"
+            data-action="csv-accuracy"
+            class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:border-nav/50 hover:text-nav"
+          >
+            Download CSV
+          </button>
+        </div>
+        <div class="mt-4 max-h-80 overflow-auto rounded-lg border border-border">
+          <table class="w-full text-left text-xs tabular-nums">
+            <thead class="sticky top-0 bg-muted/90 text-muted-foreground backdrop-blur">
+              <tr>
+                <th scope="col" class="px-3 py-2 font-medium">Rate</th>
+                <th scope="col" class="px-3 py-2 font-medium">Exact</th>
+                <th scope="col" class="px-3 py-2 font-medium">Rule 70</th>
+                <th scope="col" class="px-3 py-2 font-medium">Rule 72</th>
+                <th scope="col" class="px-3 py-2 font-medium">Rule 69.3</th>
+                <th scope="col" class="px-3 py-2 font-medium">72 error</th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row) => (
+                <tr class="border-t border-border/70">
+                  <td class="px-3 py-1.5 font-medium">{row.rate}%</td>
+                  <td class="px-3 py-1.5">{row.exact.toFixed(2)}</td>
+                  <td class="px-3 py-1.5">{row.rule70.toFixed(2)}</td>
+                  <td class="px-3 py-1.5">{row.rule72.toFixed(2)}</td>
+                  <td class="px-3 py-1.5">{row.rule693.toFixed(2)}</td>
+                  <td class:list={['px-3 py-1.5', row.error72 > 0 ? 'text-amber-600' : 'text-teal-600']}>
+                    {row.error72 > 0 ? '+' : ''}{row.error72.toFixed(2)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    )}
+
+    <!-- Saved scenarios: localStorage only, never uploaded. Lets a reader
+         hold several rates side by side instead of re-typing each one. -->
+    <div data-saved-panel class="mt-7 hidden border-t border-border pt-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-sm font-semibold">Saved scenarios</h3>
+          <p class="mt-1 text-xs text-muted-foreground">
+            Stored in this browser only — nothing is uploaded anywhere.
+          </p>
+        </div>
+        <button
+          type="button"
+          data-action="clear-scenarios"
+          class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:border-nav/50 hover:text-nav"
+        >
+          Clear all
+        </button>
+      </div>
+      <div class="mt-4 overflow-auto rounded-lg border border-border">
+        <table class="w-full text-left text-xs tabular-nums">
+          <thead class="bg-muted/90 text-muted-foreground">
+            <tr>
+              <th scope="col" class="px-3 py-2 font-medium">Scenario</th>
+              <th scope="col" class="px-3 py-2 font-medium">Exact years</th>
+              <th scope="col" class="px-3 py-2 font-medium">Rule 72</th>
+              <th scope="col" class="px-3 py-2 font-medium">72 error</th>
+              <th scope="col" class="px-3 py-2 font-medium"><span class="sr-only">Actions</span></th>
+            </tr>
+          </thead>
+          <tbody data-saved-rows></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ SEQUENCE MODE ============ -->
+  <div data-panel="sequence" class:list={[defaultMode === 'sequence' ? 'block' : 'hidden']}>
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)]">
+      <!-- Inputs -->
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-nav/10 text-nav">
+            <Icon name="lucide:repeat-2" class="h-4 w-4" />
+          </span>
+          <h2 class="text-base font-semibold tracking-tight">Double a number</h2>
+        </div>
+
+        <div class="mt-5 space-y-4">
+          <div>
+            <label for={`${id}-start`} class="block text-sm font-medium">Starting value</label>
+            <input
+              id={`${id}-start`}
+              type="number"
+              step="any"
+              value={defaultStart}
+              data-seq-input="start"
+              class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+              aria-label="Starting value"
+            />
+          </div>
+
+          <div>
+            <span class="block text-sm font-medium">Calculate</span>
+            <div class="mt-2 inline-flex rounded-lg border border-border bg-muted/40 p-1" role="tablist" aria-label="Sequence direction">
+              <button type="button" data-seq-dir="forward" class="rounded-md px-3 py-1.5 text-xs font-medium transition">N doublings → value</button>
+              <button type="button" data-seq-dir="reverse" class="rounded-md px-3 py-1.5 text-xs font-medium transition">Target → doublings</button>
+            </div>
+          </div>
+
+          <div data-seq-block="forward">
+            <label for={`${id}-times`} class="flex items-baseline justify-between text-sm font-medium">
+              <span>Number of doublings</span>
+              <span class="font-mono text-xs text-muted-foreground">0–60</span>
+            </label>
+            <input
+              id={`${id}-times`}
+              type="number"
+              min="0"
+              max="60"
+              step="1"
+              value={defaultTimes}
+              data-seq-input="times"
+              class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+            />
+          </div>
+
+          <div data-seq-block="reverse" class="hidden">
+            <label for={`${id}-target`} class="block text-sm font-medium">Target value</label>
+            <input
+              id={`${id}-target`}
+              type="number"
+              step="any"
+              value={defaultTarget}
+              data-seq-input="target"
+              class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+              aria-label="Target value"
+            />
+          </div>
+
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-t border-border pt-4">
+            <div>
+              <label for={`${id}-per`} class="flex items-baseline justify-between text-sm font-medium">
+                <span>Time per doubling <span class="font-normal text-muted-foreground">(optional)</span></span>
+              </label>
+              <input
+                id={`${id}-per`}
+                type="number"
+                min="0"
+                step="any"
+                value={defaultTimePer}
+                data-seq-input="per"
+                class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+                placeholder="0 = no timing"
+              />
+            </div>
+            <div>
+              <label for={`${id}-unit`} class="block text-sm font-medium">Unit</label>
+              <select
+                id={`${id}-unit`}
+                data-seq-input="unit"
+                class="mt-2 rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+              >
+                {TIME_UNITS.map((unit) => (
+                  <option value={unit} selected={unit === defaultUnit}>{unit}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="flex flex-col rounded-xl border border-nav/15 bg-background/60 p-5 sm:p-6">
+        <p data-seq-output="eyebrow" class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Final value</p>
+        <div class="mt-2 flex flex-wrap items-baseline gap-2">
+          <span data-seq-output="headline" class="break-all font-mono text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">6,400</span>
+          <span data-seq-output="headline-label" class="text-sm text-muted-foreground">after 5 doublings</span>
+        </div>
+        <p data-seq-output="caption" class="mt-1 break-words text-xs text-muted-foreground">200 × 2⁵ = 6,400</p>
+
+        <p data-seq-output="summary" class="mt-3 hidden rounded-lg bg-muted/60 px-3 py-2 text-xs text-muted-foreground"></p>
+
+        <div class="mt-4 min-h-0 flex-1">
+          <div class="max-h-72 overflow-auto rounded-lg border border-border">
+            <table class="w-full text-left text-xs tabular-nums">
+              <thead class="sticky top-0 bg-muted/90 text-muted-foreground backdrop-blur">
+                <tr>
+                  <th scope="col" class="px-3 py-2 font-medium">Doubling</th>
+                  <th scope="col" class="px-3 py-2 font-medium">Value</th>
+                  <th scope="col" data-seq-output="time-head" class="hidden px-3 py-2 font-medium">Elapsed</th>
+                </tr>
+              </thead>
+              <tbody data-seq-output="tbody"></tbody>
+            </table>
+          </div>
+          <p class="mt-2 text-[11px] text-muted-foreground">Every step multiplies the previous value by 2.</p>
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-action="copy-table"
+              class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:border-nav/50 hover:text-nav"
+            >
+              Copy table
+            </button>
+            <button
+              type="button"
+              data-action="csv-sequence"
+              class="rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium transition hover:border-nav/50 hover:text-nav"
+            >
+              Download CSV
+            </button>
+            <span
+              data-seq-action-status
+              role="status"
+              aria-live="polite"
+              class="text-xs text-muted-foreground"
+            ></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import {
+    calculateDoubling,
+    effectiveAnnualRate,
+    formatPeriods,
+    doublingSequence,
+    doublingsToReach,
+    valueAfterDoublings,
+    formatFull,
+    formatCompact,
+    accuracyRows,
+    TIME_UNITS,
+    type TimeUnit,
+  } from '~/lib/doubling';
+  import {
+    loadScenarios,
+    addScenario,
+    removeScenario,
+    removeAll,
+    defaultLabel,
+    scenarioToParams,
+    toCsv,
+    type SavedScenario,
+    type ScenarioModel,
+  } from '~/lib/scenarios';
+
+  function wireCalculator(root: HTMLElement) {
+    if (root.dataset.wired === 'true') return;
+    root.dataset.wired = 'true';
+
+    /* ---------- shared / rate refs ---------- */
+    const rateInput = root.querySelector<HTMLInputElement>('[data-input="rate"]');
+    const rateRange = root.querySelector<HTMLInputElement>('[data-input="rate-range"]');
+    const modelInput = root.querySelector<HTMLSelectElement>('[data-input="model"]');
+    const compoundsInput = root.querySelector<HTMLSelectElement>('[data-input="compounds"]');
+    const inflationInput = root.querySelector<HTMLInputElement>('[data-input="inflation"]');
+    const chart = root.querySelector<HTMLElement>('[data-chart]');
+
+    /* ---------- sequence refs ---------- */
+    const seqStart = root.querySelector<HTMLInputElement>('[data-seq-input="start"]');
+    const seqTimes = root.querySelector<HTMLInputElement>('[data-seq-input="times"]');
+    const seqTarget = root.querySelector<HTMLInputElement>('[data-seq-input="target"]');
+    const seqPer = root.querySelector<HTMLInputElement>('[data-seq-input="per"]');
+    const seqUnit = root.querySelector<HTMLSelectElement>('[data-seq-input="unit"]');
+    const seqForwardBtn = root.querySelector<HTMLButtonElement>('[data-seq-dir="forward"]');
+    const seqReverseBtn = root.querySelector<HTMLButtonElement>('[data-seq-dir="reverse"]');
+    const forwardBlock = root.querySelector<HTMLElement>('[data-seq-block="forward"]');
+    const reverseBlock = root.querySelector<HTMLElement>('[data-seq-block="reverse"]');
+    const ratePanel = root.querySelector<HTMLElement>('[data-panel="rate"]');
+    const sequencePanel = root.querySelector<HTMLElement>('[data-panel="sequence"]');
+    const seqOut = (name: string) => root.querySelector<HTMLElement>(`[data-seq-output="${name}"]`);
+
+    let lastSequenceRows: Array<{ step: number; value: number; elapsed?: number | null }> = [];
+    let mode: 'rate' | 'sequence' = root.dataset.defaultMode === 'sequence' ? 'sequence' : 'rate';
+    let direction: 'forward' | 'reverse' = root.dataset.defaultDirection === 'reverse' ? 'reverse' : 'forward';
+    let emphasize = root.dataset.emphasize ?? 'exact';
+
+    /* ---------- URL params (embed widget / shareable links) ---------- */
+    if (root.dataset.urlParams === 'true') {
+      const params = new URLSearchParams(window.location.search);
+
+      const rateParam = Number(params.get('rate'));
+      if (Number.isFinite(rateParam) && rateParam > 0) {
+        const safe = Math.max(0.1, Math.min(100, rateParam));
+        if (rateInput) rateInput.value = String(safe);
+        if (rateRange) rateRange.value = String(Math.min(50, safe));
+      }
+      const emp = params.get('emphasize');
+      if (emp === 'rule72' || emp === 'rule70' || emp === 'exact') emphasize = emp;
+
+      const modelParam = params.get('model');
+      if ((modelParam === 'discrete' || modelParam === 'continuous') && modelInput) {
+        modelInput.value = modelParam;
+      }
+      const compoundsParam = Number(params.get('compounds'));
+      if (Number.isFinite(compoundsParam) && compoundsParam >= 1 && compoundsInput) {
+        compoundsInput.value = String(Math.min(365, Math.floor(compoundsParam)));
+      }
+      const inflationParam = Number(params.get('inflation'));
+      if (Number.isFinite(inflationParam) && inflationParam >= 0 && inflationInput) {
+        inflationInput.value = String(Math.min(50, inflationParam));
+      }
+
+      const modeParam = params.get('mode');
+      if (modeParam === 'rate' || modeParam === 'sequence') mode = modeParam;
+
+      const numParam = (key: string, el: HTMLInputElement | null, min: number, max: number) => {
+        const raw = params.get(key);
+        if (raw === null) return;
+        const n = Number(raw);
+        if (Number.isFinite(n) && el) el.value = String(Math.max(min, Math.min(max, n)));
+      };
+      numParam('start', seqStart, -1e15, 1e15);
+      numParam('times', seqTimes, 0, 60);
+      numParam('target', seqTarget, 0, 1e15);
+      numParam('per', seqPer, 0, 1e6);
+
+      const dirParam = params.get('direction');
+      if (dirParam === 'forward' || dirParam === 'reverse') direction = dirParam;
+      const unitParam = params.get('unit');
+      if (unitParam && (TIME_UNITS as string[]).includes(unitParam) && seqUnit) {
+        seqUnit.value = unitParam;
+      }
+      // Only the embedded widget accepts a theme param — on the main site
+      // the theme is the reader's own choice, not something a shared link
+      // gets to overwrite.
+      if (root.dataset.themeParam === 'true') {
+        const theme = params.get('theme');
+        if (theme === 'light' || theme === 'dark') {
+          document.documentElement.classList.toggle('dark', theme === 'dark');
+        }
+      }
+    }
+
+    const out = (name: string) => root.querySelector<HTMLElement>(`[data-output="${name}"]`);
+    const headline = out('headline');
+    const caption = out('headline-caption');
+    const errorLine = out('error');
+    const realWrap = out('real-wrap');
+    const realValue = out('real');
+
+    function fmt(value: number): string {
+      if (!Number.isFinite(value)) return '∞';
+      if (value < 1) return value.toFixed(2);
+      return value.toFixed(2);
+    }
+
+    function setMode(next: 'rate' | 'sequence') {
+      mode = next;
+      ratePanel?.classList.toggle('hidden', next !== 'rate');
+      sequencePanel?.classList.toggle('hidden', next !== 'sequence');
+      root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((btn) => {
+        const active = btn.dataset.modeBtn === next;
+        btn.classList.toggle('bg-nav/10', active);
+        btn.classList.toggle('text-nav', active);
+        btn.classList.toggle('text-muted-foreground', !active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      if (next === 'sequence') renderSequence();
+    }
+
+    function setDirection(next: 'forward' | 'reverse') {
+      direction = next;
+      forwardBlock?.classList.toggle('hidden', next !== 'forward');
+      reverseBlock?.classList.toggle('hidden', next !== 'reverse');
+      [seqForwardBtn, seqReverseBtn].forEach((btn) => {
+        if (!btn) return;
+        const active = btn.dataset.seqDir === next;
+        btn.classList.toggle('bg-nav/10', active);
+        btn.classList.toggle('text-nav', active);
+        btn.classList.toggle('text-muted-foreground', !active);
+      });
+      renderSequence();
+    }
+
+    /* ---------- clipboard / download helpers ---------- */
+
+    async function copyText(text: string): Promise<boolean> {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          // Legacy clipboard fallback for non-secure contexts; the clipboard
+          // API above is the primary path on HTTPS.
+          // @ts-ignore deprecated but intentionally kept as a fallback
+          document.execCommand('copy');
+          ta.remove();
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    }
+
+    function downloadFile(filename: string, content: string, mime: string) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function flash(el: HTMLElement | null, message: string, fallback: string) {
+      if (!el) return;
+      el.textContent = message;
+      window.setTimeout(() => {
+        el.textContent = fallback;
+      }, 2200);
+    }
+
+    /* ---------- step-by-step derivation ---------- */
+
+    function renderSteps(
+      rate: number,
+      model: ScenarioModel,
+      compounds: number,
+      exact: number,
+      rule72: number,
+    ) {
+      const steps = out('steps');
+      if (!steps || !Number.isFinite(rate) || rate <= 0) return;
+
+      const lines: string[] = [];
+      const ln2 = Math.log(2);
+
+      if (model === 'continuous') {
+        lines.push('Continuous growth: (e^r)^t = 2, so t = ln(2) / r');
+        lines.push(`r = ${(rate / 100).toFixed(4)}`);
+        lines.push(`ln(2) = ${ln2.toFixed(7)}`);
+        lines.push(
+          `t = ${ln2.toFixed(7)} / ${(rate / 100).toFixed(4)} = ${exact.toFixed(4)} years`,
+        );
+      } else if (compounds > 1) {
+        const periodic = Math.pow(1 + rate / 100, 1 / compounds) - 1;
+        const lnPeriodic = Math.log(1 + periodic);
+        const periods = ln2 / lnPeriodic;
+        lines.push(
+          `Nominal ${rate}% credited ${compounds}× a year → periodic rate ${(periodic * 100).toFixed(4)}%`,
+        );
+        lines.push(`Doubling condition: (1 + ${periodic.toFixed(6)})^n = 2`);
+        lines.push(`ln(1 + ${periodic.toFixed(6)}) = ${lnPeriodic.toFixed(7)}`);
+        lines.push(`ln(2) = ${ln2.toFixed(7)}`);
+        lines.push(`n = ${ln2.toFixed(7)} / ${lnPeriodic.toFixed(7)} = ${periods.toFixed(2)} periods`);
+        lines.push(`${periods.toFixed(2)} periods ÷ ${compounds} = ${exact.toFixed(4)} years`);
+      } else {
+        const lnGrowth = Math.log(1 + rate / 100);
+        lines.push('Doubling condition: (1 + r)^t = 2');
+        lines.push(`Growth factor per year: 1 + ${(rate / 100).toFixed(4)} = ${(1 + rate / 100).toFixed(4)}`);
+        lines.push(`ln(${ (1 + rate / 100).toFixed(4)}) = ${lnGrowth.toFixed(7)}`);
+        lines.push(`ln(2) = ${ln2.toFixed(7)}`);
+        lines.push(`t = ${ln2.toFixed(7)} / ${lnGrowth.toFixed(7)} = ${exact.toFixed(4)} years`);
+      }
+
+      const err = rule72 - exact;
+      const sign = err >= 0 ? '+' : '\u2212';
+      lines.push(
+        `Rule of 72: 72 / ${rate} = ${rule72.toFixed(2)} years (${sign}${Math.abs(err).toFixed(2)} years off)`,
+      );
+
+      steps.innerHTML = lines.map((line) => `<li>${line}</li>`).join('');
+    }
+
+    /* ---------- share link + saved scenarios ---------- */
+
+    function storage(): Storage | null {
+      try {
+        return window.localStorage;
+      } catch {
+        return null;
+      }
+    }
+
+    function currentState() {
+      const rate = Number(rateInput?.value ?? 8);
+      const model = ((modelInput?.value ?? 'discrete') === 'continuous'
+        ? 'continuous'
+        : 'discrete') as ScenarioModel;
+      const compounds = Math.max(1, Math.floor(Number(compoundsInput?.value ?? 1) || 1));
+      const inflation = Math.max(0, Number(inflationInput?.value ?? 0) || 0);
+      return {
+        rate: Number.isFinite(rate) ? rate : 8,
+        model,
+        compounds,
+        inflation,
+      };
+    }
+
+    function shareUrl(): string {
+      const url = new URL(window.location.href);
+      ['rate', 'model', 'compounds', 'inflation', 'emphasize', 'mode', 'direction', 'start', 'times', 'target', 'per', 'unit'].forEach(
+        (key) => url.searchParams.delete(key),
+      );
+      const state = currentState();
+      scenarioToParams(state).forEach((value, key) => url.searchParams.set(key, value));
+      if (mode === 'sequence') url.searchParams.set('mode', 'sequence');
+      return url.toString();
+    }
+
+    function renderSaved(list: SavedScenario[]) {
+      const panel = root.querySelector<HTMLElement>('[data-saved-panel]');
+      const tbody = root.querySelector<HTMLElement>('[data-saved-rows]');
+      if (!panel || !tbody) return;
+
+      if (!list.length) {
+        panel.classList.add('hidden');
+        tbody.innerHTML = '';
+        return;
+      }
+      panel.classList.remove('hidden');
+      tbody.innerHTML = list
+        .map((item) => {
+          const result = calculateDoubling({
+            rate: item.rate,
+            model: item.model,
+            compoundsPerPeriod: item.compounds,
+          });
+          const err = result.error72;
+          const cls = err > 0 ? 'text-amber-600' : 'text-teal-600';
+          return (
+            `<tr class="border-t border-border/70">` +
+            `<td class="px-3 py-1.5"><button type="button" data-saved-load="${item.id}" class="font-medium text-nav hover:underline">${item.label}</button></td>` +
+            `<td class="px-3 py-1.5">${result.exact.toFixed(2)}</td>` +
+            `<td class="px-3 py-1.5">${result.rule72.toFixed(2)}</td>` +
+            `<td class="px-3 py-1.5 ${cls}">${err > 0 ? '+' : err < 0 ? '\u2212' : ''}${Math.abs(err).toFixed(2)}</td>` +
+            `<td class="px-3 py-1.5 text-right"><button type="button" data-saved-remove="${item.id}" class="text-muted-foreground transition hover:text-nav" aria-label="Remove ${item.label}">Remove</button></td>` +
+            `</tr>`
+          );
+        })
+        .join('');
+    }
+
+    function renderRate() {
+      const rate = Number(rateInput?.value ?? 8);
+      const model = (modelInput?.value ?? 'discrete') as 'discrete' | 'continuous';
+      const compoundsPerPeriod = Number(compoundsInput?.value ?? 1);
+      const inflationRate = Number(inflationInput?.value ?? 0);
+      const result = calculateDoubling({ rate, model, compoundsPerPeriod, inflationRate });
+
+      const headlineValue =
+        emphasize === 'rule72' ? result.rule72 : emphasize === 'rule70' ? result.rule70 : result.exact;
+
+      if (headline) headline.textContent = fmt(headlineValue);
+      if (caption) {
+        const method =
+          emphasize === 'rule72' ? 'Rule of 72' : emphasize === 'rule70' ? 'Rule of 70' : 'Exact result';
+        if (model === 'continuous') {
+          caption.textContent = `${method} at ${rate}% continuous growth`;
+        } else if (compoundsPerPeriod > 1) {
+          const eff = effectiveAnnualRate(rate, compoundsPerPeriod);
+          caption.textContent = `${method} at ${rate}% nominal, credited ${compoundsPerPeriod}× a year (${eff.toFixed(2)}% effective)`;
+        } else {
+          caption.textContent = `${method} at ${rate}% discrete annual growth`;
+        }
+      }
+      if (out('rule70')) out('rule70')!.textContent = fmt(result.rule70);
+      if (out('rule72')) out('rule72')!.textContent = fmt(result.rule72);
+      if (out('rule693')) out('rule693')!.textContent = fmt(result.rule693);
+
+      if (errorLine) {
+        const diff = Math.abs(result.error72);
+        const pct = Math.abs(result.error72Percent);
+        const dir = result.error72 > 0 ? 'over' : 'under';
+        errorLine.innerHTML = `Rule 72 runs <strong class="font-semibold text-foreground">${dir} by ${fmt(diff)} years</strong> here — about <strong class="font-semibold text-foreground">${pct.toFixed(1)}%</strong> off the exact answer.`;
+      }
+
+      if (realWrap && realValue) {
+        if (inflationRate > 0 && result.realExact !== null && Number.isFinite(result.realExact)) {
+          realWrap.classList.remove('hidden');
+          realValue.textContent = formatPeriods(result.realExact);
+        } else {
+          realWrap.classList.add('hidden');
+        }
+      }
+
+      renderSteps(rate, model, compoundsPerPeriod, result.exact, result.rule72);
+
+      if (chart) {
+        const steps = 16;
+        const bars: string[] = [];
+        for (let i = 0; i < steps; i += 1) {
+          const t = i / (steps - 1);
+          const value = Math.pow(2, t * 3);
+          const height = Math.max(6, Math.round((value / 8) * 100));
+          bars.push(
+            `<span class="flex-1 rounded-t-sm ${i % 5 === 0 ? 'bg-nav/70' : 'bg-nav/20'}" style="height:${height}%"></span>`,
+          );
+        }
+        chart.innerHTML = bars.join('');
+      }
+    }
+
+    function renderSequence() {
+      const start = Number(seqStart?.value ?? 200);
+      const times = Number(seqTimes?.value ?? 5);
+      const target = Number(seqTarget?.value ?? 1e9);
+      const per = Number(seqPer?.value ?? 0);
+      const unit = (seqUnit?.value ?? 'hours') as TimeUnit;
+      const timePer = per > 0 && Number.isFinite(per) ? per : null;
+
+      let count: number;
+      let headlineText: string;
+      let labelText: string;
+      let captionText: string;
+      let eyebrow: string;
+
+      if (direction === 'forward') {
+        count = Number.isFinite(times) ? Math.max(0, Math.min(60, Math.floor(times))) : 0;
+        const final = valueAfterDoublings(start, count);
+        headlineText = formatFull(final);
+        labelText = `after ${count} ${count === 1 ? 'doubling' : 'doublings'}`;
+        eyebrow = 'Final value';
+        const short = Math.abs(final) >= 1e6 ? ` (${formatCompact(final)})` : '';
+        captionText = `${formatFull(start)} × 2^${count} = ${formatFull(final)}${short}`;
+      } else {
+        const result = doublingsToReach(start > 0 ? start : 1, target);
+        count = Number.isFinite(result.whole) ? Math.min(60, result.whole) : 0;
+        headlineText = Number.isFinite(result.whole) ? String(result.whole) : '∞';
+        labelText = `doublings to reach ${formatFull(target)}`;
+        eyebrow = 'Doublings needed';
+        const exact = Number.isFinite(result.exact) ? result.exact.toFixed(2) : '∞';
+        captionText = `log₂(${formatFull(target)} / ${formatFull(start)}) ≈ ${exact} → ${headlineText} whole doublings`;
+      }
+
+      if (seqOut('headline')) seqOut('headline')!.textContent = headlineText;
+      if (seqOut('headline-label')) seqOut('headline-label')!.textContent = labelText;
+      if (seqOut('eyebrow')) seqOut('eyebrow')!.textContent = eyebrow;
+      if (seqOut('caption')) seqOut('caption')!.textContent = captionText;
+
+      const summary = seqOut('summary');
+      const timeHead = seqOut('time-head');
+      if (timePer !== null) {
+        const total = count * timePer;
+        if (summary) {
+          summary.classList.remove('hidden');
+          summary.innerHTML = `At 1 doubling every <strong class="font-semibold text-foreground">${formatFull(timePer)} ${unit}</strong>, ${count} doublings take <strong class="font-semibold text-foreground">${formatFull(total)} ${unit}</strong>.`;
+        }
+        timeHead?.classList.remove('hidden');
+      } else {
+        summary?.classList.add('hidden');
+        timeHead?.classList.add('hidden');
+      }
+
+      const tbody = seqOut('tbody');
+      lastSequenceRows = doublingSequence(start, count, timePer);
+      if (tbody) {
+        const rows = lastSequenceRows;
+        tbody.innerHTML = rows
+          .map((row) => {
+            const short = row.value >= 1e9 ? ` <span class="text-muted-foreground">(${formatCompact(row.value)})</span>` : '';
+            const timeCell = timePer !== null ? `<td class="px-3 py-1.5 text-muted-foreground">${formatFull(row.elapsed ?? 0)} ${unit}</td>` : '';
+            return `<tr class="border-t border-border/70"><td class="px-3 py-1.5 text-muted-foreground">${row.step}</td><td class="px-3 py-1.5 font-medium">${formatFull(row.value)}${short}</td>${timeCell}</tr>`;
+          })
+          .join('');
+      }
+    }
+
+    /** Continuous compounding has no compounding frequency — grey the control out
+     *  so nobody wonders why changing it does nothing. */
+    function syncCompoundingAvailability() {
+      if (!compoundsInput) return;
+      const continuous = (modelInput?.value ?? 'discrete') === 'continuous';
+      compoundsInput.disabled = continuous;
+      compoundsInput.classList.toggle('opacity-50', continuous);
+      compoundsInput.classList.toggle('cursor-not-allowed', continuous);
+    }
+
+    function setRate(value: number) {
+      const safe = Math.max(0.1, Math.min(100, value));
+      if (rateInput) rateInput.value = String(safe);
+      if (rateRange) rateRange.value = String(Math.min(50, safe));
+      renderRate();
+    }
+
+    /* ---------- events ---------- */
+    rateInput?.addEventListener('input', () => setRate(Number(rateInput.value)));
+    rateRange?.addEventListener('input', () => setRate(Number(rateRange.value)));
+    modelInput?.addEventListener('change', () => {
+      syncCompoundingAvailability();
+      renderRate();
+    });
+    compoundsInput?.addEventListener('change', renderRate);
+    inflationInput?.addEventListener('input', renderRate);
+    root.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((btn) => {
+      btn.addEventListener('click', () => setRate(Number(btn.dataset.preset)));
+    });
+
+    seqStart?.addEventListener('input', renderSequence);
+    seqTimes?.addEventListener('input', renderSequence);
+    seqTarget?.addEventListener('input', renderSequence);
+    seqPer?.addEventListener('input', renderSequence);
+    seqUnit?.addEventListener('change', renderSequence);
+    seqForwardBtn?.addEventListener('click', () => setDirection('forward'));
+    seqReverseBtn?.addEventListener('click', () => setDirection('reverse'));
+    root.querySelectorAll<HTMLButtonElement>('[data-mode-btn]').forEach((btn) => {
+      btn.addEventListener('click', () => setMode(btn.dataset.modeBtn === 'sequence' ? 'sequence' : 'rate'));
+    });
+
+    /* ---------- action buttons ---------- */
+
+    const actionStatus = root.querySelector<HTMLElement>('[data-action-status]');
+    const seqStatus = root.querySelector<HTMLElement>('[data-seq-action-status]');
+
+    root.querySelector<HTMLButtonElement>('[data-action="copy-link"]')?.addEventListener('click', async () => {
+      const ok = await copyText(shareUrl());
+      flash(actionStatus, ok ? 'Link copied' : 'Could not copy — select the URL bar', 'Copy link');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="save-scenario"]')?.addEventListener('click', () => {
+      const state = currentState();
+      const scenario: SavedScenario = {
+        id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        label: defaultLabel(state.rate, state.model, state.compounds),
+        rate: state.rate,
+        model: state.model,
+        compounds: state.compounds,
+        inflation: state.inflation,
+        savedAt: Date.now(),
+      };
+      const list = addScenario(storage(), scenario);
+      renderSaved(list);
+      flash(actionStatus, 'Scenario saved', 'Save scenario');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="clear-scenarios"]')?.addEventListener('click', () => {
+      const list = removeAll(storage());
+      renderSaved(list);
+      flash(actionStatus, 'Cleared', 'Save scenario');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="copy-table"]')?.addEventListener('click', async () => {
+      const unit = (seqUnit?.value ?? 'hours') as TimeUnit;
+      const header = ['Doubling', 'Value', `Elapsed (${unit})`];
+      const rows = lastSequenceRows.map((row) => [
+        row.step,
+        formatFull(row.value),
+        row.elapsed === undefined || row.elapsed === null ? '' : `${formatFull(row.elapsed)} ${unit}`,
+      ]);
+      const text = [header, ...rows]
+        .map((row) => row.map((cell) => String(cell)).join('\t'))
+        .join('\n');
+      const ok = await copyText(text);
+      flash(seqStatus, ok ? 'Table copied' : 'Could not copy', 'Copy table');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="csv-sequence"]')?.addEventListener('click', () => {
+      const unit = (seqUnit?.value ?? 'hours') as TimeUnit;
+      const rows: Array<Array<string | number>> = [
+        ['Doubling', 'Value', `Elapsed (${unit})`],
+        ...lastSequenceRows.map((row) => [
+          row.step,
+          row.value,
+          row.elapsed === undefined || row.elapsed === null ? '' : `${formatFull(row.elapsed)} ${unit}`,
+        ]),
+      ];
+      downloadFile('doubling-sequence.csv', toCsv(rows), 'text/csv;charset=utf-8');
+      flash(seqStatus, 'CSV downloaded', 'Download CSV');
+    });
+
+    root.querySelector<HTMLButtonElement>('[data-action="csv-accuracy"]')?.addEventListener('click', () => {
+      const rows: Array<Array<string | number>> = [
+        [
+          'Rate %',
+          'Exact years',
+          'Rule of 70',
+          'Rule of 72',
+          'Rule of 69.3',
+          'Rule 72 error (years)',
+          'Rule 72 error (%)',
+        ],
+        ...accuracyRows().map((row) => [
+          row.rate,
+          row.exact.toFixed(2),
+          row.rule70.toFixed(2),
+          row.rule72.toFixed(2),
+          row.rule693.toFixed(2),
+          row.error72.toFixed(2),
+          ((row.error72 / row.exact) * 100).toFixed(2),
+        ]),
+      ];
+      downloadFile('rule-of-72-accuracy.csv', toCsv(rows), 'text/csv;charset=utf-8');
+      flash(actionStatus, 'CSV downloaded', 'Save scenario');
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-saved-remove]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.savedRemove;
+        if (!id) return;
+        renderSaved(removeScenario(storage(), id));
+      });
+    });
+
+    root.querySelectorAll<HTMLElement>('[data-saved-load]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.savedLoad;
+        const item = loadScenarios(storage()).find((sc) => sc.id === id);
+        if (!item) return;
+        if (rateInput) rateInput.value = String(item.rate);
+        if (rateRange) rateRange.value = String(Math.min(50, item.rate));
+        if (modelInput) modelInput.value = item.model;
+        if (compoundsInput) compoundsInput.value = String(item.compounds);
+        if (inflationInput) inflationInput.value = String(item.inflation);
+        syncCompoundingAvailability();
+        renderRate();
+        flash(actionStatus, 'Loaded', 'Save scenario');
+      });
+    });
+
+    setDirection(direction);
+    setMode(mode);
+    syncCompoundingAvailability();
+    renderRate();
+    renderSaved(loadScenarios(storage()));
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-doubling-calculator]').forEach(wireCalculator);
+</script>

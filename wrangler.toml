@@ -1,0 +1,62 @@
+# Cloudflare Pages configuration for doublingtimecalculator.net.
+#
+# ⚠️ IMPORTANT: while this file exists it is the SOLE source of truth for the
+# Pages project's build-time env — the Cloudflare dashboard "Environment
+# variables" UI is IGNORED for values declared here. To enable ads or change
+# SITE_URL, edit [vars] below (or delete this file and use the dashboard only).
+#
+# AdSense go-live runbook (after approval):
+#   1. Fill PUBLIC_ADSENSE_CLIENT + the 3 PUBLIC_ADSENSE_SLOT_* values below
+#      (uncomment them). Empty = zero ads, zero JS, clean Lighthouse.
+#   2. Uncomment the google.com line in public/ads.txt with YOUR publisher ID.
+#   3. Rebuild + deploy. Ads appear at: sticky top (all pages), in-content
+#      (home + articles), sidebar (article pages, desktop).
+#
+# Usage:
+#   pnpm build
+#   npx wrangler pages dev dist
+#
+# This file is optional — Cloudflare Pages auto-detects Astro when you
+# connect your GitHub repo via the dashboard. Use this only for local
+# preview or `wrangler pages deploy`.
+#
+# Reference: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
+
+name = "doublingtimecalculator-net"
+compatibility_date = "2026-08-11"
+pages_build_output_dir = "dist"
+
+[vars]
+# Site (must include https:// protocol — Astro validates this as a URL)
+SITE_URL = "https://doublingtimecalculator.net"
+INDEXNOW_KEY = ""
+# Comments disabled — this is a calculator tool site.
+PUBLIC_GISCUS_REPO = ""
+PUBLIC_GISCUS_REPO_ID = ""
+PUBLIC_GISCUS_CATEGORY = ""
+PUBLIC_GISCUS_CATEGORY_ID = ""
+PUBLIC_GISCUS_MAPPING = "pathname"
+# Sponsor card (empty = disabled)
+PUBLIC_SPONSOR_URL = ""
+PUBLIC_SPONSOR_IMAGE_URL = ""
+# Cloudflare Web Analytics beacon token (empty = disabled)
+PUBLIC_CF_BEACON_TOKEN = ""
+#
+# ─── Optional slots (empty = disabled) ─────────────────────────────────
+# Route (A) users: fill them HERE, not in the dashboard — the dashboard UI
+# is ignored while this file exists. Full reference: .env.example / docs/deployment.md
+#
+# Google AdSense (all 4 set = ads render at 3 positions)
+#PUBLIC_ADSENSE_CLIENT = ""
+#PUBLIC_ADSENSE_SLOT_STICKY = ""
+#PUBLIC_ADSENSE_SLOT_SIDEBAR = ""
+#PUBLIC_ADSENSE_SLOT_INCONTENT = ""
+# Adsterra not used — this site is AdSense-only. (Framework still carries the
+# Adsterra components for template compatibility; all slots stay empty.)
+# Google Analytics (consent-gated — loads only after the visitor accepts)
+PUBLIC_GA_ID = "G-YQYK5Q99VR"
+# Product telemetry disabled.
+#PUBLIC_VIBECAFE_PRODUCT_ID = ""
+#PUBLIC_VIBECAFE_AUTH_KEY = ""
+# Google Search Console verification meta token
+#PUBLIC_GSC_VERIFICATION = ""

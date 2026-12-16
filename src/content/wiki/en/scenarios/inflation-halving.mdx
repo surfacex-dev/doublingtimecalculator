@@ -1,0 +1,91 @@
+---
+title: "Rule of 72 Inflation: How Fast Does Money Lose Half Its Value?"
+description: "Use the Rule of 72 to estimate how long it takes inflation to halve purchasing power. Worked examples at 2%, 3%, 5% and 10% inflation."
+category: scenarios
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["inflation","rule of 72","purchasing power"]
+summary: "At 3% inflation, prices roughly double in 24 years — meaning your cash loses half its purchasing power. This page applies the Rule of 72 to inflation with worked examples and the exact formula."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How long does it take inflation to halve money?",
+      "answer": "Divide 72 by the inflation rate. At 3%, prices double in about 24 years, so cash loses half its purchasing power in that time."
+    },
+    {
+      "question": "Does the Rule of 72 work for halving?",
+      "answer": "Yes, approximately. Halving at rate i is the mirror of doubling at rate i, so the same shortcut applies."
+    },
+    {
+      "question": "Why does Rule of 70 work better than Rule of 72 for inflation?",
+      "answer": "Inflation usually sits between 2% and 4%, and Rule of 70 is the constant tuned to that range. At 3% inflation, Rule of 70 gives 23.3 years against an exact 23.45."
+    },
+    {
+      "question": "How fast do prices double at 3% inflation?",
+      "answer": "About 23.45 years using the exact formula, or 24 years with the Rule of 72. That is also the time for cash to lose half its purchasing power."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Inflation runs the doubling math backwards
+
+The Rule of 72 gives the time for a quantity to double. Applied to prices, it tells you when the cost of living doubles — which is the same as your money halving in purchasing power.
+
+```text
+T ≈ 72 / i%
+```
+
+At 3% inflation, `72/3 = 24` years. The exact discrete answer is 23.45 years.
+
+## Worked examples
+
+| Inflation rate | Rule of 72 | Rule of 70 | Exact halving time | 100 becomes worth |
+| --- | --- | --- | --- | --- |
+| 1% | 72 years | 70 years | 69.66 years | 50 after 69.7 years |
+| 2% | 36 years | 35 years | 35.00 years | 50 after 35 years |
+| 3% | 24 years | 23.33 years | 23.45 years | 50 after 23.5 years |
+| 4% | 18 years | 17.5 years | 17.67 years | 50 after 17.7 years |
+| 5% | 14.4 years | 14 years | 14.21 years | 50 after 14.2 years |
+| 8% | 9 years | 8.75 years | 9.01 years | 50 after 9 years |
+| 10% | 7.2 years | 7 years | 7.27 years | 50 after 7.3 years |
+
+Note that Rule of 70 is the better shortcut across the 1–4% band where most inflation actually sits. Rule of 72 drifts high there — at 2% it overestimates the halving time by a full year.
+
+## What this means in practice
+
+A savings account paying 1% while inflation runs at 3% loses about 2% of real value per year. Over 24 years, half the purchasing power is gone even though the nominal balance grew.
+
+**Why it matters:** the nominal balance going up is not the same as you being better off. If your account pays 1% and prices rise 3%, your money is shrinking at roughly 2% a year — and at that rate it loses half its value in 35 years. That is the halving clock, running quietly the whole time.
+
+## Cash, fixed income, and the halving clock
+
+The same logic applies to any holding that does not beat inflation:
+
+| Holding | Expected return | Real return at 3% inflation | Halving time of purchasing power |
+| --- | --- | --- | --- |
+| Cash savings | 1.0% | −1.94% | 35.4 years |
+| Cash savings | 0.5% | −2.42% | 28.3 years |
+| 10-year government bonds | 3.5% | 0.49% | 141 years |
+| Balanced portfolio | 7.0% | 3.88% | 18.2 years |
+| Diversified equity | 8.0% | 4.85% | 14.6 years |
+
+Cash at 1% against 3% inflation halves in about 35 years. A balanced portfolio at 7% halves in 18. That gap of seventeen years is the argument for taking investment risk, expressed in the only unit that matters.
+
+## Reading inflation in reverse
+
+The Rule of 72 also gives a quick sense of how severe a rate is. At 10% inflation, prices double in 7.3 years — a full doubling of the cost of living inside a single working career. At 20%, it takes 3.8 years. Those numbers are usually more visceral than the rate itself.
+
+<DoublingCalculator id="inflation-calculator" defaultRate={3} showAccuracy={true} urlParams={true} />
+
+## The real rate is the number that matters
+
+The honest measure of any holding is its inflation-adjusted return, not its headline rate. Converting nominal to real uses the Fisher equation, and the resulting doubling time is the one that describes your actual purchasing power. That calculation is covered in detail on the [nominal vs real doubling time](/guides/nominal-vs-real-doubling/) page.
+
+## Caveat
+
+Inflation is measured with a basket of goods and varies by country and category — housing, healthcare and education often run well above headline. Use the calculator as an orientation, not a forecast.
+
+For the full adjustment from a headline return to an inflation-adjusted one, see [nominal vs real doubling time](/guides/nominal-vs-real-doubling/), and for the same effect on fees rather than inflation see [how management fees change doubling time](/scenarios/fee-drag/). The shortcut comparison at low rates — where Rule of 70 beats Rule of 72 — is on [Rule of 72 vs Rule of 70](/rules/rule-of-72-vs-70/).

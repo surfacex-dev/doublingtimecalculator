@@ -1,0 +1,93 @@
+---
+title: "Required Rate of Return Calculator: Double in N Years"
+description: "Reverse the doubling question: find the annual return needed to double your money in a target number of years, with continuous and discrete formulas."
+category: tools
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["calculator","required rate","reverse calculation"]
+summary: "Need to double in ten years? This calculator reverses the doubling formula and gives the constant annual rate required. It covers both discrete and continuous compounding and shows the monthly equivalent."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What return do I need to double in 10 years?",
+      "answer": "About 7.18% per year with annual compounding, or 6.93% with continuous compounding. This is the origin of the Rule of 72: 72 / 10 = 7.2%."
+    },
+    {
+      "question": "How do I convert annual return to monthly?",
+      "answer": "Divide the percentage by 12 for a rough figure, or use `(1+r)^{1/12}-1` for the exact monthly-equivalent rate."
+    },
+    {
+      "question": "Is a high required rate a problem?",
+      "answer": "Often yes. If your plan depends on an unusually high constant return, the plan is fragile. Consider extending the horizon or reducing the target."
+    },
+    {
+      "question": "What rate do I need to double in 25 years?",
+      "answer": "About 2.81% a year with annual compounding, or 2.77% with continuous compounding. The Rule of 72 shortcut gives 72 / 25 = 2.88%."
+    }
+  ]
+---
+
+import RequiredRateCalculator from '~/components/calculator/RequiredRateCalculator.astro';
+
+## The reverse question
+
+Doubling time asks "how long at this rate?" The required-rate calculator flips it: **what rate do I need to double in this many years?** It is the same algebra read backwards, and it is the version of the question most people actually have — a deadline, not a rate.
+
+<RequiredRateCalculator id="required-rate-tool" defaultYears={10} />
+
+## The formula
+
+For discrete annual compounding, solve `2 = (1+r)^t` for `r`:
+
+```text
+r = 2^{1/t} - 1
+```
+
+For continuous compounding the answer is simpler: `r = \ln(2)/t`.
+
+## Worked examples
+
+| Target | Discrete annual return | Continuous return | Rule of 72 shortcut |
+| --- | --- | --- | --- |
+| 5 years | 14.87% | 13.86% | 14.40% |
+| 10 years | 7.18% | 6.93% | 7.20% |
+| 15 years | 4.73% | 4.62% | 4.80% |
+| 20 years | 3.53% | 3.47% | 3.60% |
+| 25 years | 2.81% | 2.77% | 2.88% |
+| 30 years | 2.34% | 2.31% | 2.40% |
+
+## Reading the two numbers
+
+The discrete answer is always the higher of the two, and the gap is the price of waiting for a credit date. Continuous compounding assumes interest arrives at every instant; annual compounding credits it once a year, so a sliver of each year earns nothing. The penalty shrinks as the target lengthens — at 10 years the two differ by 0.25 percentage points, at 30 years by 0.03.
+
+The Rule of 72 column is the mental shortcut: divide 72 by your target number of years. It sits slightly above the discrete answer at every horizon here, which is the same drift documented on the [Rule of 72 accuracy page](/guides/rule-of-72-accuracy/).
+
+## The same target as a monthly rate
+
+If you are tracking the plan monthly rather than annually, the monthly rate you need is `2^{1/(12t)} - 1`:
+
+| Target | Per month | Over the whole period |
+| --- | --- | --- |
+| 5 years | 1.162% | 14.87% a year |
+| 10 years | 0.579% | 7.18% a year |
+| 15 years | 0.386% | 4.73% a year |
+| 20 years | 0.289% | 3.53% a year |
+
+Read carefully: the monthly figure is the rate per month, not a smaller annual number. 0.579% a month for ten years is a 7.18% annual return, not 0.579% a year. That distinction is the most common error in [common doubling time mistakes](/guides/common-doubling-time-mistakes/).
+
+## Use it carefully
+
+A required rate is a target, not a forecast. If your plan needs a 14.87% annual return to work, that is a signal the plan is fragile — not a reason to chase that return. Extending the horizon from 5 years to 10 halves the rate you need; that is usually the cheapest lever available.
+
+And the reverse formula says nothing about how the return arrives. It assumes one constant rate forever, which no real portfolio delivers:
+
+- **Volatility.** The average rate can be right and the path still hurt. A portfolio that loses 30% in year one has a different outcome from one that drops 10% in year one and recovers.
+- **Fees and taxes.** A 1% annual fee means you need 1% more gross return to reach the same end state.
+- **Contributions and withdrawals.** Regular deposits change the whole arithmetic, because the money is not sitting still for the full period.
+
+For the inflation-adjusted version of this question, see [real doubling time](/tools/real-doubling/) — a 7.18% nominal return is not a 7.18% real return.
+
+The reverse formula comes straight from the doubling time derivation on the [formula page](/guides/doubling-time-formula/), and the step-by-step method is on [how to calculate doubling time](/guides/how-to-calculate-doubling-time/). For a mental shortcut, remember that the Rule of 72 gives you the same answer in one division: 72 divided by your target number of years. The [Rule of 72 page](/rules/rule-of-72/) explains why that constant is 72 and when it drifts.
+
+If you want to see the other direction, use the [doubling time calculator](/tools/doubling-time-calculator/).

@@ -1,0 +1,93 @@
+---
+title: "Rule of 72 vs Rule of 70: Which Is More Accurate?"
+description: "Compare the Rule of 72 and Rule of 70 side by side. Learn which one wins at each growth rate and when to use the exact logarithmic formula instead."
+category: rules
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 72","rule of 70","comparison"]
+summary: "Rule 70 and Rule 72 both estimate doubling time by dividing a constant by the growth rate. Rule 70 is closer for low rates; Rule 72 wins near 8%. This page compares them across the full range."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "Which is more accurate, Rule 70 or Rule 72?",
+      "answer": "Rule 70 is closer at low rates (1–4%), Rule 72 is closer around 6–10%. Neither is exact; use the logarithmic formula for precision."
+    },
+    {
+      "question": "Why do textbooks prefer Rule of 72?",
+      "answer": "Because 72 divides evenly by many common rates and is slightly more accurate near 8%, a typical equity return assumption."
+    },
+    {
+      "question": "When should I abandon both shortcuts?",
+      "answer": "Above roughly 12% growth, the gap to the exact answer becomes material. Use the exact formula instead."
+    },
+    {
+      "question": "Which rule should I use for inflation?",
+      "answer": "Rule of 70. Inflation usually sits between 2% and 4%, where Rule 70 is closer to the exact answer than Rule 72."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Two constants, one idea
+
+Both rules divide a constant by the percentage growth rate:
+
+- Rule 70: `T ≈ 70/r%`
+- Rule 72: `T ≈ 72/r%`
+
+They rest on the fact that `100 * ln 2 ≈ 69.3`, so any constant near 69–72 lands close for typical rates. The difference between them is only two points, but two points is enough to decide which one to trust.
+
+<DoublingCalculator id="compare-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
+
+## Which wins where
+
+| Annual rate | Exact years | Rule 70 | Rule 72 | Closer to the exact answer |
+| --- | --- | --- | --- | --- |
+| 1% | 69.66 | 70.00 | 72.00 | Rule 70, by 0.34 years |
+| 2% | 35.00 | 35.00 | 36.00 | Rule 70, by 0.00 years |
+| 3% | 23.45 | 23.33 | 24.00 | Rule 70, by 0.12 years |
+| 4% | 17.67 | 17.50 | 18.00 | Rule 70, by 0.17 years |
+| 5% | 14.21 | 14.00 | 14.40 | Rule 72, by 0.19 years |
+| 6% | 11.90 | 11.67 | 12.00 | Rule 72, by 0.10 years |
+| 7% | 10.24 | 10.00 | 10.29 | Rule 72, by 0.04 years |
+| 8% | 9.01 | 8.75 | 9.00 | Rule 72, by 0.01 years |
+| 9% | 8.04 | 7.78 | 8.00 | Rule 72, by 0.04 years |
+| 10% | 7.27 | 7.00 | 7.20 | Rule 72, by 0.07 years |
+| 12% | 6.12 | 5.83 | 6.00 | Rule 72, by 0.12 years |
+| 15% | 4.96 | 4.67 | 4.80 | Rule 72, by 0.16 years |
+| 20% | 3.80 | 3.50 | 3.60 | Rule 72, by 0.20 years |
+
+The crossover sits at about **4.9%** — that is the rate where the two rules land equally far from the exact answer, so 4.5% favours Rule 70 and 5% favours Rule 72. Below the crossover Rule 70 wins; above it Rule 72 pulls ahead and never gives the lead back.
+
+Each rule also has its own sweet spot, which is a more useful thing to remember than the crossover. Rule 70 is closest to the exact answer at roughly **2%** (35.00 against an exact 35.00 — a rounding coincidence at that rate), and Rule 72 is closest at roughly **8%** (9.00 against an exact 9.01). If your rate is anywhere in the 4–12% band, the two rules are within a few percent of each other and either one is fine.
+
+Notice also that Rule 70 is never wildly wrong in its band and Rule 72 is never wildly wrong in its band — the maximum gap between the two across 1–20% is one year, at 2%. The choice matters most when the answer is long, which is exactly the low-rate case.
+
+## Why 72 won in finance
+
+Two reasons, one mathematical and one practical.
+
+**Mathematically**, 72 sits closer to the constant that best fits discrete compounding near 8% — the historical average equity return, and the rate most textbook examples use.
+
+**Practically**, 72 divides cleanly by 2, 3, 4, 6, 8, 9 and 12. Those are common rate values, and clean division matters when you are doing mental arithmetic in a meeting.
+
+Rule 70 remains the standard in demography and macroeconomics, where rates are small and the divisor is round.
+
+## Which to use for what
+
+| Situation | Use | Reason |
+| --- | --- | --- |
+| Population growth, 1–3% | Rule 70 | Its home range; Rule 72 overestimates by a full year at 2% |
+| Inflation, 2–4% | Rule 70 | Same low-rate band; [see the inflation page](/scenarios/inflation-halving/) |
+| Investment returns, 6–12% | Rule 72 | Its sweet spot, and clean mental division |
+| Bonds and savings, 2–5% | Rule 70 | Low-rate regime |
+| Anything above 12% | Exact formula | Both shortcuts drift; the error grows fast |
+| Any multi-decade projection | Exact formula | Small percentage errors become years |
+
+## Practical advice
+
+Pick the divisor that makes the mental division easiest in your situation. When the number matters, run it through the calculator and read the exact result — the [full accuracy table](/guides/rule-of-72-accuracy/) shows the error in years and percent for every rate from 1% to 30%.
+
+If you want the reasoning behind why the constant is not 69.3 in the first place, the [history of the Rule of 72](/guides/history-of-rule-of-72/) explains the Renaissance origin and the arithmetic that made 72 stick. And for all five constants — 69.3, 70, 72, 114 and 144 — compared against the exact answer in one table, see [the full rules family guide](/guides/rule-of-72-family/).

@@ -1,0 +1,61 @@
+name: 'Doubling Time Calculator quality gates'
+description: >-
+  The validation gates shared by CI and the content pipeline. Every gate can
+  fail the run — a draft PR from the pipeline is only created after all of them
+  pass, and CI blocks on the same definition, so the two paths verify content
+  with the exact same standard — no drift between the workflows.
+inputs:
+  site-url:
+    description: 'SITE_URL for the build step (CI passes vars.SITE_URL; falls back to this site''s domain).'
+    required: false
+    default: 'https://doublingtimecalculator.net'
+
+runs:
+  using: 'composite'
+  steps:
+    - name: Lint
+      run: pnpm lint
+      shell: bash
+
+    - name: Typecheck
+      run: pnpm typecheck
+      shell: bash
+
+    - name: Test
+      run: pnpm test
+      shell: bash
+
+    - name: Config consistency (nav/locale 3-place check)
+      run: pnpm check-config
+      shell: bash
+
+    - name: Numeric audit (every table cell re-derived from src/lib/doubling.ts)
+      # This site's core promise is that no number on any page disagrees with
+      # the shared calculation module. The audit re-derives every cell in
+      # the MDX table corpus and fails on any drift — it runs before the
+      # build so a wrong doubling time never reaches a deploy.
+      run: pnpm check-numbers
+      shell: bash
+
+    - name: Build
+      run: pnpm build
+      shell: bash
+      env:
+        # Set a repository variable SITE_URL (Settings → Secrets and
+        # variables → Actions → Variables) to point the build at another
+        # domain — otherwise it falls back to this site's own domain and the
+        # built canonical/sitemap point at the wrong site (production builds
+        # use wrangler.toml, which this does not affect).
+        SITE_URL: ${{ inputs.site-url }}
+
+    - name: Content lint (H1/alt/slashes)
+      run: pnpm check-content
+      shell: bash
+
+    - name: Internal link audit (dist/)
+      run: pnpm check-links
+      shell: bash
+
+    - name: i18n UI key coverage (gate)
+      run: pnpm check-i18n --strict-ui
+      shell: bash

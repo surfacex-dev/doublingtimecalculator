@@ -1,0 +1,90 @@
+---
+title: "Doubling Time Calculator: Exact Result + Rule of 72, 70 and 69.3"
+description: "Free doubling time calculator. Enter a growth rate and compare the exact result with the Rule of 72, Rule of 70 and Rule of 69.3 — with the error shown."
+category: tools
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["calculator","doubling time","rule of 72"]
+summary: "Enter a growth rate to see the exact doubling time next to the Rule of 72, 70 and 69.3 estimates. The tool supports discrete and continuous compounding, an optional inflation adjustment, and shows how far each shortcut drifts."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "Is the doubling time result exact?",
+      "answer": "The headline figure is exact for a constant rate and the selected compounding model. The Rule of 70, 72 and 69.3 values are mental approximations shown for comparison."
+    },
+    {
+      "question": "What if my rate is monthly rather than annual?",
+      "answer": "The rate field is always a nominal annual rate and the answer is always in years. Choose 12 in the compounding selector to credit that rate monthly: an 8% nominal rate credited monthly earns 8.30% a year and doubles in 8.69 years instead of 9.01."
+    },
+    {
+      "question": "What is the difference between discrete and continuous compounding?",
+      "answer": "Discrete compounding applies growth at set steps (yearly, monthly). Continuous compounding applies it at every instant. At low rates they are close; at high rates they diverge."
+    },
+    {
+      "question": "How much do the shortcuts drift from the exact answer?",
+      "answer": "The Rule of 72 is sharpest at about 8%, where it gives 9.00 years against an exact 9.01. Below roughly 8% it overestimates the wait; above it, it underestimates."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## What this calculator does
+
+It answers one question: at this growth rate, how long until a value doubles? The result appears in three flavors at once — the exact logarithmic answer, the Rule of 70 estimate and the Rule of 72 estimate — so you can see the gap instead of trusting a shortcut blindly.
+
+<DoublingCalculator id="home-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
+
+## Worked examples
+
+**At 8% — the calibration rate.** The exact answer is 9.01 years. Rule of 72 gives 9.00 and Rule of 70 gives 8.75, so the shortcut lands within a day of the truth. This is why 8% is the rate most textbooks and compound-interest tables use for their worked examples: it is where the shortcut is sharpest.
+
+**At 3% — a savings account.** The exact answer is 23.45 years. Rule of 72 gives 24.00, which is about six and a half months too long, while Rule of 70 gives 23.33, roughly six weeks too short. On a 23-year horizon those are very different numbers, and the percentage error (2.3% versus 0.5%) does not tell you that on its own.
+
+**At 20% — a fast-growing business.** The exact answer is 3.80 years and Rule of 72 gives 3.60, about eleven weeks short. The percentage error is 5.3%, which sounds alarming, but the absolute error is under a quarter of a year, so the shortcut still supports rough planning.
+
+The pattern runs one way: below roughly 8% the shortcut overstates the wait, above 8% it understates it. The [full accuracy table](/guides/rule-of-72-accuracy/) lists the error at every rate from 1% to 30%.
+
+## How to read the result
+
+The exact figure uses `\ln(2)/\ln(1+r)` for discrete growth (or `\ln(2)/r` for continuous growth). Rule 72 is `72/r\%` and Rule 70 is `70/r\%`. Their distance from the exact answer grows with the rate: below 10% the difference is tiny, above 15% it becomes material. The [full derivation](/guides/doubling-time-formula/) explains where the constants come from, and the [accuracy table](/guides/rule-of-72-accuracy/) lists the error at every rate from 1% to 30%.
+
+If you are not sure which shortcut to reach for, [Rule of 72 vs Rule of 70](/rules/rule-of-72-vs-70/) shows where each one wins — they cross over at about 4.9%, and each has its own sweet spot.
+
+## Choosing a compounding frequency
+
+The rate you type is always a **nominal annual rate**, and the answer is always in **years**. What the "Compounds / year" selector changes is how often that nominal rate is credited, and therefore how fast the money actually compounds.
+
+At a nominal 8%:
+
+| Credited | Effective annual yield | Doubling time |
+| --- | --- | --- |
+| 1× a year | 8.00% | 9.01 years |
+| 12× a year | 8.30% | 8.69 years |
+| 365× a year | 8.33% | 8.67 years |
+| Continuously | 8.33% | 8.66 years |
+
+The gain looks small, but it is exactly why a balance at 18% APR compounds faster than the same balance at 18% APY. It is also why the Rule of 72 drifts a little further off when you select a higher frequency: the shortcut is tuned for the yearly case.
+
+**Continuous compounding** is the control that changes the answer most. It treats the rate as applying at every instant rather than at set steps, which is the smooth-growth limit. The [discrete vs continuous guide](/guides/discrete-vs-continuous-compounding/) works through the difference between the two models.
+
+## Where this shows up
+
+The same math describes an investment doubling, a city's population doubling, a blog's traffic doubling, or the halving of purchasing power under inflation. Only the underlying rate changes — a monthly growth rate and an annual one describe the same curve at different scales.
+
+Ready-made answers for the most common cases live in the [scenario pages](/scenarios/): [debt doubling](/scenarios/debt-doubling/), [inflation halving](/scenarios/inflation-halving/), [fee drag](/scenarios/fee-drag/) and [FIRE planning](/scenarios/fire-doublings/). For the full walkthrough of picking a model and a period, see [how to calculate doubling time](/guides/how-to-calculate-doubling-time/).
+
+To work backwards from a target date, use the [required rate calculator](/tools/required-rate/). To step through a doubling sequence step by step, use the [sequence calculator](/tools/doubling-sequence/).
+
+## Frequently asked questions
+
+<details><summary>Is the result exact?</summary><p>The first result is exact for a constant rate and the chosen compounding model. The Rule of 70/72/69.3 figures are mental approximations.</p></details>
+
+<details><summary>Should I use nominal or real returns?</summary><p>Add an inflation rate to see purchasing-power doubling. For long-horizon planning the real number is usually the one that matters.</p></details>
+
+## Related tools
+
+- The [Rule of 72 calculator](/tools/rule-of-72-calculator/) runs the shortcut on its own, with the derivation shown step by step.
+- The [doubling time by rate table](/tools/doubling-time-by-rate/) has the exact answer for every whole-number rate from 1% to 30%, if you would rather read it than calculate it.
+- The [required rate calculator](/tools/required-rate/) runs the same formula in reverse, from a target number of years to the return you need.

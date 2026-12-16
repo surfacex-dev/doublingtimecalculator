@@ -1,0 +1,114 @@
+---
+title: "Doubling Sequence Calculator: Double a Number N Times"
+description: "Double any number up to 60 times and see every step. Reverse it: how many doublings from 1 to 1 billion? Add time per doubling for a growth timeline."
+category: tools
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["calculator","doubling sequence","exponential growth"]
+summary: "Enter a starting value and a number of doublings to get every step of the sequence. Or reverse it — enter a target and see how many doublings it takes. Optionally attach a time per doubling to build an exponential growth timeline."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is a doubling sequence?",
+      "answer": "A doubling sequence multiplies each value by 2 to get the next one. Starting from 200, the sequence is 200, 400, 800, 1600 and so on. After n doublings the value is start × 2ⁿ."
+    },
+    {
+      "question": "How many times do you double 1 to reach 1 billion?",
+      "answer": "About 30. Since 2³⁰ = 1,073,741,824, thirty doublings take 1 past one billion. The exact figure is log₂(1,000,000,000) ≈ 29.9, so the 30th doubling is the first one that crosses the target."
+    },
+    {
+      "question": "How do I double a number 5 times?",
+      "answer": "Multiply by 2 five times: start × 2 × 2 × 2 × 2 × 2 = start × 32. For a start of 200 that gives 6,400. The calculator above shows every intermediate step."
+    },
+    {
+      "question": "Can I add time to each doubling?",
+      "answer": "Yes. Enter a time per doubling and pick the unit (minutes, hours, days, weeks or years). The table then shows the elapsed time at every step — useful for bacteria, populations and compound-growth homework."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Double any number, step by step
+
+This tool answers two questions that come up constantly in exponential-growth homework:
+
+1. **Forward:** if a number doubles *n* times, what is every value along the way?
+2. **Reverse:** to grow from a start value to a target, how many doublings are needed?
+
+<DoublingCalculator id="sequence-calculator" defaultMode="sequence" defaultStart={200} defaultTimes={5} label="Doubling sequence calculator" urlParams={true} />
+
+## The formula
+
+After `n` doublings, a starting value `a` becomes:
+
+```text
+value = a × 2ⁿ
+```
+
+To find the number of doublings needed to reach a target `b` from `a`, take the base-2 logarithm:
+
+```text
+n = log₂(b / a)
+```
+
+Because you cannot have a fraction of a doubling in most problems, round **up** to the first whole doubling that reaches or passes the target.
+
+## Worked examples
+
+- **200 doubled 5 times:** `200 × 2⁵ = 200 × 32 = 6,400`.
+- **2,842.17 doubled 4 times:** `2,842.17 × 16 = 45,474.72`.
+- **1 to 1 billion:** `log₂(1,000,000,000) ≈ 29.9` → 30 doublings, because `2³⁰ = 1,073,741,824`.
+- **Doubling every 5 hours:** after 6 doublings 30 hours have passed and the start value has been multiplied by 64.
+
+## The doubling ladder
+
+Doubling is relentless in a way ordinary growth is not. Ten doublings take you from 1 to 1,024 — just past a thousand. From 100 they take you to 102,400. From a million, to 1.024 billion.
+
+| Doublings | From 1 | From 100 | From 1,000 |
+| --- | --- | --- | --- |
+| 0 | 1 | 100 | 1,000 |
+| 1 | 2 | 200 | 2,000 |
+| 2 | 4 | 400 | 4,000 |
+| 3 | 8 | 800 | 8,000 |
+| 4 | 16 | 1,600 | 16,000 |
+| 5 | 32 | 3,200 | 32,000 |
+| 6 | 64 | 6,400 | 64,000 |
+| 7 | 128 | 12,800 | 128,000 |
+| 8 | 256 | 25,600 | 256,000 |
+| 9 | 512 | 51,200 | 512,000 |
+| 10 | 1,024 | 102,400 | 1,024,000 |
+
+The ladder is also why early gains look trivial and late gains look explosive. The tenth doubling adds 512 on top of 512 — it doubles the running total. One more doubling then adds 1,024, which is more than the first nine doublings combined.
+
+## Working backwards from a target
+
+The reverse mode answers the question the forward mode cannot: given where you are and where you want to be, how many doublings is that? It is a base-2 logarithm, rounded up.
+
+| From | To | log₂ | Whole doublings |
+| --- | --- | --- | --- |
+| 1 | 1,000,000 | 19.93 | 20 |
+| 3 | 1,000,000 | 18.35 | 19 |
+| 100 | 100,000 | 9.97 | 10 |
+| 2,842.17 | 45,474.72 | 4.00 | 4 |
+
+The rounding is the part people get wrong. `log₂(1,000,000) = 19.93` is a real number, but nineteen doublings only get you to 524,288 — short of a million. You need the twentieth.
+
+## Turning a doubling period into a timeline
+
+The time-per-doubling field converts a count into a schedule, and it is where this tool earns its keep:
+
+- **Bacteria.** A culture doubling every 20 minutes goes from 1,000 cells to over a million in 10 doublings — 200 minutes, about three and a half hours.
+- **A game economy.** If an in-game currency doubles every seven days, a 10× jump needs `log₂(10) ≈ 3.32` doublings, so 4 doublings, or 28 days, to be certain of clearing 10×.
+- **Compounding debt.** A balance at 18% nominal credited monthly doubles in 3.88 years — roughly 47 monthly payments.
+
+For the rate-based version of the same question, use the main [doubling time calculator](/tools/doubling-time-calculator/).
+
+## Doubling vs. the Rule of 72
+
+The Rule of 72 answers a different question: given a **percentage growth rate**, how long until something doubles? This page answers: given **whole doublings**, what happens to the value?
+
+They connect through the same exponential relationship. If a value grows 7% per period, the Rule of 72 estimates `72 / 7 ≈ 10.3` periods per doubling. Feed that doubling count into the sequence tool and you get the growth path. For the rate-based calculation, use the main [doubling time calculator](/tools/doubling-time-calculator/).
+
+If you are new to the underlying maths, the [formula page](/guides/doubling-time-formula/) derives both the rate-based and the count-based forms from first principles, and [how to calculate doubling time](/guides/how-to-calculate-doubling-time/) walks through worked examples for each case. If you keep getting answers that look wrong, check [common doubling time mistakes](/guides/common-doubling-time-mistakes/) — unit mismatches and off-by-one doubling counts are the usual culprits.

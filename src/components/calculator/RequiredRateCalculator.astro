@@ -1,0 +1,193 @@
+---
+/**
+ * RequiredRateCalculator — the reverse of the doubling time calculator.
+ *
+ * Ask "what annual rate doubles my money in N years?" instead of "how long
+ * at this rate?". Same card language and same shared math module as
+ * DoublingCalculator, so the two tools can never disagree.
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  id?: string;
+  defaultYears?: number;
+  label?: string;
+}
+
+const {
+  id = 'required-rate-calculator',
+  defaultYears = 10,
+  label = 'Required rate of return calculator',
+} = Astro.props;
+
+const presets = [5, 10, 15, 20, 25, 30];
+---
+
+<section
+  class="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_36px_-18px_rgba(15,23,42,0.25)] sm:p-7"
+  data-required-rate
+  id={id}
+  aria-label={label}
+>
+  <div class="flex items-center gap-2">
+    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-nav/10 text-nav">
+      <Icon name="lucide:target" class="h-4 w-4" />
+    </span>
+    <h2 class="text-base font-semibold tracking-tight">Set your doubling target</h2>
+  </div>
+
+  <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+    <div>
+      <label for={`${id}-years`} class="flex items-baseline justify-between text-sm font-medium">
+        <span>Years to double</span>
+        <span class="font-mono text-xs text-muted-foreground" data-rr-years-value>{defaultYears}</span>
+      </label>
+      <input
+        id={`${id}-years`}
+        type="number"
+        min="0.5"
+        max="80"
+        step="0.5"
+        value={defaultYears}
+        data-rr-input="years"
+        class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+      />
+
+      <div class="mt-3 flex flex-wrap gap-1.5">
+        {presets.map((y) => (
+          <button
+            type="button"
+            data-rr-preset={y}
+            class="rounded-md border border-border px-2 py-1 text-xs text-muted-foreground transition hover:border-nav/40 hover:text-foreground"
+          >
+            {y}y
+          </button>
+        ))}
+      </div>
+
+      <p class="mt-4 text-xs leading-relaxed text-muted-foreground">
+        A high required rate is a warning sign, not a target to chase. If the plan needs
+        15% a year to work, the plan is fragile.
+      </p>
+    </div>
+
+    <div>
+      <div class="rounded-xl border border-nav/20 bg-nav/[0.04] p-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Required annual return</p>
+        <p class="mt-2 break-all font-mono text-3xl font-semibold tracking-tight text-foreground sm:text-4xl" data-rr-output="headline">
+          7.18%
+        </p>
+        <p class="mt-1 text-xs text-muted-foreground" data-rr-output="caption">
+          Discrete annual compounding, to double once in 10 years.
+        </p>
+      </div>
+
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-border p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Continuous compounding</p>
+          <p class="mt-2 font-mono text-xl text-foreground" data-rr-output="continuous">6.93%</p>
+          <p class="mt-1 text-xs text-muted-foreground">The same target, modelled as smooth growth.</p>
+        </div>
+        <div class="rounded-xl border border-border p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Rule of 72 shortcut</p>
+          <p class="mt-2 font-mono text-xl text-foreground" data-rr-output="shortcut">7.2%</p>
+          <p class="mt-1 text-xs text-muted-foreground">72 divided by your target years.</p>
+        </div>
+      </div>
+
+      <div class="mt-3 overflow-hidden rounded-xl border border-border">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th scope="col" class="px-3 py-2 font-medium">Target</th>
+              <th scope="col" class="px-3 py-2 font-medium">Rate needed</th>
+              <th scope="col" class="px-3 py-2 font-medium">Multiple</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border" data-rr-output="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { requiredRate } from '~/lib/doubling';
+
+  function wireRequiredRate(root: HTMLElement) {
+    if (root.dataset.wired === 'true') return;
+    root.dataset.wired = 'true';
+
+    const yearsInput = root.querySelector<HTMLInputElement>('[data-rr-input="years"]');
+    const yearsLabel = root.querySelector('[data-rr-years-value]');
+    const headline = root.querySelector('[data-rr-output="headline"]');
+    const caption = root.querySelector('[data-rr-output="caption"]');
+    const continuous = root.querySelector('[data-rr-output="continuous"]');
+    const shortcut = root.querySelector('[data-rr-output="shortcut"]');
+    const tbody = root.querySelector('[data-rr-output="tbody"]');
+    const presets = [...root.querySelectorAll<HTMLButtonElement>('[data-rr-preset]')];
+
+    const MULTIPLES: Array<{ label: string; factor: number }> = [
+      { label: '2×', factor: 2 },
+      { label: '4×', factor: 4 },
+      { label: '8×', factor: 8 },
+    ];
+
+    function fmtPct(value: number): string {
+      if (!Number.isFinite(value)) return '—';
+      return value.toFixed(2) + '%';
+    }
+
+    function render() {
+      const raw = Number(yearsInput?.value ?? 10);
+      const years = Number.isFinite(raw) && raw > 0 ? raw : 10;
+      if (yearsLabel) yearsLabel.textContent = String(years);
+
+      const discrete = requiredRate(years, 'discrete');
+      const cont = requiredRate(years, 'continuous');
+      const approx = 72 / years;
+
+      if (headline) headline.textContent = fmtPct(discrete);
+      if (caption) {
+        caption.textContent =
+          'Discrete annual compounding, to double once in ' +
+          years +
+          (years === 1 ? ' year.' : ' years.');
+      }
+      if (continuous) continuous.textContent = fmtPct(cont);
+      if (shortcut) shortcut.textContent = fmtPct(approx);
+
+      if (tbody) {
+        tbody.innerHTML = MULTIPLES.map((m) => {
+          const t = Math.log(m.factor) / Math.log(2) * years;
+          return (
+            '<tr>' +
+            '<td class="px-3 py-2 font-mono">' + m.label + '</td>' +
+            '<td class="px-3 py-2 font-mono">' + fmtPct(requiredRate(t, 'discrete')) + '</td>' +
+            '<td class="px-3 py-2 font-mono text-muted-foreground">' + t.toFixed(1) + 'y</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+    }
+
+    yearsInput?.addEventListener('input', render);
+    presets.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (!yearsInput) return;
+        yearsInput.value = btn.dataset.rrPreset ?? '10';
+        render();
+      });
+    });
+
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-required-rate]').forEach((el) => wireRequiredRate(el as HTMLElement));
+    });
+  } else {
+    document.querySelectorAll('[data-required-rate]').forEach((el) => wireRequiredRate(el as HTMLElement));
+  }
+</script>

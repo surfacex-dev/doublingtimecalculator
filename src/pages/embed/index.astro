@@ -1,0 +1,476 @@
+---
+/**
+ * /embed/ — the link-building engine.
+ *
+ * A generator page: visitors pick a widget type (doubling time by rate, or
+ * the doubling sequence table), configure defaults, see a live preview, then
+ * copy either an <iframe> snippet or a JS loader snippet for their own site.
+ * Every embed loads /embed/widget/ which carries a small attribution backlink
+ * (unless ?brand=0), so each placement earns us a link.
+ */
+import LocaleLayout from '~/components/layout/LocaleLayout.astro';
+import { Icon } from 'astro-icon/components';
+import { defaultLocale } from '~/i18n/routing';
+import { siteUrl } from '~/config/site';
+import { faqPageJsonLd } from '~/lib/seo';
+
+const locale = defaultLocale;
+const widgetUrl = `${siteUrl}/embed/widget/`;
+const loaderUrl = `${siteUrl}/embed.js`;
+
+const faqItems = [
+  {
+    question: 'How do I embed the doubling time calculator on my site?',
+    answer:
+      'Copy the iframe snippet below and paste it into any HTML page. Or use the JS loader option for a cleaner one-line integration. No account, API key, or registration is required.',
+  },
+  {
+    question: 'Is the embed free to use?',
+    answer:
+      'Yes. The calculator and embed are free for personal and commercial use. The iframe includes a small attribution link back to Doubling Time Calculator, which you may hide with the brand=0 option.',
+  },
+  {
+    question: 'Can I preset the rate or theme?',
+    answer:
+      'Yes. Use the rate, emphasize and theme options above to generate a URL with query parameters, e.g. rate=7, emphasize=rule72 and theme=dark.',
+  },
+  {
+    question: 'Can I embed the doubling sequence table instead?',
+    answer:
+      'Yes. Switch the widget type to "Doubling sequence" and you can preset the start value, the number of doublings, and a time step per doubling (minutes, hours, days, weeks or years). The embedded widget shows the full step-by-step table with an elapsed-time column.',
+  },
+  {
+    question: 'Does the widget load fast?',
+    answer:
+      'The widget is a single static page with a tiny script and no framework runtime, ads, or tracking. It loads lazily inside your iframe and respects your site’s performance settings.',
+  },
+];
+
+const jsonLd = [faqPageJsonLd(faqItems)];
+---
+
+<LocaleLayout
+  locale={locale}
+  title="Embed the Doubling Time Calculator — Free Widget"
+  description="Add a free doubling time calculator to your site with one line of HTML. Copy an iframe or JS snippet, customize the rate and theme, and get exact math plus Rule of 72."
+  jsonLd={jsonLd}
+>
+  <section class="mx-auto max-w-6xl px-4 py-10 md:py-14">
+    <div class="inline-flex items-center gap-2 rounded-full border border-nav/20 bg-nav/[0.06] px-3 py-1 text-xs font-medium text-nav">
+      <Icon name="lucide:code" class="h-3.5 w-3.5" />
+      Free widget · no sign-up
+    </div>
+    <h1 class="mt-5 text-3xl font-semibold tracking-tight sm:text-4xl">Embed the doubling time calculator</h1>
+    <p class="mt-3 max-w-2xl text-base leading-relaxed text-muted-foreground">
+      Put a live doubling calculator on your own blog or site with one line of HTML. Choose your defaults, preview it, then copy the snippet below.
+    </p>
+
+    <div class="mt-8 grid gap-8 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+      <!-- Configurator -->
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_36px_-18px_rgba(15,23,42,0.25)] sm:p-6" data-config>
+        <h2 class="text-lg font-semibold tracking-tight">1. Configure</h2>
+        <p class="mt-1 text-sm text-muted-foreground">Adjust the widget — the preview and code update instantly.</p>
+
+        <div class="mt-6 space-y-5">
+          <!-- Widget type -->
+          <div>
+            <span class="block text-sm font-medium">Widget</span>
+            <div class="mt-2 grid grid-cols-2 gap-2">
+              <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                <input type="radio" name="widget" value="rate" data-cfg="widget" checked class="sr-only" />
+                Doubling time
+              </label>
+              <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                <input type="radio" name="widget" value="sequence" data-cfg="widget" class="sr-only" />
+                Doubling sequence
+              </label>
+            </div>
+          </div>
+
+          <!-- Rate widget options -->
+          <div data-only="rate" class="space-y-5">
+            <div>
+              <label for="cfg-rate" class="flex items-baseline justify-between text-sm font-medium">
+                <span>Default rate</span>
+                <span class="font-mono text-xs text-muted-foreground" data-rate-value>8%</span>
+              </label>
+              <input id="cfg-rate" type="range" min="0.1" max="50" step="0.1" value="8" data-cfg="rate" class="mt-2 h-1.5 w-full cursor-pointer appearance-none rounded-full bg-muted accent-[hsl(var(--brand))]" />
+            </div>
+
+            <div>
+              <label for="cfg-emphasize" class="block text-sm font-medium">Headline result</label>
+              <select id="cfg-emphasize" data-cfg="emphasize" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-nav focus:outline-none">
+                <option value="exact">Exact formula</option>
+                <option value="rule72">Rule of 72</option>
+                <option value="rule70">Rule of 70</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Sequence widget options -->
+          <div data-only="sequence" class="hidden space-y-5">
+            <div>
+              <span class="block text-sm font-medium">Direction</span>
+              <div class="mt-2 grid grid-cols-2 gap-2">
+                <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                  <input type="radio" name="direction" value="forward" data-cfg="direction" checked class="sr-only" />
+                  Start → N doublings
+                </label>
+                <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                  <input type="radio" name="direction" value="reverse" data-cfg="direction" class="sr-only" />
+                  Reach a target
+                </label>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cfg-start" class="block text-sm font-medium">Start value</label>
+                <input id="cfg-start" type="number" value="200" step="any" data-cfg="start" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none" />
+              </div>
+              <div data-seq-only="forward">
+                <label for="cfg-times" class="block text-sm font-medium">Doublings</label>
+                <input id="cfg-times" type="number" value="5" min="0" max="60" data-cfg="times" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none" />
+              </div>
+              <div data-seq-only="reverse" class="hidden">
+                <label for="cfg-target" class="block text-sm font-medium">Target value</label>
+                <input id="cfg-target" type="number" value="1000000000" step="any" data-cfg="target" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label for="cfg-per" class="block text-sm font-medium">Time per doubling</label>
+                <input id="cfg-per" type="number" value="0" min="0" step="any" data-cfg="per" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none" />
+              </div>
+              <div>
+                <label for="cfg-unit" class="block text-sm font-medium">Unit</label>
+                <select id="cfg-unit" data-cfg="unit" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 text-sm focus:border-nav focus:outline-none">
+                  <option value="minutes">Minutes</option>
+                  <option value="hours">Hours</option>
+                  <option value="days">Days</option>
+                  <option value="weeks">Weeks</option>
+                  <option value="months">Months</option>
+                  <option value="years">Years</option>
+                </select>
+              </div>
+            </div>
+            <p class="text-xs leading-relaxed text-muted-foreground">
+              Set the time step to 0 to hide the elapsed-time column.
+            </p>
+          </div>
+
+          <!-- Shared options -->
+          <div>
+            <span class="block text-sm font-medium">Theme</span>
+            <div class="mt-2 grid grid-cols-3 gap-2">
+              <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                <input type="radio" name="theme" value="auto" data-cfg="theme" checked class="sr-only" />
+                Auto
+              </label>
+              <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                <input type="radio" name="theme" value="light" data-cfg="theme" class="sr-only" />
+                Light
+              </label>
+              <label class="cursor-pointer rounded-lg border border-border px-3 py-2 text-center text-sm transition has-[:checked]:border-nav has-[:checked]:bg-nav/[0.06]">
+                <input type="radio" name="theme" value="dark" data-cfg="theme" class="sr-only" />
+                Dark
+              </label>
+            </div>
+          </div>
+
+          <div>
+            <label for="cfg-height" class="flex items-baseline justify-between text-sm font-medium">
+              <span>Height (px)</span>
+              <span class="font-mono text-xs text-muted-foreground" data-height-value>520</span>
+            </label>
+            <input id="cfg-height" type="number" min="360" max="1200" step="20" value="520" data-cfg="height" class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none" />
+          </div>
+
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" data-cfg="brand" checked class="h-4 w-4 rounded border-border accent-[hsl(var(--brand))]" />
+            <span>Show attribution link <span class="text-muted-foreground">(recommended)</span></span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Preview -->
+      <div class="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_36px_-18px_rgba(15,23,42,0.25)] sm:p-6">
+        <h2 class="text-lg font-semibold tracking-tight">2. Preview</h2>
+        <p class="mt-1 text-sm text-muted-foreground">This is exactly what your visitors will see.</p>
+        <div class="mt-6 overflow-hidden rounded-xl border border-border bg-muted/20 p-2">
+          <iframe
+            data-preview
+            src={widgetUrl}
+            title="Doubling time calculator preview"
+            class="block w-full rounded-lg border-0 bg-background"
+            height="520"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </div>
+    </div>
+
+    <!-- Code output -->
+    <div class="mt-8 rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_36px_-18px_rgba(15,23,42,0.25)] sm:p-6">
+      <h2 class="text-lg font-semibold tracking-tight">3. Copy the code</h2>
+      <p class="mt-1 text-sm text-muted-foreground">Paste this into your page's HTML. Both options are free and need no API key.</p>
+
+      <div class="mt-5 flex gap-2 border-b border-border" role="tablist" aria-label="Embed method">
+        <button type="button" data-tab="iframe" class="-mb-px border-b-2 border-nav px-3 py-2 text-sm font-medium text-nav" aria-selected="true">iframe</button>
+        <button type="button" data-tab="js" class="-mb-px border-b-2 border-transparent px-3 py-2 text-sm font-medium text-muted-foreground transition hover:text-foreground" aria-selected="false">JS loader</button>
+      </div>
+
+      <div class="mt-4">
+        <pre class="overflow-x-auto rounded-xl border border-border bg-background p-4 text-xs leading-relaxed"><code data-code-iframe></code></pre>
+        <pre class="hidden overflow-x-auto rounded-xl border border-border bg-background p-4 text-xs leading-relaxed"><code data-code-js></code></pre>
+      </div>
+
+      <div class="mt-4 flex flex-wrap items-center gap-3">
+        <button type="button" data-copy class="btn-primary inline-flex items-center gap-2">
+          <Icon name="lucide:copy" class="h-4 w-4" />
+          <span data-copy-label>Copy code</span>
+        </button>
+        <a href={widgetUrl} target="_blank" rel="noopener noreferrer" class="text-sm text-nav hover:underline">
+          Open widget in new tab →
+        </a>
+      </div>
+    </div>
+
+    <!-- FAQ -->
+    <div class="mt-12">
+      <h2 class="text-2xl font-semibold tracking-tight">Embed FAQ</h2>
+      <div class="mt-5 divide-y divide-border rounded-2xl border border-border bg-card">
+        {faqItems.map((item) => (
+          <details class="group p-5">
+            <summary class="flex cursor-pointer items-center justify-between text-sm font-medium">
+              {item.question}
+              <Icon name="lucide:chevron-down" class="h-4 w-4 text-muted-foreground transition group-open:rotate-180" />
+            </summary>
+            <p class="mt-3 text-sm leading-relaxed text-muted-foreground">{item.answer}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+
+    <p class="mt-10 text-center text-sm text-muted-foreground">
+      Want the full tool? <a href="/" class="font-medium text-nav hover:underline">Open the doubling time calculator →</a>
+    </p>
+  </section>
+
+  <script is:inline define:vars={{ widgetUrl, loaderUrl }}>
+    (() => {
+      // The embed generator's code is pasted into third-party pages, including
+      // old WeChat webviews where optional chaining and nullish coalescing are
+      // a SyntaxError. Keep this script ES2018-parseable (see the old-webview
+      // syntax gate in tests/handbook.test.ts).
+      const pick = (node, key) => (node ? node[key] : undefined);
+      const or = (value, fallback) => (value === undefined || value === null ? fallback : value);
+
+      const config = document.querySelector('[data-config]');
+      if (!config) return;
+      const preview = document.querySelector('[data-preview]');
+      const rateInput = config.querySelector('[data-cfg="rate"]');
+      const rateLabel = config.querySelector('[data-rate-value]');
+      const emphasizeInput = config.querySelector('[data-cfg="emphasize"]');
+      const heightInput = config.querySelector('[data-cfg="height"]');
+      const heightLabel = config.querySelector('[data-height-value]');
+      const brandInput = config.querySelector('[data-cfg="brand"]');
+      const startInput = config.querySelector('[data-cfg="start"]');
+      const timesInput = config.querySelector('[data-cfg="times"]');
+      const targetInput = config.querySelector('[data-cfg="target"]');
+      const perInput = config.querySelector('[data-cfg="per"]');
+      const unitInput = config.querySelector('[data-cfg="unit"]');
+      const themeInputs = [...config.querySelectorAll('[data-cfg="theme"]')];
+      const widgetInputs = [...config.querySelectorAll('[data-cfg="widget"]')];
+      const directionInputs = [...config.querySelectorAll('[data-cfg="direction"]')];
+      const iframeCode = document.querySelector('[data-code-iframe]');
+      const jsCode = document.querySelector('[data-code-js]');
+      const iframePre = pick(iframeCode, 'parentElement');
+      const jsPre = pick(jsCode, 'parentElement');
+
+      // Height follows the widget type until the visitor edits it manually.
+      const HEIGHT_DEFAULTS = { rate: 520, sequence: 700 };
+      let heightTouched = false;
+      if (heightInput) heightInput.addEventListener('input', () => { heightTouched = true; });
+
+      function selected(inputs, fallback) {
+        const hit = inputs.find((i) => i.checked);
+        return hit ? hit.value : fallback;
+      }
+
+      function currentConfig() {
+        const widget = selected(widgetInputs, 'rate');
+        const theme = selected(themeInputs, 'auto');
+        const brand = or(pick(brandInput, 'checked'), true);
+        const direction = selected(directionInputs, 'forward');
+        const height = Math.max(360, Math.min(1200, Number(or(pick(heightInput, 'value'), 520)) || 520));
+        const base = {
+          widget,
+          theme,
+          brand,
+          height,
+          rate: or(pick(rateInput, 'value'), '8'),
+          emphasize: or(pick(emphasizeInput, 'value'), 'exact'),
+          direction,
+          start: or(pick(startInput, 'value'), '200'),
+          times: or(pick(timesInput, 'value'), '5'),
+          target: or(pick(targetInput, 'value'), '1000000000'),
+          per: or(pick(perInput, 'value'), '0'),
+          unit: or(pick(unitInput, 'value'), 'hours')
+        };
+        return base;
+      }
+
+      // Query params that matter for the chosen widget.
+      function paramsFor(c) {
+        const p = new URLSearchParams();
+        p.set('theme', c.theme);
+        if (c.widget === 'sequence') {
+          p.set('mode', 'sequence');
+          p.set('direction', c.direction);
+          p.set('start', c.start);
+          if (c.direction === 'forward') p.set('times', c.times);
+          else p.set('target', c.target);
+          if (Number(c.per) > 0) {
+            p.set('per', c.per);
+            p.set('unit', c.unit);
+          }
+        } else {
+          p.set('rate', c.rate);
+          p.set('emphasize', c.emphasize);
+        }
+        if (!c.brand) p.set('brand', '0');
+        return p.toString();
+      }
+
+      // data-* attributes for the JS loader snippet.
+      function dataAttrsFor(c) {
+        const attrs = [];
+        attrs.push('data-theme="' + c.theme + '"');
+        if (c.widget === 'sequence') {
+          attrs.push('data-mode="sequence"');
+          attrs.push('data-direction="' + c.direction + '"');
+          attrs.push('data-start="' + c.start + '"');
+          if (c.direction === 'forward') attrs.push('data-times="' + c.times + '"');
+          else attrs.push('data-target="' + c.target + '"');
+          if (Number(c.per) > 0) {
+            attrs.push('data-per="' + c.per + '"');
+            attrs.push('data-unit="' + c.unit + '"');
+          }
+        } else {
+          attrs.push('data-rate="' + c.rate + '"');
+          attrs.push('data-emphasize="' + c.emphasize + '"');
+        }
+        attrs.push('data-height="' + c.height + '"');
+        if (!c.brand) attrs.push('data-brand="0"');
+        return attrs;
+      }
+
+      function render() {
+        const c = currentConfig();
+
+        if (rateLabel) rateLabel.textContent = c.rate + '%';
+        if (heightLabel) heightLabel.textContent = String(c.height);
+
+        // Toggle the visible option groups.
+        config.querySelectorAll('[data-only]').forEach((el) => {
+          el.classList.toggle('hidden', el.getAttribute('data-only') !== c.widget);
+        });
+        const dir = c.direction;
+        config.querySelectorAll('[data-seq-only]').forEach((el) => {
+          el.classList.toggle('hidden', el.getAttribute('data-seq-only') !== dir);
+        });
+
+        // Reset height to the type default when switching widget type.
+        if (!heightTouched) {
+          const want = HEIGHT_DEFAULTS[c.widget];
+          if (heightInput && Number(heightInput.value) !== want) {
+            heightInput.value = String(want);
+          }
+        }
+
+        const embedSrc = widgetUrl + '?' + paramsFor(currentConfig());
+
+        // The preview must render locally before the production domain is
+        // live, so point it at the same-origin path when running on
+        // localhost. The copyable snippets always use the absolute
+        // production URL.
+        const localPreview = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname);
+        const previewSrc = (localPreview ? '/embed/widget/' : widgetUrl) + '?' + paramsFor(currentConfig());
+
+        if (preview) {
+          preview.src = previewSrc;
+          preview.setAttribute('height', String(c.height));
+        }
+
+        const title = c.widget === 'sequence' ? 'Doubling sequence table' : 'Doubling time calculator';
+
+        if (iframeCode) {
+          iframeCode.textContent =
+            '<iframe src="' + embedSrc + '"\n' +
+            '  title="' + title + '"\n' +
+            '  width="100%" height="' + c.height + '"\n' +
+            '  style="border:0;border-radius:16px;max-width:100%"\n' +
+            '  loading="lazy"></iframe>';
+        }
+
+        if (jsCode) {
+          jsCode.textContent =
+            '<div data-doubling-calculator-embed\n' +
+            '     ' + dataAttrsFor(c).join('\n     ') + '></div>\n' +
+            '<script async src="' + loaderUrl + '"><\/script>';
+        }
+      }
+
+      config.addEventListener('input', render);
+      config.addEventListener('change', render);
+      render();
+
+      // Tabs
+      let activeTab = 'iframe';
+      const tabButtons = [...document.querySelectorAll('[data-tab]')];
+      tabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          tabButtons.forEach((b) => {
+            const on = b.dataset.tab === activeTab;
+            b.classList.toggle('border-nav', on);
+            b.classList.toggle('text-nav', on);
+            b.classList.toggle('border-transparent', !on);
+            b.classList.toggle('text-muted-foreground', !on);
+            b.setAttribute('aria-selected', String(on));
+          });
+          if (iframePre) iframePre.classList.toggle('hidden', activeTab !== 'iframe');
+          if (jsPre) jsPre.classList.toggle('hidden', activeTab !== 'js');
+        });
+      });
+
+      // Copy
+      const copyBtn = document.querySelector('[data-copy]');
+      const copyLabel = document.querySelector('[data-copy-label]');
+      if (copyBtn) copyBtn.addEventListener('click', async () => {
+        const text = or(pick(activeTab === 'js' ? jsCode : iframeCode, 'textContent'), '');
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch (e) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          // Legacy clipboard fallback for non-secure contexts; clipboard API
+          // above is the primary path on HTTPS.
+          // @ts-ignore deprecated but intentionally kept as a fallback
+          document.execCommand('copy');
+          ta.remove();
+        }
+        if (copyLabel) {
+          copyLabel.textContent = 'Copied!';
+          setTimeout(() => { copyLabel.textContent = 'Copy code'; }, 1800);
+        }
+      });
+    })();
+  </script>
+</LocaleLayout>

@@ -1,0 +1,188 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/**
+ * Theme color variables — the ONLY place to change colors when re-theming.
+ *
+ * 👉 RE-THEME: Change ONLY these 4 lines (2 in :root, 2 in .dark).
+ * All other CSS variables and all components reference these via var().
+ * Do NOT hardcode hex/rgba/Tailwind color classes elsewhere.
+ */
+@layer base {
+  :root {
+    /* Light mode — refined indigo (precision / finance instrument). */
+    --brand: 234 78% 52%;
+    --brand-light: 234 78% 62%;
+    --brand-h: 234;
+    --brand-s: 78%;
+    --brand-text: var(--brand-h) var(--brand-s) 42%;
+  }
+
+  .dark {
+    /* Dark mode — luminous periwinkle for contrast on deep slate. */
+    --brand: 234 82% 62%;
+    --brand-light: 234 82% 70%;
+    --brand-h: 234;
+    --brand-s: 82%;
+    --brand-text: var(--brand-h) var(--brand-s) 74%;
+  }
+}
+
+/* Other design tokens — these reference --brand, so they auto-follow theme changes. */
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 224 32% 14%;
+    --muted: 230 33% 96%;
+    --muted-foreground: 224 12% 44%;
+    --border: 228 22% 89%;
+    --card: 0 0% 100%;
+    --card-foreground: 224 32% 14%;
+  }
+
+  .dark {
+    --background: 230 30% 8%;
+    --foreground: 225 25% 95%;
+    --muted: 229 24% 15%;
+    --muted-foreground: 223 14% 66%;
+    --border: 228 20% 21%;
+    --card: 230 27% 11%;
+    --card-foreground: 225 25% 95%;
+  }
+
+  /* AMOLED black (html.dark.black) — pure-black surfaces for OLED phones:
+     saves battery and many players prefer it. Only overrides surface tones;
+     brand/foreground inherit from .dark. */
+  .black {
+    --background: 0 0% 0%;
+    --muted: 0 0% 10%;
+    --border: 0 0% 16%;
+    --card: 0 0% 4%;
+  }
+}
+
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-feature-settings:
+      'rlig' 1,
+      'calt' 1,
+      'tnum' 1;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    letter-spacing: -0.02em;
+  }
+
+  /* Prevent FOUC: apply dark class before paint. */
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+}
+
+/* Utility classes referencing the theme token. */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-md px-4 py-2 text-sm font-medium text-white transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+    /* Button background needs white text contrast ≥ 4.5:1 (WCAG AA).
+       --brand (52% lightness) gives only 3.1:1, so we darken it
+       to ~40% for button backgrounds. This does NOT change --brand
+       itself — it's a derived value for buttons only. */
+    background-color: hsl(var(--brand-h) var(--brand-s) 40%);
+  }
+  .btn-primary:hover {
+    background-color: hsl(var(--brand-h) var(--brand-s) 35%);
+  }
+
+  /* Floating pill variant of btn-primary (landing community QR widget) —
+     same AA-safe darkened brand background, rounded + shadowed. */
+  .btn-fab {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-lg transition hover:scale-105 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2;
+    background-color: hsl(var(--brand-h) var(--brand-s) 40%);
+  }
+  .btn-fab:hover {
+    background-color: hsl(var(--brand-h) var(--brand-s) 35%);
+  }
+
+  .btn-outline {
+    @apply inline-flex items-center justify-center rounded-lg border border-border bg-background px-4 py-2 text-sm font-medium text-foreground transition-all duration-200 hover:border-nav/40 hover:bg-muted hover:text-nav;
+  }
+
+  /* Refined shared surfaces and typography for the calculator tool site. */
+  .btn-primary {
+    @apply rounded-lg shadow-[0_6px_18px_-8px_hsl(var(--brand)_/_0.7)];
+  }
+
+  .card {
+    @apply rounded-xl border bg-card text-card-foreground transition-all duration-200 hover:-translate-y-0.5 hover:border-nav/40 hover:shadow-[0_10px_30px_-14px_hsl(var(--brand)_/_0.35)];
+  }
+
+  /* Unified section vertical rhythm — use on all homepage sections. */
+  .section {
+    @apply mx-auto max-w-7xl px-4 py-12 md:py-16;
+  }
+
+  /* Mobile table fix: GFM tables inside prose (boss stats, loadouts, drop
+     rates) easily exceed narrow viewports. Making the table itself a
+     scrollable block lets readers swipe horizontally instead of seeing a
+     broken, squeezed layout. Applies to ALL prose tables site-wide. */
+  .prose table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* Markdown body images (`![alt](/images/...)`) aren't processed by Astro
+     Image, so they arrive without intrinsic width/height attributes and
+     cause layout shift when they load. Reserving a 16:9 box pre-load keeps
+     CLS at 0 — pair with 16:9 source images (800×450 recommended); other
+     aspect ratios are letterboxed, never cropped. :not([class]) scopes this
+     to plain markdown <img>; component images (video thumbnails etc.) carry
+     utility classes and are excluded. */
+  .prose img:not([class]) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+    border-radius: 0.5rem;
+    background-color: hsl(var(--muted));
+  }
+}
+
+/* Print styles — readers printing long guides get clean content only:
+   no header/footer/ads/TOC/floating buttons, full-width article. */
+@media print {
+  header,
+  footer,
+  .toc-nav,
+  #back-to-top,
+  #reading-progress,
+  #cookie-consent,
+  #sticky-banner,
+  #mobile-anchor-ad,
+  [data-helpful-root],
+  [data-share-root] {
+    display: none !important;
+  }
+  main {
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .prose table {
+    display: table;
+    overflow: visible;
+  }
+}
+
+/* Theme initialization script — runs before paint to avoid FOUC. */
+/* The actual <script> is injected in BaseLayout.astro. */

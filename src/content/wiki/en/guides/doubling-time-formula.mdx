@@ -1,0 +1,159 @@
+---
+title: "The Doubling Time Formula: Derivation and Worked Examples"
+description: "Derive the doubling time formula from compound growth, compare discrete and continuous forms, see worked examples and how often the Rule of 72 drifts."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["formula","mathematics","guide","compound interest"]
+summary: "Doubling time comes from solving 2 = (1+r)^t for t. This guide derives both the exact logarithmic formula and the Rule of 72 shortcut, works through examples at several rates, and shows exactly when the shortcut drifts."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the doubling time formula?",
+      "answer": "For discrete growth: T = ln(2) / ln(1 + r). For continuous growth: T = ln(2) / r. The Rule of 72 is a mental approximation of the discrete form."
+    },
+    {
+      "question": "Why does the natural log appear?",
+      "answer": "Because the growth equation is exponential. Taking logs is the standard way to solve for the exponent t."
+    },
+    {
+      "question": "Which doubling time formula should I use?",
+      "answer": "Use the discrete form ln(2) / ln(1 + r) for anything that compounds in fixed steps such as interest, inflation or population. Use the continuous form ln(2) / r for smooth processes such as bacterial growth or continuously compounded returns."
+    },
+    {
+      "question": "How do I find the rate instead of the time?",
+      "answer": "Rearrange the discrete formula: r = 2^(1/T) - 1. For 10 years to double, that gives about 7.18% per year."
+    },
+    {
+      "question": "Does compounding frequency change the doubling time?",
+      "answer": "Yes. Doubling twice as often at half the rate gives the same total growth. The doubling time depends on the effective annual rate, not on how often you compound."
+    }
+  ]
+---
+
+import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro';
+
+## Start from compound growth
+
+If a value grows at rate `r` per period, after `t` periods it is:
+
+```text
+V(t) = V_0 * (1 + r)^t
+```
+
+Doubling means `V(t) = 2 * V_0`. Cancel `V_0` and solve for `t`:
+
+```text
+2 = (1 + r)^t
+ln(2) = t * ln(1 + r)
+t = ln(2) / ln(1 + r)
+```
+
+That single line is the discrete doubling time formula. Notice that `V_0` disappeared — the doubling time depends only on the rate, never on the starting amount. A balance going from 1,000 to 2,000 takes exactly as long as the same balance going from 100,000 to 200,000.
+
+## The continuous version
+
+If growth accrues smoothly rather than in discrete steps, replace `(1+r)^t` with `e^(rt)`:
+
+```text
+2 = e^(r*t)
+ln(2) = r*t
+t = ln(2) / r
+```
+
+The continuous form is simpler because `ln(1+r)` was the messier piece. The two formulas agree closely at low rates and diverge as the rate climbs. Pick one model and stay with it for the whole analysis — switching mid-way is one of the [common mistakes](/guides/doubling-time-formula/#common-mistakes) that quietly produce wrong answers.
+
+## Where the shortcuts come from
+
+For small `r`, `ln(1+r)` is approximately `r`, so:
+
+```text
+t ≈ ln(2) / r = 0.6931 / r
+```
+
+Multiply numerator and denominator by 100 to express the rate in percent and you get:
+
+```text
+t ≈ 69.3 / r%
+```
+
+That is the mathematically correct constant. The practical shortcuts round it:
+
+| Shortcut | Formula | Why people use it |
+| --- | --- | --- |
+| Rule of 69.3 | `69.3 / r%` | Exact for continuous compounding |
+| Rule of 70 | `70 / r%` | Best at low rates (1–4%), clean for population and inflation |
+| Rule of 72 | `72 / r%` | Best near 8%, and 72 divides evenly by 2, 3, 4, 6, 8, 9, 12 |
+
+Rule of 72 wins the popularity contest because those divisors make mental arithmetic painless: 72/6 = 12, 72/8 = 9, 72/9 = 8. It also sits slightly above 69.3, which happens to compensate for discrete compounding at rates around 8%.
+
+## Worked examples
+
+Here is the exact discrete formula compared against both shortcuts across a realistic range of rates:
+
+| Rate | Exact (discrete) | Rule of 70 | Rule of 72 | Rule of 72 error |
+| --- | --- | --- | --- | --- |
+| 2% | 35.00 years | 35.0 | 36.0 | +1.00 (over) |
+| 3% | 23.45 years | 23.33 | 24.0 | +0.55 (over) |
+| 5% | 14.21 years | 14.0 | 14.4 | +0.19 (over) |
+| 7% | 10.24 years | 10.0 | 10.29 | +0.04 (over) |
+| 8% | 9.01 years | 8.75 | 9.00 | −0.01 (under) |
+| 10% | 7.27 years | 7.0 | 7.2 | −0.07 (under) |
+| 12% | 6.12 years | 5.83 | 6.0 | −0.12 (under) |
+| 15% | 4.96 years | 4.67 | 4.8 | −0.16 (under) |
+| 20% | 3.80 years | 3.5 | 3.6 | −0.20 (under) |
+
+Two patterns jump out. Below 8% the Rule of 72 **overestimates** the waiting time; above 8% it **underestimates** it. And it crosses over near 8%, which is exactly why 8% is treated as the sweet spot. The full table for every rate from 1% to 30% is on the [accuracy page](/guides/rule-of-72-accuracy/).
+
+At 7% the Rule of 72 gives 10.29 years against an exact 10.24 — a difference of about two weeks. At 20% it is off by nearly three months, which is enough to matter when you are projecting a retirement date.
+
+## Compounding frequency changes the effective rate
+
+This is where most people make an arithmetic error. A 6% annual rate compounded monthly is not 6% twelve times a year. The effective annual rate is:
+
+```text
+r_effective = (1 + 0.06/12)^12 - 1 ≈ 0.0617
+```
+
+The doubling time uses `r_effective`, not the nominal rate. With the nominal 6% the Rule of 72 says 12 years; with the effective 6.17% the exact answer is 11.58 years. That is a four-month gap created purely by ignoring how often interest is credited.
+
+The rule is simple: **you must convert the rate to the period you want the answer in, before dividing.** If the rate is monthly, the answer is in months.
+
+<DoublingCalculator id="formula-calculator" defaultRate={7} showAccuracy={true} urlParams={true} />
+
+## Solving for the rate instead
+
+The formula rearranges cleanly when you want to know what rate gets you to a doubling target. From `2 = (1+r)^T`:
+
+```text
+1 + r = 2^(1/T)
+r = 2^(1/T) - 1
+```
+
+For a 10-year doubling target:
+
+```text
+r = 2^(1/10) - 1 = 0.0718  →  7.18% per year
+```
+
+That is the rate the [required rate calculator](/tools/required-rate/) solves for directly. The Rule of 72 gives the same answer in one step: 72/10 = 7.2%, which rounds in your favour here.
+
+## Common mistakes
+
+1. **Mixing the rate's unit with the answer's unit.** A 6% monthly rate produces a doubling time in months. Put it into a formula expecting an annual rate and you inflate the doubling speed twelvefold.
+2. **Using the arithmetic mean instead of the geometric rate.** If a value grows 20% one year and falls 10% the next, the arithmetic mean is 5% but the true compound rate is closer to 3.9%. Doubling time only works on compounded rates.
+3. **Treating the doubling time as a guarantee.** The formula assumes a constant rate. Real rates wobble, so treat the output as an orientation, not a prediction.
+4. **Switching between discrete and continuous models mid-analysis.** They agree to within a fraction of a percent at low rates and diverge noticeably at high rates — see [discrete vs continuous compounding](/guides/discrete-vs-continuous-compounding/).
+5. **Forgetting that the shortcuts are estimates.** Rule of 70 and Rule of 72 both assume continuous compounding and a rounded constant. When the number matters, use the exact formula and explain the gap.
+6. **Ignoring fees and taxes.** A net 0.5% fee on a 7% investment moves the effective rate to 6.5% and the doubling time from 10.24 to 11.01 years. See [how fees change doubling time](/scenarios/fee-drag/).
+
+## When to use which
+
+- **Financial planning and investing** — discrete formula, because interest compounds on a schedule. Use the exact result and mention the Rule of 72 as the mental shortcut.
+- **Inflation and purchasing power** — discrete, and remember that the number you want is the *halving* time, not the doubling time.
+- **Biology, bacterial cultures, tumour growth** — continuous, because growth is smooth rather than stepped.
+- **Demography and population** — discrete, usually with a low rate, where Rule of 70 is more accurate than Rule of 72.
+- **Quick mental estimates** — Rule of 72 near 8%, Rule of 70 at low rates.
+
+For a side-by-side comparison of the two shortcuts, including which one to trust at which rate, read [Rule of 72 vs Rule of 70](/rules/rule-of-72-vs-70/). For the practical walkthrough of putting this into practice, see [how to calculate doubling time](/guides/how-to-calculate-doubling-time/), and for the choice between the two models in detail, see [discrete vs continuous compounding](/guides/discrete-vs-continuous-compounding/). If you are studying this — AP Human Geography, AP Calculus or biology — the worked exam questions are on the [doubling time for students](/guides/doubling-time-for-students/) page.

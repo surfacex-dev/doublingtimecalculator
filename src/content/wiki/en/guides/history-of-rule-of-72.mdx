@@ -1,0 +1,96 @@
+---
+title: "Who Invented the Rule of 72? A Brief History"
+description: "Trace the origin of the Rule of 72 from Luca Pacioli in 1494 to its modern use in finance textbooks, and learn why 72 became the standard divisor."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["history","rule of 72","origin"]
+summary: "The Rule of 72 predates modern finance by centuries. This guide traces its likely origin to Luca Pacioli's 1494 arithmetic text and explains why 72, rather than the exact 69.3, became the popular choice."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "Who invented the Rule of 72?",
+      "answer": "The earliest well-documented European publication is Luca Pacioli's Summa de arithmetica (1494). Earlier origins in other mathematical traditions are possible but less clearly documented."
+    },
+    {
+      "question": "Why is 72 used instead of the exact 69.3?",
+      "answer": "72 divides cleanly by many common rates, making mental arithmetic practical. It also compensates for discrete compounding near 8%."
+    },
+    {
+      "question": "Did mathematicians use 100 * ln 2 instead of 72?",
+      "answer": "Some did. The exact constant 100 * ln(2) ≈ 69.3147 is the mathematically precise version, but it is awkward to divide by hand, so the rounded 70 and 72 became the practical choices."
+    },
+    {
+      "question": "When did the Rule of 72 become standard in finance?",
+      "answer": "It was taught in actuarial and commercial arithmetic throughout the 19th and 20th centuries, and appears in standard finance textbooks from the mid-20th century onward."
+    }
+  ]
+---
+
+## A Renaissance origin
+
+The earliest known published version appears in Luca Pacioli\'s *Summa de arithmetica* (Venice, 1494). Pacioli posed a problem about capital doubling at 4% per year and used a rule equivalent to dividing 72 by the rate.
+
+The context matters. Pacioli was writing a practical arithmetic text for merchants, not a theoretical treatise. His goal was a rule a trader could apply in his head while negotiating a loan, not a precise mathematical identity. That framing — practicality over exactness — is exactly why 72 survived while the exact constant did not.
+
+## Why 72 and not 69.3
+
+The mathematically exact constant comes from solving the continuous compounding equation:
+
+```text
+T = ln(2) / r
+```
+
+Expressed as a percentage divisor this is `100 * ln(2) ≈ 69.3147`. Note the slightly awkward number: 69.3147 does not divide cleanly by anything a merchant would encounter.
+
+Merchants needed a number that divided cleanly by the rates they actually quoted. 72 has divisors 2, 3, 4, 6, 8, 9, 12 — so:
+
+| Rate | 72 ÷ rate | Mentally clean? |
+| --- | --- | --- |
+| 2% | 36 years | yes |
+| 3% | 24 years | yes |
+| 4% | 18 years | yes |
+| 6% | 12 years | yes |
+| 8% | 9 years | yes |
+| 9% | 8 years | yes |
+| 12% | 6 years | yes |
+
+Try the same table with 69.3 and every row becomes a division with a remainder. In a market where quoted rates were 3, 4, 6, 8, 9 and 12 percent, 72 was not a rounding convenience — it was a computational shortcut that could be applied without writing anything down.
+
+There was also a happy accident of accuracy. Because 72 sits about 2.7 points above the exact constant, it slightly over-corrects for discrete compounding, which makes it land closest to the true answer near 8% — the most commonly quoted rate of the era. The [accuracy table](/guides/rule-of-72-accuracy/) shows the full picture, including why the error flips sign there.
+
+## From merchant math to finance textbook
+
+By the 19th century the rule was standard in actuarial and commercial arithmetic education across Europe and North America. By the mid-20th century it appeared in introductory finance textbooks, typically framed as a mental shortcut for compound interest.
+
+It survives today for the same three reasons it survived in 1494: it is memorable, it is fast, and it is accurate enough across the range of rates most people care about.
+
+## The family of rules that followed
+
+Once 72 was established, companion constants followed naturally, all derived from the same logarithmic idea:
+
+| Rule | Divisor | Answers |
+| --- | --- | --- |
+| Rule of 69.3 | 69.3 | Doubling, exact for continuous compounding |
+| Rule of 70 | 70 | Doubling, tuned to low rates |
+| Rule of 72 | 72 | Doubling, tuned to rates near 8% |
+| Rule of 114 | 114 | Tripling |
+| Rule of 144 | 144 | Quadrupling |
+
+The tripling and quadrupling constants come from multiplying the doubling constant by the number of doublings involved: 2 doublings is 4x (hence 144), 1.585 doublings is roughly 3x (hence 114). You can read the mechanics of the tripling rule on the [Rule of 114 page](/rules/rule-of-114/) and the quadrupling rule on the [Rule of 144 page](/rules/rule-of-144/).
+
+## Caveat on attribution
+
+Some sources cite earlier Islamic and Indian mathematical traditions, where rules of thumb for compound growth may have circulated before Pacioli. Pacioli\'s text is the earliest *widely documented European publication*, not necessarily the absolute first appearance of the idea anywhere.
+
+The honest summary: the mathematics behind it is ancient, but the specific constant 72 in the specific form we use is a Renaissance European development, and the reason it is 72 rather than 69.3 is practical rather than mathematical.
+
+## Why the history still matters
+
+Understanding the origin explains the two questions people actually ask:
+
+1. **"Is the Rule of 72 exact?"** No, and it was never meant to be. It was a working tool, and it is still one. Use the [exact formula](/guides/doubling-time-formula/) when the number matters.
+2. **"Why does 70 come up as often as 72?"** Because 70 is the same idea tuned for a different rate range — demography and inflation, where rates sit between 1% and 4%. See [Rule of 72 vs Rule of 70](/rules/rule-of-72-vs-70/) for the side-by-side.
+
+If you want to see the rule in action, the [Rule of 72 calculator](/rules/rule-of-72/) shows the shortcut next to the exact answer and the signed error for every rate.

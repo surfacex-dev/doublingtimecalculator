@@ -1,0 +1,836 @@
+---
+/**
+ * LegalContent — shared body for each legal page.
+ * English only. Doubling Time Calculator edition — no game/wiki references.
+ *
+ * Every page here is written to do a real job:
+ *   - privacy-policy: satisfies the Google AdSense "third-party vendors use
+ *     cookies" requirement, and adds GDPR + CCPA/CPRA rights sections
+ *   - cookie-policy: names every cookie and local-storage key we set
+ *   - terms-of-service: education-only scope, liability cap, governing law
+ *   - disclaimer: the "not financial advice" boundary for a finance YMYL site
+ *   - advertising-disclosure: editorial independence from paid placements
+ *   - about: editorial standards + how the numbers are tested
+ */
+import { site } from '~/config/site';
+
+interface Props {
+  page:
+    | 'about'
+    | 'privacy-policy'
+    | 'cookie-policy'
+    | 'terms-of-service'
+    | 'disclaimer'
+    | 'advertising-disclosure'
+    | 'copyright'
+    | 'contact';
+}
+const { page } = Astro.props;
+const year = new Date().getFullYear();
+const email = site.contactEmail;
+---
+
+{
+  page === 'about' && (
+    <>
+      <p>
+        {site.name} is an independent educational tool. We make small, opinionated calculators that
+        take a single idea seriously — here, the time it takes a quantity to double at a constant
+        growth rate.
+      </p>
+
+      <h2>What We Cover</h2>
+      <ul>
+        <li>The exact doubling-time formula and its mental shortcuts (Rules of 72, 70 and 69.3)</li>
+        <li>Reverse calculations — the return needed to double within a target horizon</li>
+        <li>Real (inflation-adjusted) doubling time and the Fisher relation</li>
+        <li>Applied scenarios: investing, inflation, debt, fees, FIRE, income and population</li>
+        <li>Accuracy tables and transparent methodology</li>
+      </ul>
+
+      <h2>How We Work</h2>
+      <p>
+        Every number on this site comes from one shared calculation module. Nothing is computed
+        independently page by page, so the same input always gives the same answer. Pages are static,
+        results appear instantly in your browser, and no account is required.
+      </p>
+
+      <h2>How the Numbers Are Tested</h2>
+      <p>
+        A calculator that prints a number without a formula behind it is decoration. Ours are
+        verified three ways before they ship:
+      </p>
+      <ul>
+        <li>
+          <strong>One source of truth.</strong> The website, the embeddable widget and the printed
+          cheat sheet all read from the same calculation module, so they cannot drift apart.
+        </li>
+        <li>
+          <strong>An automated numeric audit.</strong> Every number in every table on this site —
+          exact doubling times, shortcut estimates, error columns, direction labels, compound-growth
+          multipliers — is re-derived from the underlying formula and compared against what the page
+          actually shows. The audit fails the build if a single cell disagrees.
+        </li>
+        <li>
+          <strong>Unit tests on the formula itself.</strong> The exact formula is checked against
+          known values, and the shortcuts are checked against the exact result at every rate we
+          publish.
+        </li>
+      </ul>
+      <p>
+        When we publish a comparison between two shortcuts, we show the error rather than rounding it
+        away. The <a href="/rules/rule-of-72-vs-70/">Rule of 72 versus Rule of 70</a> page is the
+        clearest example: it names the rate where the two are equally close to the true answer
+        instead of pretending one is always right.
+      </p>
+
+      <h2>Editorial Standards</h2>
+      <ul>
+        <li>
+          <strong>Formulas first.</strong> Every guide states the exact expression before introducing
+          any shortcut.
+        </li>
+        <li>
+          <strong>Assumptions are named.</strong> Constant rates, compounding frequency, inflation and
+          fees are spelled out rather than hidden inside a default.
+        </li>
+        <li>
+          <strong>Shortcuts are labelled as shortcuts.</strong> We publish where each rule breaks
+          down, not just where it is convenient.
+        </li>
+        <li>
+          <strong>No invented precision.</strong> We round to the decimal that is actually meaningful
+          for the rate in question, and we do not present an estimate as an exact figure.
+        </li>
+        <li>
+          <strong>No sponsored verdicts.</strong> Advertising never determines what a rule is called
+          accurate. See our <a href="/advertising-disclosure/">advertising disclosure</a>.
+        </li>
+      </ul>
+
+      <h2>Corrections</h2>
+      <p>
+        If a number on this site is wrong, we want to fix it. Write to us with the page URL, the
+        inputs you used and the value you expected — we correct errors and note what changed on the{' '}
+        <a href="/guides/methodology/">methodology page</a>.
+      </p>
+
+      <h2>Who Runs This Site</h2>
+      <p>
+        {site.name} is a small independent project, not a financial institution, brokerage or
+        registered investment adviser. We sell nothing and we do not manage anyone's money. The site
+        is supported by advertising.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions or corrections? See the <a href="/contact/">contact page</a>.
+      </p>
+    </>
+  )
+}
+
+{
+  page === 'privacy-policy' && (
+    <>
+      <p>
+        This privacy policy describes how {site.name} ("we", "us" or "our") handles information when
+        you visit this website. It applies to {site.domain} and to the embeddable widget we host at{' '}
+        <a href="/embed/widget/">/embed/widget/</a>.
+      </p>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>We do not ask you to create an account, and we do not ask for personal information.</li>
+        <li>What you type into a calculator stays in your browser and is never sent to us.</li>
+        <li>We use Google AdSense to show advertising, and Google Analytics to count page views.</li>
+        <li>Both load only after you accept the consent banner.</li>
+        <li>You can opt out of personalised advertising at any time.</li>
+      </ul>
+
+      <h2>Who Is Responsible for Your Data</h2>
+      <p>
+        {site.name} is the data controller for information collected through this website. If you
+        need to reach us about your data, write to <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+
+      <h2>Information We Collect</h2>
+      <p>
+        {site.name} is a static website. We do not require you to create an account or submit
+        personal information. Calculator inputs stay in your browser and are never transmitted to us.
+        We do not directly collect or store personal data such as names, addresses, payment details or
+        email addresses.
+      </p>
+      <p>
+        Two things are stored on your own device rather than on our servers: your consent choice, and
+        — only if you choose to use it — scenarios you save from the calculator. You can erase both at
+        any time by clearing site data in your browser, and nothing is restored because nothing was
+        ever kept on our side.
+      </p>
+
+      <h2>Server Logs</h2>
+      <p>
+        Our hosting provider, Cloudflare, processes basic request information (such as IP address,
+        user agent and requested URL) to deliver pages, block abuse and serve the site securely. This
+        information is processed on Cloudflare's infrastructure under its own privacy documentation.
+      </p>
+
+      <h2>Third-Party Services</h2>
+      <p>
+        We use third-party services that may collect information as described in their respective
+        privacy policies:
+      </p>
+      <ul>
+        <li>
+          <strong>Advertising partners</strong> (e.g. Google AdSense) — may use cookies to serve
+          relevant ads. These scripts load only after you accept the consent banner. You can opt out
+          of personalized advertising through your browser settings.
+        </li>
+        <li>
+          <strong>Analytics</strong> (e.g. Google Analytics, Cloudflare Web Analytics) — GA may
+          collect anonymized usage data such as page views and approximate location (cookie-based,
+          loaded only after consent); Cloudflare Web Analytics is cookieless and collects aggregate
+          page-view data without a consent gate.
+        </li>
+        <li>
+          <strong>Cloudflare</strong> — our hosting provider, which may process basic request data
+          for security and performance.
+        </li>
+      </ul>
+
+      <h3>Advertising cookies and the opt-out link</h3>
+      <p>
+        Third-party vendors, including Google, use cookies to serve ads based on your prior visits to
+        this website or other websites. Google's use of advertising cookies enables it and its partners
+        to serve ads to you based on your visit to this site and/or other sites on the internet.
+      </p>
+      <p>
+        You may opt out of personalized advertising by visiting <a
+          href="https://www.google.com/settings/ads"
+          target="_blank"
+          rel="noopener noreferrer nofollow">Google Ads Settings</a
+        >. You can also opt out of a broader set of vendors through{' '}
+        <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer nofollow"
+          >aboutads.info</a
+        >. Third-party vendor cookies help deliver ads and measure their effectiveness. You can disable
+        cookies in your browser settings, and that choice will not stop any calculator on this site
+        from working.
+      </p>
+
+      <h3>Analytics opt-out</h3>
+      <p>
+        If you do not want your browsing to be measured by Google Analytics, you can install the{' '}
+        <a
+          href="https://tools.google.com/dlpage/gaoptout"
+          target="_blank"
+          rel="noopener noreferrer nofollow">Google Analytics Opt-out Browser Add-on</a
+        >. Doing so stops Google Analytics data collection for your browser regardless of what you
+        choose on our consent banner.
+      </p>
+
+      <h2>Cookies</h2>
+      <p>
+        Some third-party services set cookies. You can control cookies through your browser settings.
+        Disabling cookies may affect ad personalization but will not prevent you from using any
+        calculator or reading any guide. Our <a href="/cookie-policy/">cookie policy</a> lists every
+        cookie and local storage key we set, with what each one does.
+      </p>
+
+      <h2>Legal Bases for Processing (EEA, UK and Switzerland)</h2>
+      <p>
+        Where the GDPR or a comparable law applies, we rely on the following bases:
+      </p>
+      <ul>
+        <li>
+          <strong>Consent</strong> — for advertising and cookie-based analytics. You can withdraw it
+          at any time by clearing the consent banner through the "Privacy choices" link in the
+          footer, which re-opens the banner.
+        </li>
+        <li>
+          <strong>Legitimate interests</strong> — for keeping the site secure and serving pages
+          reliably through Cloudflare.
+        </li>
+        <li>
+          <strong>Contract</strong> — for storing a scenario you explicitly ask us to save, if and when
+          you use that feature.
+        </li>
+      </ul>
+
+      <h2>Your Rights</h2>
+      <p>
+        If you are in the EEA, the UK or Switzerland, you have the right to:
+      </p>
+      <ul>
+        <li>Ask us for a copy of the personal data we hold about you</li>
+        <li>Ask us to correct data that is inaccurate or incomplete</li>
+        <li>Ask us to delete data we no longer have a reason to keep</li>
+        <li>Restrict or object to how we use your data</li>
+        <li>Receive your data in a portable, machine-readable format</li>
+        <li>Withdraw consent at any time, without giving a reason</li>
+        <li>
+          Lodge a complaint with your local data protection authority (for example the ICO in the UK
+          or your country's authority in the EU)
+        </li>
+      </ul>
+      <p>
+        We keep so little data about you that most of these requests resolve immediately — there is
+        generally nothing personal on file to retrieve. Write to <a href={`mailto:${email}`}>{email}</a>
+        and we will respond.
+      </p>
+
+      <h2>California Residents (CCPA / CPRA)</h2>
+      <p>
+        If you are a California resident, the California Consumer Privacy Act and the California
+        Privacy Rights Act give you rights over personal information. In practice this site does not
+        collect personal information as defined by those laws: there is no account, no form that
+        transmits data, and no sale of personal information. Advertising partners may set their own
+        cookies subject to their own opt-out tools, including the{' '}
+        <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer nofollow"
+          >aboutads.info choices page</a
+        > and <a
+          href="https://www.google.com/settings/ads"
+          target="_blank"
+          rel="noopener noreferrer nofollow">Google Ads Settings</a
+        >.
+      </p>
+      <p>
+        We do not discriminate against anyone for exercising a privacy right, and we do not offer a
+        financial incentive or price difference in exchange for personal information.
+      </p>
+
+      <h2>International Transfers</h2>
+      <p>
+        Some of the third-party services listed above operate servers outside your country. Where
+        information is transferred internationally, it is transferred under the safeguards those
+        providers publish, including Standard Contractual Clauses where applicable.
+      </p>
+
+      <h2>How Long We Keep Data</h2>
+      <p>
+        Data that you enter into a calculator is not sent to us and is not retained anywhere. Consent
+        preferences stay in your browser until you clear them. Where a third-party provider retains
+        data it collects — advertising identifiers, for example — that retention is governed by that
+        provider's own policy and retention periods.
+      </p>
+
+      <h2>Children's Privacy</h2>
+      <p>
+        {site.name} is not directed at children under 13, and we do not knowingly collect information
+        from children. Because the site has no accounts and no data collection forms, we have no
+        practical way of identifying or storing information about a child.
+      </p>
+
+      <h2>Your Choices and Controls</h2>
+      <ul>
+        <li>Reject or change consent through the "Privacy choices" link in the footer</li>
+        <li>Opt out of personalised ads via Google Ads Settings or aboutads.info</li>
+        <li>Block third-party cookies in your browser</li>
+        <li>Clear all site data to remove local preferences and saved scenarios</li>
+        <li>
+          Ask us what we hold about you, or ask us to delete it, by writing to{' '}
+          <a href={`mailto:${email}`}>{email}</a>
+        </li>
+      </ul>
+
+      <h2>Security</h2>
+      <p>
+        The site is served over HTTPS. We do not transmit the numbers you enter into any calculator,
+        and we do not ask for personal information anywhere on the site, so there is very little for
+        us to protect. Third-party services we rely on maintain their own security practices.
+      </p>
+
+      <h2>Changes to This Policy</h2>
+      <p>
+        We may update this policy from time to time. Changes will be posted on this page, and the
+        "Last updated" date at the top will change. Material changes are also noted in the site's
+        changelog. If a change materially affects how information is used, we will ask for consent
+        again before the change takes effect.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Privacy questions and data requests: <a href={`mailto:${email}`}>{email}</a>. See the{' '}
+        <a href="/contact/">contact page</a> for other enquiries.
+      </p>
+    </>
+  )
+}
+
+{
+  page === 'cookie-policy' && (
+    <>
+      <p>
+        This page lists every cookie and local storage entry used on {site.name}, what each one does,
+        and how to switch it off. It is part of our <a href="/privacy-policy/">privacy policy</a>.
+      </p>
+
+      <h2>What Cookies Are</h2>
+      <p>
+        A cookie is a small text file a website asks your browser to store. Cookies let a site
+        remember a choice between page loads. Local storage works the same way but holds larger
+        values and is never sent to a server automatically.
+      </p>
+
+      <h2>Strictly Necessary</h2>
+      <p>
+        These are needed for the site to function and cannot be switched off. They store your consent
+        choice so the advertising and analytics scripts stay unloaded until you accept them.
+      </p>
+      <ul>
+        <li>
+          <strong>Consent record</strong> (local storage) — remembers whether you accepted or rejected
+          advertising cookies, so the banner does not reappear on every page.
+        </li>
+      </ul>
+
+      <h2>Analytics</h2>
+      <p>
+        Analytics measure which pages are read so we know which material is worth expanding. Google
+        Analytics is loaded only after you accept consent and uses first-party cookies to distinguish
+        one visit from the next. Cloudflare Web Analytics is cookieless — it aggregates page views
+        into a single daily figure and sets no identifier on your device — so it does not require
+        consent and cannot follow you between sites.
+      </p>
+
+      <h2>Advertising</h2>
+      <p>
+        Google AdSense and its partners use cookies and similar technologies to select advertising
+        based on your prior visits to this and other websites. Because ad selection depends on a
+        prior-visits cookie, these scripts are blocked until you accept consent. If you reject, the
+        site still works exactly the same — you simply see no personalised advertising.
+      </p>
+
+      <h2>Embedded Widgets</h2>
+      <p>
+        The calculator you can embed on other websites runs entirely inside the page that embeds it.
+        If a third-party site loads our widget, that site's own cookies apply in addition to ours; we
+        have no access to them.
+      </p>
+
+      <h2>How to Control Cookies</h2>
+      <ul>
+        <li>
+          <strong>Change your choice here</strong> — the "Privacy choices" link in the footer re-opens
+          the consent banner so you can accept, reject or change your answer.
+        </li>
+        <li>
+          <strong>Browser settings</strong> — every major browser lets you block cookies, delete
+          existing ones, or refuse third-party cookies specifically. Blocking cookies never breaks the
+          calculators.
+        </li>
+        <li>
+          <strong>Google Ads Settings</strong> —{' '}
+          <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer nofollow"
+            >google.com/settings/ads</a
+          > lets you control personalised advertising across Google's services.
+        </li>
+        <li>
+          <strong>aboutads.info</strong> —{' '}
+          <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer nofollow"
+            >aboutads.info/choices</a
+          > opts you out of a wider set of advertising vendors in one place.
+        </li>
+        <li>
+          <strong>GA Opt-out Add-on</strong> — the{' '}
+          <a
+            href="https://tools.google.com/dlpage/gaoptout"
+            target="_blank"
+            rel="noopener noreferrer nofollow">Google Analytics Opt-out Browser Add-on</a
+          > stops Google Analytics data collection for your browser.
+        </li>
+      </ul>
+
+      <h2>Do Not Track</h2>
+      <p>
+        Some browsers send a "Do Not Track" signal. Because our advertising is consent-based rather
+        than behaviour-based by default, we do not need to read that signal to honour the request —
+        rejecting consent already stops advertising cookies from being set.
+      </p>
+
+      <h2>Changes to This Policy</h2>
+      <p>
+        We may update this page as our tooling changes. The "Last updated" date at the top reflects
+        the latest revision.
+      </p>
+    </>
+  )
+}
+
+{
+  page === 'terms-of-service' && (
+    <>
+      <p>By accessing {site.name}, you agree to the following terms of service.</p>
+
+      <h2>Educational Use</h2>
+      <p>
+        All calculators, articles and reference material on this site are provided for general
+        education and information. They do not constitute financial, investment, tax or legal advice.
+        Nothing on this site is a recommendation to buy, sell or hold any asset, or to follow any
+        strategy. Read the full <a href="/disclaimer/">disclaimer</a>.
+      </p>
+
+      <h2>Not a Financial Institution</h2>
+      <p>
+        {site.name} is not a bank, broker, dealer, registered investment adviser or fiduciary. We do
+        not manage money, execute trades, hold assets, or give personalised advice. We sell nothing
+        and we do not accept deposits.
+      </p>
+
+      <h2>Eligibility</h2>
+      <p>
+        You must be at least 18 years old, or the age of majority where you live, to use this site. By
+        using it you confirm that you meet this requirement and that you are legally able to enter
+        into these terms.
+      </p>
+
+      <h2>Accuracy and Assumptions</h2>
+      <p>
+        We strive for accuracy but make no warranties regarding the completeness or correctness of any
+        result. Calculators assume constant rates and simplified conditions. Real-world returns,
+        inflation, taxes, fees, contributions and withdrawals vary, and none of them are included
+        unless the page says so explicitly. Always verify important decisions with a qualified
+        professional.
+      </p>
+      <p>
+        The figures on this site are estimates and shortcuts. The Rule of 72, Rule of 70 and Rule of
+        69.3 are approximations with a known error curve, not exact answers. The{' '}
+        <a href="/guides/rule-of-72-accuracy/">accuracy guide</a> shows exactly where each one drifts.
+      </p>
+
+      <h2>Permitted and Prohibited Use</h2>
+      <p>
+        You may use the calculators and guides for personal and internal business purposes. You may
+        not:
+      </p>
+      <ul>
+        <li>Republish substantial parts of the content as your own, whether modified or not</li>
+        <li>Scrape, bulk-download or systematically republish the site's content for a competing site</li>
+        <li>Frame the site or the widget in a way that implies we endorse your product or service</li>
+        <li>Use the calculators to send deceptive bulk communications or to support unlawful activity</li>
+        <li>Attempt to disrupt the site, probe it for vulnerabilities without permission, or bypass rate limits</li>
+      </ul>
+
+      <h2>Intellectual Property</h2>
+      <p>
+        The site's original text, design, code, tables and generated materials belong to {site.name} and
+        its contributors. Mathematical formulas and standard identities are not copyrightable and may be
+        used freely. See the <a href="/copyright/">copyright page</a> for reuse rules.
+      </p>
+
+      <h2>Third-Party Links and Advertising</h2>
+      <p>
+        This site may link to external resources that we do not control, and it displays advertising
+        served by third parties. We are not responsible for the content or practices of third-party
+        sites, nor for the content of advertisements. See the{' '}
+        <a href="/advertising-disclosure/">advertising disclosure</a>.
+      </p>
+
+      <h2>Disclaimer of Warranties</h2>
+      <p>
+        The site is provided "as is" and "as available" without warranty of any kind, express or
+        implied, including any warranty of merchantability, fitness for a particular purpose,
+        accuracy or non-infringement. We do not warrant that the site will be uninterrupted, error-free
+        or available at any particular time.
+      </p>
+
+      <h2>Limitation of Liability</h2>
+      <p>
+        To the maximum extent permitted by law, use of this site is at your own risk. We are not liable
+        for any damages arising from your use of the site or reliance on its content, including
+        investment decisions made in reliance on a result shown here. Where liability cannot be
+        excluded by law, our total aggregate liability arising out of or relating to the site is
+        limited to the greater of the amount you paid us for access to the site (which is zero, since
+        access is free) or fifty US dollars (US$50).
+      </p>
+
+      <h2>Indemnity</h2>
+      <p>
+        You agree to indemnify and hold harmless {site.name} and its contributors against any claim,
+        demand, loss or expense (including reasonable legal fees) arising from your misuse of the site
+        or your breach of these terms.
+      </p>
+
+      <h2>Governing Law and Disputes</h2>
+      <p>
+        These terms are governed by the laws applicable in the operator's jurisdiction, without regard
+        to conflict-of-law rules. Before bringing any formal action, please write to us — most
+        disagreements are a misread formula and are fixed fastest that way. Nothing in these terms
+        limits rights you have under mandatory consumer protection law in your country of residence.
+      </p>
+
+      <h2>Changes to These Terms</h2>
+      <p>
+        We may revise these terms at any time. Continued use of the site after changes constitutes
+        acceptance of the updated terms. The "Last updated" date at the top reflects the current
+        revision.
+      </p>
+
+      <h2>Contact</h2>
+      <p>
+        Questions about these terms: <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+    </>
+  )
+}
+
+{
+  page === 'disclaimer' && (
+    <>
+      <p>
+        This page sets out, in plain language, the limits of what {site.name} can do for you. Please
+        read it before using any result for a decision that costs you money.
+      </p>
+
+      <h2>Not Financial, Investment, Tax or Legal Advice</h2>
+      <p>
+        Everything on this site is educational material about arithmetic. It is not financial advice,
+        investment advice, tax advice, legal advice, or a recommendation of any kind. We are not
+        registered with any regulator as an investment adviser, broker-dealer or financial planner,
+        and we do not hold client assets.
+      </p>
+
+      <h2>Every Result Is an Estimate</h2>
+      <p>
+        A doubling time is only meaningful under assumptions that real money never satisfies. Every
+        calculator on this site assumes, unless its own page says otherwise:
+      </p>
+      <ul>
+        <li>The rate is constant for the whole period</li>
+        <li>Compounding happens at a fixed frequency</li>
+        <li>There are no taxes, no fees, no withdrawals and no new contributions</li>
+        <li>There is no change in inflation, and no change in the behaviour of prices</li>
+        <li>Interest is credited without penalty, default or interruption</li>
+      </ul>
+      <p>
+        Real returns are not constant. A portfolio that returns 8% a year on average does not double
+        every 9.01 years — it may take less or far longer depending on the path it took to get there.
+        A shortcut such as the Rule of 72 adds a further approximation on top of those assumptions.
+      </p>
+
+      <h2>Our Calculations Are Checked, Not Guaranteed</h2>
+      <p>
+        We verify every published number against the underlying formula through an automated audit and
+        unit tests. That is a statement about arithmetic, not about the future. We cannot verify
+        assumptions you supply, and we cannot know what your actual return, fee load or inflation rate
+        will be.
+      </p>
+
+      <h2>Debt and Credit</h2>
+      <p>
+        Doubling time is a gross-interest calculation. A credit card balance also accrues minimum
+        payments, late fees, and interest on interest. Use a full amortisation schedule before
+        deciding anything about a debt.
+      </p>
+
+      <h2>Do Your Own Diligence</h2>
+      <p>
+        If a money decision is on the line, talk to a qualified professional who can see your complete
+        situation — a fee-only financial planner, a licensed accountant or a lawyer, depending on the
+        question. A calculator is a first pass, not a second opinion.
+      </p>
+
+      <h2>Report an Error</h2>
+      <p>
+        If a result or a table on this site is wrong, tell us: <a href={`mailto:${email}`}>{email}</a>.
+        We correct errors and update the "Last updated" date on the affected page.
+      </p>
+    </>
+  )
+}
+
+{
+  page === 'advertising-disclosure' && (
+    <>
+      <p>
+        {site.name} is free to use and is funded by advertising. This page explains how that works
+        and — more importantly — what advertising does <em>not</em> influence.
+      </p>
+
+      <h2>How the Site Is Funded</h2>
+      <p>
+        We display advertisements supplied by Google AdSense and other third-party advertising
+        partners. When you click an ad or complete an advertised action, the advertiser may pay us.
+        Advertising revenue is the only way we are paid.
+      </p>
+
+      <h2>Editorial Independence</h2>
+      <p>
+        No advertiser sees, reviews, approves or requests a change to any formula, table, verdict or
+        guide on this site. Our editorial decisions are made independently, and that separation is
+        structural, not a promise: advertising is placed by a script that has no access to our content
+        files.
+      </p>
+      <p>
+        In practice this means:
+      </p>
+      <ul>
+        <li>
+          We do not call a rule "accurate" or "inaccurate" based on who advertises next to it.
+        </li>
+        <li>We do not publish "best" or "top" lists of products paid for by the brands listed.</li>
+        <li>
+          Where we mention a specific rate, product or scenario, the reason is that it illustrates the
+          mathematics — not that a partner asked us to.
+        </li>
+      </ul>
+
+      <h2>Why Advertising Loads Only After Consent</h2>
+      <p>
+        Advertising scripts are blocked until you accept the consent banner. Rejecting consent gives
+        you the same calculators and the same guides, with no advertising scripts running at all.
+      </p>
+
+      <h2>Affiliate Links</h2>
+      <p>
+        We do not currently run affiliate links. If we introduce them in future, every page carrying
+        one will say so above the link, and affiliate revenue will never influence a formula, a
+        verdict or a comparison.
+      </p>
+
+      <h2>Advertiser Accuracy</h2>
+      <p>
+        Advertisements are supplied by third parties, not by us. We do not review or endorse the
+        claims in third-party advertisements, and their presence on this site is not a recommendation
+        to buy anything.
+      </p>
+
+      <h2>Report a Misleading Ad</h2>
+      <p>
+        If an advertisement on this site is misleading, inappropriate or uses our name without
+        permission, tell us at <a href={`mailto:${email}`}>{email}</a> and we will ask the network to
+        review it.
+      </p>
+    </>
+  )
+}
+
+{
+  page === 'copyright' && (
+    <>
+      <h2>Copyright Notice</h2>
+      <p>
+        © {year} {site.name}. All original articles, calculators and written content on this site are
+        the intellectual property of {site.name} and its contributors.
+      </p>
+
+      <h2>Formulas and Standards</h2>
+      <p>
+        Mathematical formulas and standard identities are not copyrightable. The doubling-time
+        formula, the Rule of 72, the Rule of 70, the Rule of 69.3, the Rule of 114 and the Rule of 144
+        are standard mathematical facts and may be used freely in your own work. Where educational
+        sources are referenced, they are credited on the <a href="/guides/methodology/">methodology
+        page</a>.
+      </p>
+
+      <h2>Reusing Our Content</h2>
+      <p>
+        You may quote short excerpts with a visible link back to the source page. Bulk copying of
+        guides, tables or calculator output for republication is not permitted without written
+        permission — please write to <a href={`mailto:${email}`}>{email}</a>.
+      </p>
+      <p>
+        The <a href="/embed/">embeddable calculator</a> is explicitly permitted for use on other
+        websites, including commercial ones, under the terms published on that page.
+      </p>
+
+      <h2>Trademarks</h2>
+      <p>
+        "Doubling Time Calculator" and the site's design are used to identify this site. Other
+        products, companies and brands mentioned in our guides (including the Rule of 72 and related
+        names of common practice) remain the property of their respective owners and are used here for
+        identification and educational commentary only.
+      </p>
+
+      <h2>DMCA / Takedown</h2>
+      <p>
+        If you believe any content on this site infringes your copyright, please contact us via the{' '}
+        <a href="/contact/">contact page</a> with a detailed description of the allegedly
+        infringing material, the URL of the page, your contact details and a statement that you have
+        good-faith belief the use is not authorised by the copyright owner, the owner or an authorised
+        agent. We will review and respond to valid requests promptly.
+      </p>
+
+      <h2>Notice</h2>
+      <p>{site.legalNotice}</p>
+    </>
+  )
+}
+
+{
+  page === 'contact' && (
+    <>
+      <h2>Contact {site.name}</h2>
+      <p>
+        {site.name} is an independent educational tool. We read every message, and the fastest way to
+        get a correction made is to send one.
+      </p>
+
+      <h2>Email</h2>
+      {
+        email && (
+          <p>
+            <a class="font-semibold" href={`mailto:${email}`}>
+              {email}
+            </a>
+          </p>
+        )
+      }
+      <p>
+        Please include the page URL and, for calculation reports, the inputs you used and the value
+        you expected. That is usually enough for us to reproduce the problem and fix it.
+      </p>
+
+      <h2>What We Can Help With</h2>
+      <ul>
+        <li>
+          <strong>Calculation errors</strong> — a wrong number, a wrong unit, or a table that
+          disagrees with the calculator. These are our highest priority.
+        </li>
+        <li>
+          <strong>Request a topic</strong> — a scenario or shortcut you would like covered.
+        </li>
+        <li>
+          <strong>Embedding the calculator</strong> — how to place the widget on your site, and
+          customising its height and theme.
+        </li>
+        <li>
+          <strong>Copyright and takedown</strong> — see the <a href="/copyright/">copyright page</a>.
+        </li>
+        <li>
+          <strong>Advertising</strong> — direct advertising enquiries are welcome.
+        </li>
+      </ul>
+
+      <h2>What We Cannot Help With</h2>
+      <p>
+        We do not give financial, investment, tax or legal advice, and we cannot recommend a
+        particular product or strategy. We also cannot tell you what return you will actually earn —
+        nobody can. Please see the <a href="/disclaimer/">disclaimer</a> for the full boundary.
+      </p>
+
+      <h2>Response Time</h2>
+      <p>
+        We aim to reply to most messages within a few working days. Reports about a calculation error
+        are triaged first.
+      </p>
+
+      <h2>Online</h2>
+      <ul>
+        {site.social.official && (
+          <li>
+            <strong>Website:</strong>{' '}
+            <a href={site.social.official} target="_blank" rel="noopener noreferrer">
+              {site.social.official}
+            </a>
+          </li>
+        )}
+      </ul>
+
+      <h2>Reporting Issues</h2>
+      <p>
+        For copyright or takedown requests, see our <a href="/copyright/">Copyright page</a>. For
+        advertising disclosures, see the <a href="/advertising-disclosure/">advertising disclosure</a>.
+      </p>
+    </>
+  )
+}

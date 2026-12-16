@@ -1,0 +1,98 @@
+---
+title: "Rule of 144: Fourfold (Quadrupling) Time"
+description: "The Rule of 144 estimates how long it takes to quadruple your money. Learn why it equals two doublings and how it cross-checks Rule of 72."
+category: rules
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 144","quadrupling","finance"]
+summary: "The Rule of 144 estimates quadrupling time by dividing 144 by the annual rate. Because fourfold growth equals two doublings, it is exactly twice the Rule of 72 — a useful internal consistency check."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the Rule of 144?",
+      "answer": "A shortcut for estimating how long an investment takes to quadruple: divide 144 by the annual rate. At 8%, about 18 years."
+    },
+    {
+      "question": "Why is Rule of 144 exactly twice Rule of 72?",
+      "answer": "Fourfold growth is two doublings, and each doubling takes the same time at a constant rate: 2 × (72 / r) = 144 / r."
+    },
+    {
+      "question": "What is the exact quadrupling time formula?",
+      "answer": "Solve 4 = (1+r)^t for t, which gives t = ln(4) / ln(1 + r) for discrete growth, or ln(4)/r for continuous growth."
+    },
+    {
+      "question": "Does the 2x relationship hold with changing returns?",
+      "answer": "No. If each doubling period takes a different amount of time, the quadrupling time is the sum of two unequal periods rather than twice one of them."
+    }
+  ]
+---
+
+## Fourfold growth
+
+The Rule of 144 estimates the time to grow an investment to four times its starting value:
+
+```text
+T_4x ≈ 144 / r%
+```
+
+At 8%, that is `144/8 = 18` years — exactly double the Rule of 72 estimate of 9 years.
+
+## Why it works
+
+Quadrupling is two consecutive doublings. At a constant rate each doubling takes the same amount of time, so the total is simply 2 × doubling time. Since doubling is `72/r`, quadrupling is `144/r`.
+
+## The exact formula
+
+Solve `4 = (1+r)^t` for `t`:
+
+```text
+t = ln(4) / ln(1 + r)
+```
+
+For continuous compounding it simplifies to `ln(4)/r`. The derivation is on the [doubling time formula page](/guides/doubling-time-formula/).
+
+| Annual return | Rule of 144 | Exact (annual compounding) | Error |
+| --- | --- | --- | --- |
+| 4% | 36.00 years | 35.35 years | +0.65 (over) |
+| 6% | 24.00 years | 23.79 years | +0.21 (over) |
+| 8% | 18.00 years | 18.01 years | −0.01 (under) |
+| 10% | 14.40 years | 14.55 years | −0.15 (under) |
+| 12% | 12.00 years | 12.23 years | −0.23 (under) |
+| 15% | 9.60 years | 9.92 years | −0.32 (under) |
+
+The error pattern is exactly twice the Rule of 72's, because the answer is exactly twice as long. That is the cleanest internal consistency check in the whole family of rules.
+
+## Cross-check your numbers
+
+This relationship is a free sanity check: if your doubling estimate is 7 years, your quadrupling estimate must be 14. If the two disagree, one calculation is wrong.
+
+It also works as a check on the other direction. If someone tells you a portfolio quadruples in 18 years at 8%, the implied doubling time is 9 years — the same answer.
+
+## Beyond fourfold
+
+The pattern extends to any power of two, because each doubling is a clean multiple of the last:
+
+| Multiple | Shortcut constant | Doublings |
+| --- | --- | --- |
+| 2× | 72 | 1 |
+| 4× | 144 | 2 |
+| 8× | 216 | 3 |
+| 16× | 288 | 4 |
+| 32× | 360 | 5 |
+
+Tripling does not fit this pattern — it needs its own constant. [Rule of 114](/rules/rule-of-114/) covers that case, and it sits between 72 and 144 because tripling is 1.585 doublings.
+
+For a general multiple, use the [doubling sequence calculator](/tools/doubling-sequence/) — enter the target and it counts the doubling steps for you.
+
+## Why quadrupling is a useful target
+
+Four times your starting wealth is a meaningful milestone in a long plan:
+
+- **A 4× portfolio** is often a reasonable "first real milestone" figure for a retirement projection.
+- **It cross-checks** your doubling estimate for free, as above.
+- **It maps directly to FIRE**: at a 4% withdrawal rate you need 25× annual spending, and the path to 25× runs through 4×, 16× and 25× — see [FIRE planning](/scenarios/fire-doublings/).
+
+## Caveat
+
+The clean 2× relationship holds because the rate is constant. With changing returns, each doubling period can differ, and the quadrupling time is the sum of two unequal periods. Check [common doubling time mistakes](/guides/common-doubling-time-mistakes/) before you rely on any of this for a real plan. The [rules family guide](/guides/rule-of-72-family/) compares 144 against 114, 72, 70 and 69.3 at every rate, and the [doubling time by rate table](/tools/doubling-time-by-rate/) lists exact doubling times for any rate you care about.

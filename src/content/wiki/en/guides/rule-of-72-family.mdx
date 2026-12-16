@@ -1,0 +1,150 @@
+---
+title: "Rule of 72, 70, 69.3, 114 and 144: The Full Family"
+description: "All five doubling shortcuts compared side by side — Rule of 69.3, 70, 72, 114 and 144 — with the exact answer, the error at every rate, and which one to use."
+category: guides
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 72","rule of 70","rule of 69.3","rule of 114","rule of 144","comparison","mathematics"]
+summary: "There is no single correct doubling shortcut. The best constant depends on the rate: 69.3 for continuous growth, 70 below 5%, 72 from about 5% up, 114 for tripling and 144 for quadrupling. This page compares all five against the exact answer."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the difference between the Rule of 72, 70 and 69.3?",
+      "answer": "Only the numerator. Each rule divides a constant by the annual rate percentage to estimate the doubling time. The exact constant for continuous growth is 69.3; 70 is best near a 2% rate, and 72 is best near 8%. The two are equally close to the true answer at about 4.9%."
+    },
+    {
+      "question": "Which rule should I use?",
+      "answer": "Use 72 for anything between about 5% and 20% — that covers most investment returns. Use 70 below 5%, which is where inflation and population growth sit. Use 69.3 only when growth is continuous. For a number that matters, use the exact formula."
+    },
+    {
+      "question": "Why is 72 used instead of 69.3?",
+      "answer": "69.3 is the mathematically exact constant for continuous compounding, but it does not divide cleanly by anything. 72 divides evenly by 2, 3, 4, 6, 8, 9 and 12, so 72 divided by 6 is 12 and 72 divided by 8 is 9 — mental arithmetic stays easy, which is the whole point of a shortcut."
+    },
+    {
+      "question": "What are the Rule of 114 and Rule of 144?",
+      "answer": "They are the same shortcut scaled to larger multiples: 114 divided by the rate gives years to triple, and 144 divided by the rate gives years to quadruple. Since a quadrupling is two doublings, 144 is also just 72 times two."
+    }
+  ]
+---
+
+People ask whether the Rule of 72 or the Rule of 70 is correct, as if one of them is a mistake. Both are legitimate. They are the same formula with a different numerator, and the right numerator depends on the rate you are working with.
+
+There are five shortcuts in this family, and they all come from the same place. Once you see where the constants come from, choosing between them stops being a matter of memory.
+
+## The five shortcuts at a glance
+
+| Shortcut | Estimates | Formula | Best for |
+| --- | --- | --- | --- |
+| Rule of 69.3 | Time to double | `69.3 / r%` | Continuous growth; the mathematically exact constant |
+| Rule of 70 | Time to double | `70 / r%` | Low rates — inflation, population, biology |
+| Rule of 72 | Time to double | `72 / r%` | Investment returns, roughly 5% to 20% |
+| Rule of 114 | Time to triple | `114 / r%` | Three times a starting amount |
+| Rule of 144 | Time to quadruple | `144 / r%` | Four times a starting amount |
+
+All five are the same move: divide a constant by the rate, expressed in percentage points. The only difference between them is the constant — and the constant is doing the tuning.
+
+## Why the constant cannot be right for every rate
+
+Start from the exact formula for discrete annual compounding:
+
+```
+T = ln(2) / ln(1 + r)
+```
+
+Now ask a different question. Suppose we want a constant `K` such that `K / r%` gives exactly this `T`. Solve for it:
+
+```
+K = r% × ln(2) / ln(1 + r)
+```
+
+That is the **optimal numerator at that rate** — the one constant that is exactly right for that particular rate and nothing else. Compute it and the shape is unmistakable:
+
+| Rate | Optimal numerator | Nearest famous shortcut |
+| --- | --- | --- |
+| 1% | 69.66 | 69.3 |
+| 2% | 70.01 | **70** |
+| 3% | 70.35 | 70 |
+| 4% | 70.69 | 70 |
+| 5% | 71.03 | — |
+| 8% | 72.05 | **72** |
+| 10% | 72.73 | 72 |
+| 15% | 74.39 | — |
+| 20% | 76.04 | — |
+| 30% | 79.26 | — |
+
+The optimal numerator climbs steadily with the rate. It is about 69.7 at 1%, about 70 at 2%, about 72 at 8%, and nearly 79 at 30%.
+
+That is the entire reason the family exists. No single constant can track a curve that moves, so the practical choice is between constants that are each right in a different part of the range:
+
+- **Rule of 70** is essentially exact at 2%, and stays closer than 72 all the way up to about **4.9%**.
+- **Rule of 72** is essentially exact at 8%, and pulls ahead of Rule of 70 above about 4.9%, keeping the lead from there on.
+- **Rule of 69.3** is the limit of the curve as the rate approaches zero — the constant that makes the shortcut exact for continuous growth.
+
+At 4.9% the two are equally far from the true answer. Below it, Rule of 70 wins. Above it, Rule of 72 wins and never gives the lead back. We checked this against the [full accuracy table](/guides/rule-of-72-accuracy/), where every rate from 1% to 30% is listed with its error.
+
+## Side by side at common rates
+
+The exact answer is the reference. Each shortcut is then the number of years it gives.
+
+| Rate | Exact years | Rule of 69.3 | Rule of 70 | Rule of 72 | Closest |
+| --- | --- | --- | --- | --- | --- |
+| 2% | 35.00 | 34.65 | **35.00** | 36.00 | Rule of 70 |
+| 4% | 17.67 | 17.32 | **17.50** | 18.00 | Rule of 70 |
+| 6% | 11.90 | 11.55 | 11.67 | **12.00** | Rule of 72 |
+| 8% | 9.01 | 8.66 | 8.75 | **9.00** | Rule of 72 |
+| 10% | 7.27 | 6.93 | 7.00 | **7.20** | Rule of 72 |
+| 12% | 6.12 | 5.77 | 5.83 | **6.00** | Rule of 72 |
+| 15% | 4.96 | 4.62 | 4.67 | **4.80** | Rule of 72 |
+| 20% | 3.80 | 3.46 | 3.50 | **3.60** | Rule of 72 |
+
+Rule of 69.3 sits below the exact answer everywhere in this range, because it is tuned for continuous compounding while these rows assume annual compounding. Continuous compounding genuinely reaches its doubling point slightly earlier than annual compounding does — the difference is a fraction of a year. The [discrete versus continuous guide](/guides/discrete-vs-continuous-compounding/) works through why.
+
+## Which one should you use?
+
+Ask three questions in order.
+
+**What is the rate?** Below 5%, use Rule of 70 — that covers inflation, population growth and most biology. Between 5% and 20%, use Rule of 72, which covers essentially every realistic investment return. Above 20% the shortcut is drifting in percentage terms no matter which constant you pick, so compute it exactly.
+
+**Does the answer need to be right?** If a date, a payment or a decision hangs on the answer, use the [doubling time calculator](/tools/doubling-time-calculator/) and take the exact value. The shortcut exists for orientation, not for commitments.
+
+**Are you doubling, tripling or quadrupling?** Doubling is 72 (or 70, or 69.3). Tripling is 114. Quadrupling is 144.
+
+## Why 72 won in finance
+
+Two reasons, and both are about the rate range where money actually grows.
+
+First, 72 sits almost exactly on the optimal-numerator curve at 8% — 72.05 — and 8% is close to the long-run return of a diversified stock portfolio. A shortcut that is exact where its users actually work wins.
+
+Second, and this is the part people forget: **72 divides cleanly by 2, 3, 4, 6, 8, 9 and 12**. At 6% you get 12 years without doing anything clever. At 8% you get 9 years. At 9% you get 8 years. At 12% you get 6 years. At 3% you get 24. A shortcut you cannot do in your head is not a shortcut, and 69.3 divides by nothing useful at all.
+
+That is why the Rule of 72 became the finance default while demographers and ecologists kept the Rule of 70 — different rates, different constants, same idea. The [history of the Rule of 72](/guides/history-of-rule-of-72/) traces how the constant drifted over two centuries.
+
+## The family in one table
+
+All five shortcuts against the exact answer at the same rates, including the tripling and quadrupling versions.
+
+| Rate | Exact double years | Rule of 72 | Exact triple years | Rule of 114 | Exact quadruple years | Rule of 144 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 4% | 17.67 | 18.00 | 28.01 | 28.50 | 35.35 | 36.00 |
+| 6% | 11.90 | 12.00 | 18.85 | 19.00 | 23.79 | 24.00 |
+| 8% | 9.01 | 9.00 | 14.27 | 14.25 | 18.01 | 18.00 |
+| 10% | 7.27 | 7.20 | 11.53 | 11.40 | 14.55 | 14.40 |
+| 12% | 6.12 | 6.00 | 9.69 | 9.50 | 12.23 | 12.00 |
+
+Notice that 114 is most accurate at 8% and 144 at 8% too — they inherit 72's tuning because they are built on it. A tripling takes about 1.585 doubling periods, and 72 × 1.585 ≈ 114.1. A quadrupling is exactly two doublings, so 144 is 72 × 2.
+
+## A worked example
+
+A portfolio grows at 7% a year. Which shortcut?
+
+At 7% the exact doubling time is 10.24 years. Rule of 72 gives 10.29 — off by about three weeks. Rule of 70 gives 10.00 — off by about three months. Rule of 72 wins, and the margin is small.
+
+But the interesting question is what the portfolio looks like over a working lifetime. At 7%, ten years is one doubling. Thirty years is roughly three. A starting balance of $20,000 becomes $160,000 over thirty years, and it is the same $160,000 whether the portfolio started at $1,000 and tripled, or at $40,000 and doubled — the doubling time tells you how the arithmetic behaves, not where you started. The [doubling sequence tool](/tools/doubling-sequence/) walks through the full ladder.
+
+## Where to go next
+
+- The [Rule of 72 versus Rule of 70](/rules/rule-of-72-vs-70/) head-to-head, with the error at every rate.
+- The [complete accuracy table](/guides/rule-of-72-accuracy/) from 1% to 30%, with errors in years and in percent.
+- The [Rule of 114 page](/rules/rule-of-114/) and the [Rule of 144 page](/rules/rule-of-144/), if tripling or quadrupling is your question.
+- The [methodology](/guides/methodology/), which explains how every number on this site is derived and verified.

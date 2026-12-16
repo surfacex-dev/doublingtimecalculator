@@ -1,0 +1,95 @@
+---
+title: "Rule of 114: How Fast Does Money Triple?"
+description: "The Rule of 114 estimates how long it takes an investment to triple at a constant annual rate. Formula, examples and comparison with exact results."
+category: rules
+date: 2026-12-16
+lastModified: 2026-12-16
+tags: ["rule of 114","tripling","finance"]
+summary: "The Rule of 114 estimates tripling time by dividing 114 by the annual rate. At 8%, an investment triples in roughly 14.25 years. It is the tripling companion to the Rule of 72."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "What is the Rule of 114?",
+      "answer": "A shortcut for estimating tripling time: divide 114 by the annual rate as a percentage. At 6%, money triples in about 19 years."
+    },
+    {
+      "question": "Why 114?",
+      "answer": "Tripling takes about 1.585 doubling periods, and 72 × 1.585 ≈ 114. That scaling is where the constant comes from."
+    },
+    {
+      "question": "What is the exact tripling time formula?",
+      "answer": "Solve 3 = (1+r)^t for t, which gives t = ln(3) / ln(1 + r) for discrete growth, or ln(3)/r for continuous growth."
+    },
+    {
+      "question": "Is 114 exact?",
+      "answer": "No. The scaled constant is 114.1, and discrete compounding pushes the true answer a little longer still. At 8% the shortcut gives 14.25 years against an exact 14.28."
+    }
+  ]
+---
+
+## Tripling time
+
+The Rule of 72 answers "when do I double?" The Rule of 114 answers "when do I triple?" Divide 114 by the annual rate:
+
+```text
+T_3x ≈ 114 / r%
+```
+
+The constant comes from the Rule of 72 scaled by the number of doublings a tripling takes: `72 × ln(3)/ln(2) = 72 × 1.585 ≈ 114.1`. 114 is the memorable rounded version.
+
+## The exact formula
+
+Tripling is the same problem as doubling with 3 in place of 2. Solve `3 = (1+r)^t` for `t`:
+
+```text
+t = ln(3) / ln(1 + r)
+```
+
+For continuous compounding it simplifies to `ln(3)/r`. Both are derived on the [doubling time formula page](/guides/doubling-time-formula/), which works through the algebra step by step.
+
+## Examples
+
+| Annual return | Rule of 114 | Exact (annual compounding) | Error |
+| --- | --- | --- | --- |
+| 4% | 28.50 years | 28.01 years | +0.49 (over) |
+| 6% | 19.00 years | 18.85 years | +0.15 (over) |
+| 8% | 14.25 years | 14.27 years | −0.02 (under) |
+| 10% | 11.40 years | 11.53 years | −0.13 (under) |
+| 12% | 9.50 years | 9.69 years | −0.19 (under) |
+| 15% | 7.60 years | 7.86 years | −0.26 (under) |
+
+The crossover again sits between 7% and 8%, for the same reason as with the Rule of 72 — 114 is derived from 72 and inherits its tuning.
+
+## Relationship to doubling
+
+Tripling is not the same as one and a half doublings. Two doublings give 4×; tripling sits between, so its time is about 1.585× the doubling time. That is why 114 ≈ 72 × 1.585.
+
+You can derive it another way. Since `3 = 2^1.585`, tripling time equals 1.585 doubling times:
+
+```text
+T_3x = 1.585 * (72 / r%) = 114 / r%
+```
+
+| Growth | Doublings needed | Time at 8% |
+| --- | --- | --- |
+| 2× | 1.0 | 9 years |
+| 3× | 1.585 | 14.25 years |
+| 4× | 2.0 | 18 years |
+| 8× | 3.0 | 27 years |
+
+The [Rule of 144 page](/rules/rule-of-144/) covers the 4× case, which is exactly two doublings.
+
+## Why it is useful
+
+Tripling is the right unit for several practical questions:
+
+- **Long-horizon planning.** "When does my portfolio reach 3× today's value?" is often the question people actually have, and 114 answers it in one division.
+- **Comparing targets.** If you need 25× your spending for FIRE, that is about 4.64 doublings — see [FIRE planning](/scenarios/fire-doublings/).
+- **Cross-checking.** If your doubling estimate and tripling estimate are inconsistent, one of them is wrong.
+
+For a general multiple-to-time conversion, use the [doubling sequence calculator](/tools/doubling-sequence/) — enter the multiple and it counts the doubling steps.
+
+## Caveat
+
+As with all shortcuts, accuracy falls at high rates. Use the exact formula when precision matters, and see [common doubling time mistakes](/guides/common-doubling-time-mistakes/) for the errors that quietly produce wrong answers. Where 114 sits relative to 72, 70 and 144 is covered in [the full rules family guide](/guides/rule-of-72-family/).
