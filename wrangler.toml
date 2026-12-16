@@ -22,7 +22,7 @@
 #
 # Reference: https://developers.cloudflare.com/pages/functions/wrangler-configuration/
 
-name = "doublingtimecalculator-net"
+name = "doublingtimecalculator"
 compatibility_date = "2026-08-11"
 pages_build_output_dir = "dist"
 
@@ -51,12 +51,9 @@ PUBLIC_CF_BEACON_TOKEN = ""
 #PUBLIC_ADSENSE_SLOT_STICKY = ""
 #PUBLIC_ADSENSE_SLOT_SIDEBAR = ""
 #PUBLIC_ADSENSE_SLOT_INCONTENT = ""
-# Adsterra not used — this site is AdSense-only. (Framework still carries the
-# Adsterra components for template compatibility; all slots stay empty.)
-# Google Analytics (consent-gated — loads only after the visitor accepts)
-PUBLIC_GA_ID = "G-YQYK5Q99VR"
-# Product telemetry disabled.
-#PUBLIC_VIBECAFE_PRODUCT_ID = ""
-#PUBLIC_VIBECAFE_AUTH_KEY = ""
+# Google Analytics via a Google Tag Manager container (consent-gated — loads
+# only after the visitor accepts). The container ID is what gtag/js expects;
+# GA4 is configured inside the container, so there is no separate G- ID here.
+PUBLIC_GA_ID = "GTM-W77VQDGG"
 # Google Search Console verification meta token
 #PUBLIC_GSC_VERIFICATION = ""
