@@ -58,7 +58,8 @@
     "refresh-audit": "tsx scripts/refresh-audit.ts",
     "check-numbers": "tsx scripts/check-numbers.ts",
     "gen-cheat-sheet": "tsx scripts/gen-cheat-sheet.ts",
-    "setup-domain": "tsx scripts/setup-custom-domain.ts"
+    "setup-domain": "tsx scripts/setup-custom-domain.ts",
+    "setup-deploy-token": "tsx scripts/setup-deploy-token.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.1",

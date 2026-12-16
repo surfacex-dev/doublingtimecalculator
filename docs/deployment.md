@@ -13,22 +13,24 @@
 | 域名注册 | ✅ 已注册（Spaceship），NS 已指向 Cloudflare |
 | Cloudflare zone | ✅ active |
 | Pages 项目 `doublingtimecalculator` | ✅ 已创建并部署 |
-| 线上地址 | `https://doublingtimecalculator.pages.dev` |
+| 线上地址 | `https://doublingtimecalculator.net`（主域已生效）｜`https://doublingtimecalculator.pages.dev` |
 | 邮件路由 | ✅ 已启用，`support@` → `zwjsoft@gmail.com` 转发规则已生效 |
 | Google 统计 | ✅ GTM 容器 `GTM-W77VQDGG`（容器内已配 GA4） |
-| **自定义域 DNS** | ❌ **缺 CNAME 记录——最后一步** |
+| **自定义域 DNS** | ✅ apex 与 www 都已指向 Pages（apex 200，`www` 308 → apex） |
+| IndexNow | ✅ key 文件在线（`/<key>.txt`），提交通道已验证（HTTP 200） |
 
-### 🚨 最后一步：根域 CNAME 记录
+### ✅ 自定义域已生效（曾卡在 CNAME，这里保留修复方法）
 
 Cloudflare Pages 的自定义域需要 zone 里有一条指向 `doublingtimecalculator.pages.dev`
-的 CNAME。**Pages 不会自动创建根域的这条记录**（子域才会），所以域名当前停在
+的 CNAME。**Pages 不会自动创建根域的这条记录**（子域才会），所以缺它时域名会停在
 `pending`，Pages API 报的是：
 
 ```
 verification_data.error_message = "CNAME record not set"
 ```
 
-两种补法，任选其一：
+现在 apex 与 `www` 都已指向 Pages：apex 直接 200，`www` 308 跳到 apex。若要重建
+（例如换区域或迁移账号），两种补法，任选其一：
 
 **A. Dashboard 点两下（最快）**
 
@@ -238,6 +240,33 @@ wrangler pages deploy dist --project-name=doublingtimecalculator
 ```
 
 首次会问是否创建项目，选 yes。之后每次部署就一行命令。
+
+### 方式二之一：GitHub Actions 部署（本站实际使用的路径）
+
+本站的 Pages 项目是 **Direct Upload** 模式（无法转成 Cloudflare 的 Git 集成），
+所以部署走仓库里的 `.github/workflows/deploy.yml`：质量门禁 → build →
+`wrangler pages deploy`。它需要两个仓库配置：
+
+- Repository **variable** `CLOUDFLARE_ACCOUNT_ID` = `e8fff1e331e1c60adb6a2c5d666283af`
+- Repository **secret** `CLOUDFLARE_API_TOKEN` = 一把带
+  **Account → Cloudflare Pages → Edit**（Account Resources 含上面的账号）的 token
+
+> Cloudflare 现在用带前缀的新版 token 格式：`cfut_` / `cfat_` / `cfk_` + 40 位
+> 主体 + 8 位校验和 = **53 个字符**，尾部校验和意味着**错一个字符整个 token 就
+> 失效**，API 只回一句 `Invalid API Token (code 1000)`。所以不要往 GitHub 的
+> 网页表单里手打/粘贴——让脚本从文件读、再用 stdin 写进 secret：
+>
+> ```bash
+> # 1. 把 Cloudflare 控制台里那串 token 存成文件（只含 token 本身）
+> # 2. 写入仓库 secret（脚本会先校验 53 位形状，再走 stdin）
+> pnpm setup-deploy-token -- ./cf-token.txt
+> # 3. 触发部署
+> gh workflow run deploy.yml --ref main
+> ```
+>
+> Deploy 工作流第一步会调 `/user/tokens/verify` 预检：token 缺失、形状不对、
+> 权限不足、值已失效，四种情况会给出四种不同的报错，不会再只剩一句
+> wrangler 的 `Authentication error [code: 10000]`。
 
 ---
 
