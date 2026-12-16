@@ -66,16 +66,70 @@ jobs:
           # IndexNow workflow polls to prove this exact commit is live.
           CF_PAGES_COMMIT_SHA: ${{ github.sha }}
 
-      # Fail with a readable message instead of wrangler's own error, so a
-      # missing secret is obvious in the log.
+      # Preflight the token against the Cloudflare API before the upload.
+      # wrangler's own failure for a wrong-scope token is a bare
+      # "Authentication error [code: 10000]" with no hint about which
+      # permission is missing — this step turns that into a named
+      # permission and a link to the token settings.
       - name: Check deploy credentials
-        if: ${{ env.CLOUDFLARE_API_TOKEN == '' }}
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
         run: |
-          echo "::error::CLOUDFLARE_API_TOKEN is not set."
-          echo "Create it in GitHub: Settings → Secrets and variables →"
-          echo "Actions → New repository secret. Use a Cloudflare API token"
-          echo "with Account:Cloudflare Pages:Edit and Zone:DNS:Edit."
-          exit 1
+          set -uo pipefail
+
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::CLOUDFLARE_API_TOKEN is not set."
+            echo "Create it in GitHub: Settings → Secrets and variables →"
+            echo "Actions → New repository secret. Use a Cloudflare API token"
+            echo "with Account:Cloudflare Pages:Edit and Zone:DNS:Edit."
+            exit 1
+          fi
+
+          if [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "::error::CLOUDFLARE_ACCOUNT_ID repository variable is not set."
+            echo "Set it in GitHub: Settings → Secrets and variables →"
+            echo "Actions → Variables → New repository variable."
+            exit 1
+          fi
+
+          api() {
+            curl -sS -o /tmp/cf.json -w "%{http_code}" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              -H "Content-Type: application/json" \
+              "https://api.cloudflare.com/client/v4$1"
+          }
+
+          echo "-- token identity"
+          code="$(api /user/tokens/verify)"
+          echo "   /user/tokens/verify → HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::The token was rejected by the Cloudflare API (HTTP $code)."
+            head -c 400 /tmp/cf.json; echo
+            exit 1
+          fi
+
+          echo "-- accounts visible to the token"
+          code="$(api /accounts)"
+          echo "   /accounts → HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::warning::Cannot list accounts (HTTP $code). Add"
+            echo "::warning::Account → Account Settings → Read to the token."
+          fi
+
+          echo "-- Pages project access"
+          code="$(api "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator")"
+          echo "   GET /accounts/\$ACCOUNT/pages/projects/doublingtimecalculator → HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::This token cannot access the Pages project in account $CLOUDFLARE_ACCOUNT_ID (HTTP $code)."
+            echo "::error::Required permission: Account → Cloudflare Pages → Edit,"
+            echo "::error::with Account Resources including $CLOUDFLARE_ACCOUNT_ID."
+            echo "::error::Edit the token at https://dash.cloudflare.com/$CLOUDFLARE_ACCOUNT_ID/profile/api-tokens"
+            head -c 600 /tmp/cf.json; echo
+            exit 1
+          fi
+
+          echo "✅ token verified — Pages project reachable"
 
       - name: Deploy
         run: pnpm dlx wrangler@4 pages deploy dist --project-name doublingtimecalculator --branch main
