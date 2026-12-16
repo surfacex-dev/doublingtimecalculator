@@ -61,7 +61,8 @@
     "setup-domain": "tsx scripts/setup-custom-domain.ts",
     "setup-deploy-token": "tsx scripts/setup-deploy-token.ts",
     "check-deploy-credentials": "tsx scripts/check-deploy-credentials.ts",
-    "setup-pages-git": "tsx scripts/setup-pages-git.ts"
+    "setup-pages-git": "tsx scripts/setup-pages-git.ts",
+    "setup-pages-dev-redirect": "tsx scripts/setup-pages-dev-redirect.ts"
   },
   "dependencies": {
     "@astrojs/mdx": "^8.0.1",

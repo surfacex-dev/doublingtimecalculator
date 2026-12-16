@@ -87,7 +87,7 @@ pnpm dev              # dev server, http://localhost:4321
 pnpm build            # schema validation runs here; postbuild indexes Pagefind
 pnpm check            # astro check — 0 errors expected
 pnpm lint             # ESLint
-pnpm test             # Vitest — 19 suites (affiliates, agents-consistency, changelog, ci-gates, consent, content-links, content-utils, covers, doubling, i18n-smoke, indexnow, routing-flags, scenarios, search-index, seo, tags, today, url, versions)
+pnpm test             # Vitest — 20 suites (affiliates, agents-consistency, changelog, ci-gates, consent, content-links, content-utils, covers, doubling, i18n-smoke, indexnow, pages-dev-redirect, routing-flags, scenarios, search-index, seo, tags, today, url, versions)
 pnpm check-config     # nav/locale consistency across the three surfaces
 pnpm check-numbers    # re-derive every table number in the MDX corpus from src/lib/doubling.ts
 pnpm check-content    # content lint (no H1, heading levels, alt text, trailing-slash links, ≥3 internal links)

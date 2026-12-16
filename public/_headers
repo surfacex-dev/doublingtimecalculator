@@ -40,7 +40,9 @@
 
 # Deployment synchronization marker used by the optional IndexNow workflow.
 # Never cache it: the workflow must observe the exact commit that Pages serves.
-/.well-known/anvilwiki-deploy.txt
+# The filename must stay in sync with scripts/write-indexnow-key.ts — a stale
+# path here silently applies these rules to a file that does not exist.
+/.well-known/doublingtimecalculator-deploy.txt
   Cache-Control: no-store
   X-Robots-Tag: noindex, nofollow
 
@@ -50,3 +52,30 @@
 # unit pages themselves. Same-origin framing is unaffected.
 /ads/*
   Content-Security-Policy: frame-ancestors 'self'
+
+# ─── *.pages.dev host scoping ───────────────────────────────────────────
+# Pages keeps serving the project on <project>.pages.dev (and on the
+# per-deployment <hash>.<project>.pages.dev aliases) even after a custom
+# domain is attached. Those hosts return byte-identical content to the
+# custom domain, which Google treats as duplicate pages. The canonical tag
+# in the HTML points at the custom domain, but canonical is a hint, not an
+# instruction — it merges the two hosts slowly and sometimes not at all.
+#
+# The permanent fix is an account-level Bulk Redirect (301/308) from
+# *.pages.dev to the custom domain; see docs/deployment.md "收编
+# *.pages.dev". Bulk Redirects is configured in the Cloudflare dashboard,
+# not in this repo, so it can be missing (or be rolled back by someone else)
+# while these rules are always live. This is the belt to that braces:
+# keep the duplicate hosts out of the index entirely, so a missing redirect
+# costs rankings on pages.dev instead of splitting them across two hosts.
+#
+# `:project` and `:version` are Pages placeholders — they resolve to the
+# project name and the deployment hash respectively, so these two rules
+# cover both the production alias and every preview/deployment alias.
+# Scope is deliberately exact-host: the custom domain must NOT match, or
+# the live site would be marked noindex and drop out of search entirely.
+https://:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
+
+https://:version.:project.pages.dev/*
+  X-Robots-Tag: noindex, nofollow
