@@ -29,7 +29,7 @@ export interface SiteConfig {
    * page when set. AdSense reviewers look for a reachable contact channel;
    * if you run no social channels, set this.
    *
-   * ⚠️ PLACEHOLDER: hello@doublingtimecalculator.net is a stand-in. Replace
+   * ⚠️ PLACEHOLDER: support@doublingtimecalculator.net is a stand-in. Replace
    * it with a mailbox you actually read BEFORE submitting the site to Google
    * AdSense — a dead contact address is one of the most common reasons a
    * finance site gets rejected in review. Every legal page renders this one
@@ -99,7 +99,7 @@ export const site: SiteConfig = {
   tagline: 'See how fast anything doubles — and how far the shortcuts drift.',
   legalNotice:
     'Doubling Time Calculator is an independent educational tool. Results are estimates, not financial advice.',
-  contactEmail: 'hello@doublingtimecalculator.net',
+  contactEmail: 'support@doublingtimecalculator.net',
   social: {
     official: 'https://doublingtimecalculator.net',
   },

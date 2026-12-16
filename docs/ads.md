@@ -71,7 +71,7 @@ PUBLIC_ADSENSE_SLOT_SIDEBAR=2 PUBLIC_ADSENSE_SLOT_INCONTENT=3 pnpm build
 
 **当前唯一的 Blocker**:`doublingtimecalculator.net` 这个域名在公网 DNS 里**尚未注册**(RDAP 查询返回 404,MX/NS 均 NXDOMAIN)。所有 canonical、sitemap、`llms.txt`、IndexNow 推送和 AdSense 申请都指向一个解析不了的域名。域名注册 + Cloudflare Pages 自定义域绑定完成之前,申请会被直接拒。
 
-另一个必须先解决的小事:联系邮箱 `hello@doublingtimecalculator.net` 目前是占位值,域名注册后要换成真实可收信的邮箱,否则隐私政策里的联系渠道就是假的,GDPR 与 AdSense 审核都会卡。
+另一个必须先解决的小事:联系邮箱 `support@doublingtimecalculator.net` 目前是占位值,域名注册后要换成真实可收信的邮箱,否则隐私政策里的联系渠道就是假的,GDPR 与 AdSense 审核都会卡。
 
 ---
 

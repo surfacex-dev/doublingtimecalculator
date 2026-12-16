@@ -11,7 +11,7 @@
 **`doublingtimecalculator.net` 目前在公网 DNS 中没有注册记录**（MX / NS / SOA
 全部 NXDOMAIN，RDAP 返回 404）。这意味着：
 
-- `hello@doublingtimecalculator.net` 这样的联系邮箱**收不到信**——域名不存在，
+- `support@doublingtimecalculator.net` 这样的联系邮箱**收不到信**——域名不存在，
   邮件无法投递；
 - AdSense / GSC 的站点所有权验证无法完成；
 - 一切 canonical / sitemap URL 指向一个还没被接管的域名。
