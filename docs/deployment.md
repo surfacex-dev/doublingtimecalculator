@@ -260,13 +260,55 @@ wrangler pages deploy dist --project-name=doublingtimecalculator
 > # 1. 把 Cloudflare 控制台里那串 token 存成文件（只含 token 本身）
 > # 2. 写入仓库 secret（脚本会先校验 53 位形状，再走 stdin）
 > pnpm setup-deploy-token -- ./cf-token.txt
+> # 2b. 或者直接从已有的 .env 里读，不必复制粘贴
+> pnpm setup-deploy-token -- --env G:/CPA/video/hereimg.com/.env.production
 > # 3. 触发部署
 > gh workflow run deploy.yml --ref main
 > ```
 >
-> Deploy 工作流第一步会调 `/user/tokens/verify` 预检：token 缺失、形状不对、
-> 权限不足、值已失效，四种情况会给出四种不同的报错，不会再只剩一句
-> wrangler 的 `Authentication error [code: 10000]`。
+> ### ⚠️ 「token 失效」多半是「权限不够」——两者的报错长得很像
+>
+> Cloudflare 对**权限不足**和**凭据无效**都可能回 `Authentication error
+> [code: 10000]`，只看一条报错会误判。分辨办法是**多探一个端点**：
+>
+> | 探测                                        | 含义                                     |
+> | ------------------------------------------- | ---------------------------------------- |
+> | `GET /accounts`                             | 凭据本身有效                             |
+> | `GET /accounts/<id>/tokens/verify`          | 账户级 token 的**状态**（active / 失效）  |
+> | `GET /accounts/<id>/pages/projects/<name>`  | 有没有 **Pages:Edit** 权限              |
+>
+> **账户级 token（`cfat_`）不能拿去调 `/user/tokens/verify`**——那个端点只认
+> 用户级 token（`cfut_`），账户级 token 在那儿**必然**返回
+> `{"code":1000,"message":"Invalid API Token"}` / HTTP 401，哪怕它状态是
+> `active`。把它当成「token 死了」就会白折腾：官方文档写明
+> 「The `/user/tokens/verify` endpoint only verifies user API tokens. Use the
+> account endpoint for Account API tokens」。
+>
+> 本地自查（不打印 token 值，只打印状态与缺哪个权限）：
+>
+> ```bash
+> pnpm check-deploy-credentials -- --env G:/path/to/.env.production
+> pnpm check-deploy-credentials -- ./cf-token.txt
+> ```
+>
+> ### 加权限不用换 token
+>
+> 如果诊断结果是「token 有效但缺 Pages 权限」，**改权限即可，不必新建 token**：
+> Cloudflare 的 **Edit**（编辑）token 会**保留原密钥值**，只有 **Roll**（重新
+> 生成）才会换值。所以：
+>
+> 1. Cloudflare 控制台 → **Manage account → Account settings → Account API
+>    tokens**（用户级 token 则是 My Profile → API Tokens）
+> 2. 找到那把 token → **Edit**
+> 3. 加一条权限：**Account → Cloudflare Pages → Edit**，Account Resources 选
+>    `e8fff1e331e1c60adb6a2c5d666283af`（或 All accounts）
+> 4. （可选）再加 **Zone → DNS → Edit**，zone 选 `doublingtimecalculator.net`
+>    —— 只有当工作流需要自己建 CNAME 时才必需
+> 5. Save。**secret 里那串值不用动**，部署立刻能用
+>
+> Deploy 工作流的预检也照这个思路改好了：它分别探 `/accounts`、按 token 类型
+> 选对 verify 端点、再探 Pages 项目，三种失败给出三种不同的报错，不会再只剩
+> 一句 wrangler 的 `Authentication error [code: 10000]`。
 
 ---
 
