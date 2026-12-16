@@ -160,7 +160,12 @@ jobs:
               [0-9a-zA-Z]) fclass="letter-or-digit" ;;
               *) fclass="punctuation" ;;
             esac
-            echo "::error::Shape fingerprint: [${sig# }] first-char=${fclass}"
+            odd="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | grep -oE '[^0-9a-zA-Z]' | sort -u | tr '\n' ' ')"
+            head40="no"
+            if printf '%s' "$CLOUDFLARE_API_TOKEN" | cut -c1-40 | grep -qE '^[0-9a-zA-Z]{40}$'; then
+              head40="yes"
+            fi
+            echo "::error::Shape fingerprint: [${sig# }] first-char=${fclass} odd-chars=[${odd% }] first-40-are-token-like=${head40}"
             if [ "${#CLOUDFLARE_API_TOKEN}" != "${#trimmed}" ]; then
               echo "::error::The stored secret has leading/trailing whitespace — re-save it without spaces or a trailing newline."
             fi
