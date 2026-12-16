@@ -125,6 +125,42 @@ jobs:
           if [ -z "$RESOLVED" ]; then
             echo "::error::The Cloudflare API rejected every form of the stored token."
             echo "::error::Stored length ${#CLOUDFLARE_API_TOKEN}; a Cloudflare API token is 40 characters."
+            # Shape fingerprint: character-class facts only, never the value.
+            sig=""
+            case "$CLOUDFLARE_API_TOKEN" in
+              "Bearer "*) sig="$sig bearer-prefix" ;;
+            esac
+            case "$CLOUDFLARE_API_TOKEN" in
+              v1.0-*) sig="$sig access-service-token-format" ;;
+            esac
+            case "$CLOUDFLARE_API_TOKEN" in
+              *" "*) sig="$sig contains-space" ;;
+            esac
+            case "$CLOUDFLARE_API_TOKEN" in
+              *"="*) sig="$sig contains-equals" ;;
+            esac
+            case "$CLOUDFLARE_API_TOKEN" in
+              *"."*) sig="$sig contains-dot" ;;
+            esac
+            case "$CLOUDFLARE_API_TOKEN" in
+              *"-"*) sig="$sig contains-dash" ;;
+            esac
+            case "$CLOUDFLARE_API_TOKEN" in
+              *":"*) sig="$sig contains-colon" ;;
+            esac
+            if printf '%s' "$CLOUDFLARE_API_TOKEN" | grep -qE '^[0-9a-fA-F]+$'; then
+              sig="$sig hex-only"
+            fi
+            if printf '%s' "$CLOUDFLARE_API_TOKEN" | grep -qE '^[0-9a-zA-Z]+$'; then
+              sig="$sig alnum-only"
+            fi
+            first="$(printf '%s' "$CLOUDFLARE_API_TOKEN" | cut -c1)"
+            case "$first" in
+              [0-9a-fA-F]) fclass="hex-digit" ;;
+              [0-9a-zA-Z]) fclass="letter-or-digit" ;;
+              *) fclass="punctuation" ;;
+            esac
+            echo "::error::Shape fingerprint: [${sig# }] first-char=${fclass}"
             if [ "${#CLOUDFLARE_API_TOKEN}" != "${#trimmed}" ]; then
               echo "::error::The stored secret has leading/trailing whitespace — re-save it without spaces or a trailing newline."
             fi
