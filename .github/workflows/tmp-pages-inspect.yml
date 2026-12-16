@@ -14,13 +14,16 @@ jobs:
       CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
-      - name: Dump canonical deployment + domains
+      - name: Probe Bulk Redirects permissions with the deploy token
         run: |
           set -euo pipefail
-          curl -sS -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator" \
-            | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);const p=j.result;if(!p){console.log(JSON.stringify(j.errors));return;}
-          console.log("canonical_deployment:",p.canonical_deployment?.id);
-          console.log("domains:",JSON.stringify(p.domains));
-          console.log("production_branch:",p.production_branch);
-          })'
+          probe() {
+            code=$(curl -sS -o /tmp/out.json -w '%{http_code}' \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4$1")
+            printf '%-6s %s\n' "$code" "$1"
+            if [ "$code" != "200" ]; then head -c 220 /tmp/out.json; echo; fi
+          }
+          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/rules/lists"
+          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/rulesets/phases/http_request_redirect/entrypoint"
+          probe "/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects/doublingtimecalculator"
