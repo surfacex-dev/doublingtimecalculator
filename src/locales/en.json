@@ -13,7 +13,6 @@
     "rules": "Rules",
     "scenarios": "Scenarios",
     "guides": "Guides",
-    "recipes": "Recipes",
     "toggleTheme": "Toggle theme",
     "menu": "Menu",
     "close": "Close",
@@ -34,7 +33,6 @@
     "relatedArticles": "Related Pages",
     "onThisPage": "On this page",
     "browseAll": "Browse all",
-    "viewAll": "View all",
     "commentsHeading": "Comments",
     "share": "Share",
     "copyLink": "Copy link",
@@ -43,23 +41,6 @@
     "accept": "Accept",
     "decline": "Decline",
     "consentTitle": "Cookies",
-    "bossCard": {
-      "title": "Overview",
-      "hp": "Value",
-      "weakness": "Weakness",
-      "resistant": "Resistant",
-      "location": "Location",
-      "level": "Rec. Level"
-    },
-    "codesTable": {
-      "active": "Active",
-      "expired": "Expired",
-      "reward": "Reward",
-      "expires": "Expires",
-      "source": "Source",
-      "code": "Code"
-    },
-    "codesFaq": [],
     "possiblyOutdated": "This page was last checked on",
     "outdatedNote": "— the numbers may have changed since. Some details could be out of date.",
     "prevArticle": "Previous",
@@ -68,18 +49,7 @@
     "wasThisHelpful": "Was this helpful?",
     "feedbackThanks": "Thanks for the feedback!",
     "sponsoredLabel": "Sponsored",
-    "visitSite": "Visit site",
-    "recipeCard": {
-      "servings": "Servings",
-      "prepTime": "Prep",
-      "cookTime": "Cook",
-      "cuisine": "Cuisine",
-      "ingredients": "Ingredients",
-      "tools": "Tools"
-    },
-    "relatedVideos": "Related videos",
     "gallery": "Gallery",
-    "gameVersion": "Version",
     "allTags": "All Tags",
     "tagsIndexDescription": "Browse all pages by topic.",
     "articlesCount": "pages",
@@ -95,21 +65,11 @@
     "notFoundHeading": "Page Not Found",
     "notFoundText": "The page you are looking for might have been removed or is temporarily unavailable.",
     "notFoundBackHome": "Back to home",
-    "galleryLabels": {
-      "close": "Close",
-      "prev": "Previous image",
-      "next": "Next image"
-    },
     "quickAnswer": "Quick Answer",
     "skipToContent": "Skip to content",
-    "tapToCopy": "Tap to copy",
     "open": "Open",
-    "playVideo": "Play video",
-    "watchVideo": "Watch video",
-    "gameTrailer": "intro",
     "closeAd": "Close ad",
     "adLabel": "Advertisement",
-    "codesFaqTitle": "FAQ",
     "faqTitle": "FAQ",
     "toggleTheme": "Toggle theme",
     "themeToggleTitle": "Light / Dark / AMOLED black",
@@ -137,10 +97,6 @@
     "guides": {
       "overviewTitle": "Guides & Methodology",
       "overviewDescription": "The formula, accuracy analysis, history and methodology behind every number on this site."
-    },
-    "recipes": {
-      "overviewTitle": "Recipes",
-      "overviewDescription": "Cooking recipes."
     }
   },
   "home": {
@@ -153,168 +109,7 @@
       "title": "Doubling Time Calculator",
       "description": "Turn any growth rate into the time it takes to double. Exact formula and the classic rules of thumb, side by side — with the error shown.",
       "ctaPrimary": "Open the calculator",
-      "ctaSecondary": "Browse guides",
-      "videoId": ""
-    },
-    "updates": {
-      "title": "Explore the tools"
-    },
-    "start": {
-      "badge": "Start here",
-      "title": "Pick your question",
-      "cards": [
-        {
-          "number": "1",
-          "title": "Rule of 72",
-          "description": "The finance classic: 72 divided by your annual return. See where it is sharp and where it drifts.",
-          "icon": "lucide:calculator",
-          "href": "/rules/rule-of-72"
-        },
-        {
-          "number": "2",
-          "title": "Required rate",
-          "description": "Reverse the question: what annual return do you need to double in a target number of years?",
-          "icon": "lucide:target",
-          "href": "/tools/required-rate"
-        },
-        {
-          "number": "3",
-          "title": "Accuracy table",
-          "description": "Every rate from 1% to 30% compared against the exact logarithmic result.",
-          "icon": "lucide:bar-chart-3",
-          "href": "/guides/rule-of-72-accuracy"
-        },
-        {
-          "number": "4",
-          "title": "Scenarios",
-          "description": "Inflation, debt, fees, FIRE and population — doubling time in the wild.",
-          "icon": "lucide:trending-up",
-          "href": "/scenarios"
-        }
-      ]
-    },
-    "popular": {
-      "badge": "Popular",
-      "title": "Quick links",
-      "quickLinks": [
-        {
-          "label": "Rule of 72 calculator",
-          "href": "/rules/rule-of-72"
-        },
-        {
-          "label": "Rule of 70 vs 72",
-          "href": "/rules/rule-of-72-vs-70"
-        },
-        {
-          "label": "Doubling time formula",
-          "href": "/guides/doubling-time-formula"
-        },
-        {
-          "label": "Inflation halving",
-          "href": "/scenarios/inflation-halving"
-        }
-      ]
-    },
-    "explore": {
-      "title": "Everything about doubling",
-      "description": "Tools, rules, scenarios and guides — organized so you can find the right number fast.",
-      "modules": [
-        {
-          "order": 1,
-          "name": "Doubling Time Calculators",
-          "description": "The core tool plus reverse and real-return calculators.",
-          "href": "/tools",
-          "displayType": "badge-list",
-          "highlights": [
-            {
-              "label": "Main calculator",
-              "detail": "Exact + Rule 70/72/69.3",
-              "badge": "Core"
-            },
-            {
-              "label": "Required rate",
-              "detail": "Double in N years",
-              "badge": "Reverse"
-            },
-            {
-              "label": "Real doubling",
-              "detail": "After inflation",
-              "badge": "Advanced"
-            }
-          ]
-        },
-        {
-          "order": 2,
-          "name": "Doubling Rules",
-          "description": "Every mental shortcut, with its accuracy range.",
-          "href": "/rules",
-          "displayType": "labeled-cards",
-          "highlights": [
-            {
-              "label": "Rule of 72",
-              "detail": "Best around 8%, finance favorite"
-            },
-            {
-              "label": "Rule of 70",
-              "detail": "Best for low rates, population"
-            },
-            {
-              "label": "Rule of 114 / 144",
-              "detail": "Tripling and quadrupling"
-            }
-          ]
-        },
-        {
-          "order": 3,
-          "name": "How to calculate",
-          "description": "From the formula to common mistakes, in plain language.",
-          "href": "/guides",
-          "displayType": "steps",
-          "highlights": [
-            {
-              "label": "1",
-              "detail": "Pick a compounding model"
-            },
-            {
-              "label": "2",
-              "detail": "Enter the rate per period"
-            },
-            {
-              "label": "3",
-              "detail": "Read exact and shortcut results"
-            },
-            {
-              "label": "4",
-              "detail": "Check the error direction"
-            }
-          ]
-        },
-        {
-          "order": 4,
-          "name": "Real-world scenarios",
-          "description": "Where doubling time actually shows up.",
-          "href": "/scenarios",
-          "displayType": "ranked-grid",
-          "highlights": [
-            {
-              "label": "Investing",
-              "detail": "Retirement and portfolio growth"
-            },
-            {
-              "label": "Inflation",
-              "detail": "Purchasing power halving"
-            },
-            {
-              "label": "Debt",
-              "detail": "How balances snowball"
-            },
-            {
-              "label": "FIRE",
-              "detail": "Planning multiple doublings"
-            }
-          ]
-        }
-      ]
+      "ctaSecondary": "Browse guides"
     },
     "faq": {
       "title": "Frequently asked questions",
@@ -341,12 +136,6 @@
           "answer": "No. It assumes a constant rate. Real returns wobble, so doubling time is an orientation, not a prediction."
         }
       ]
-    },
-    "closingCta": {
-      "title": "Run your own numbers",
-      "description": "Open the calculator and compare the exact answer with the rules of thumb in one place.",
-      "primary": "Open calculator",
-      "secondary": ""
     }
   },
   "footer": {

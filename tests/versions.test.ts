@@ -10,7 +10,7 @@
  */
 import { describe, expect, test } from 'vitest';
 import {
-  ANVIL_SKILLS,
+  SKILLS,
   checkVersionConsistency,
   type VersionCheckInputs,
 } from '../scripts/lib/check-versions';
@@ -22,16 +22,15 @@ const read = (rel: string): string => readFileSync(join(ROOT, rel), 'utf8');
 
 const baseInputs = (): VersionCheckInputs => ({
   packageJson: JSON.stringify({ version: '2.38.0' }),
-  landingShared: "export const PROJECT_VERSION = '2.38.0';",
+  siteConfig: "  version: '2.38.0',",
   changelog: '## [Unreleased]\n\n## [2.38.0] - 2026-10-22\n',
-  roadmap: '> **当前版本:v2.38.0**(2026-10-22 发布)。\n',
+  roadmap: '> **Current version: v2.38.0** (released 2026-10-22).\n',
   agents:
-    '**Status (as of 2026-10-22)**: 当前最新 **v2.38.0**(...)\n\nStandalone npm package (`anvilwiki-ops`, semver 1.0.6 as of v2.36.1, published to npm).',
-  opsPackageJson: JSON.stringify({ version: '1.0.6' }),
+    '**Status (as of 2026-10-22)**: v2.38.0 — first release.\n',
   skillSurfaces: Object.fromEntries(
-    ['README.md', 'docs/README.md', 'docs/PRD.md', 'AGENTS.md'].map((f) => [
+    ['README.md', 'AGENTS.md'].map((f) => [
       f,
-      ANVIL_SKILLS.join(' '),
+      SKILLS.join(' '),
     ]),
   ),
   todayIso: '2026-10-25',
@@ -43,7 +42,7 @@ const checkOf = (checks: ReturnType<typeof checkVersionConsistency>, id: string)
 describe('checkVersionConsistency (pure)', () => {
   test('consistent fixture is green across every check', () => {
     const checks = checkVersionConsistency(baseInputs());
-    expect(checks.length).toBeGreaterThanOrEqual(9); // 5 version checks + 4 skill surfaces
+    expect(checks.length).toBeGreaterThanOrEqual(6); // 4 version checks + 2 skill surfaces
     expect(checks.every((c) => c.ok)).toBe(true);
   });
 
@@ -56,32 +55,28 @@ describe('checkVersionConsistency (pure)', () => {
         .map((c) => c.id);
     };
     expect(drift((x) => {
-      x.landingShared = "export const PROJECT_VERSION = '2.37.0';";
-    })).toEqual(['project-version']);
+      x.siteConfig = "  version: '2.37.0',";
+    })).toEqual(['site-version']);
     expect(drift((x) => {
       x.changelog = '## [Unreleased]\n\n## [2.37.0] - old\n';
     })).toEqual(['changelog-latest']);
     expect(drift((x) => {
-      x.roadmap = '> **当前版本:v2.37.0**(old)。\n';
+      x.roadmap = '> **Current version: v2.37.0** (old).\n';
     })).toEqual(['roadmap-header']);
     expect(drift((x) => {
-      x.agents =
-        '**Status (as of 2026-10-22)**: 当前最新 **v2.37.0**(...)\n\nStandalone npm package (`anvilwiki-ops`, semver 1.0.6 as of v2.36.1, published to npm).';
+      x.agents = '**Status (as of 2026-10-22)**: v2.37.0 — old.\n';
     })).toEqual(['agents-status']);
-    expect(drift((x) => {
-      x.opsPackageJson = JSON.stringify({ version: '1.0.7' });
-    })).toEqual(['ops-version-line']);
   });
 
   test('a skill missing from one surface fails only that surface', () => {
     const inputs = baseInputs();
-    inputs.skillSurfaces['docs/PRD.md'] = inputs.skillSurfaces['docs/PRD.md'].replace(
-      'anvil-refresh',
+    inputs.skillSurfaces['AGENTS.md'] = inputs.skillSurfaces['AGENTS.md'].replace(
+      'dtc-refresh',
       '',
     );
     const failed = checkVersionConsistency(inputs).filter((c) => !c.ok);
-    expect(failed.map((c) => c.id)).toEqual(['skills-docs/PRD.md']);
-    expect(failed[0].detail).toContain('anvil-refresh');
+    expect(failed.map((c) => c.id)).toEqual(['skills-AGENTS.md']);
+    expect(failed[0].detail).toContain('dtc-refresh');
   });
 
   test('missing pattern (malformed surface) reports not-found instead of throwing', () => {
@@ -93,8 +88,7 @@ describe('checkVersionConsistency (pure)', () => {
 
   test('as-of date older than 35 days attaches a note but stays green', () => {
     const inputs = baseInputs();
-    inputs.agents =
-      '**Status (as of 2026-08-01)**: 当前最新 **v2.38.0**(...)\n\nStandalone npm package (`anvilwiki-ops`, semver 1.0.6 as of v2.36.1, published to npm).';
+    inputs.agents = '**Status (as of 2026-08-01)**: v2.38.0 — old.\n';
     inputs.todayIso = '2026-10-25';
     const status = checkOf(checkVersionConsistency(inputs), 'agents-status');
     expect(status?.ok).toBe(true);
@@ -111,13 +105,12 @@ describe('live repo wiring (the actual gate)', () => {
   test('all real sync surfaces are consistent today', () => {
     const checks = checkVersionConsistency({
       packageJson: read('package.json'),
-      landingShared: read('src/config/landing-shared.ts'),
+      siteConfig: read('src/config/site.ts'),
       changelog: read('CHANGELOG.md'),
       roadmap: read('docs/roadmap.md'),
       agents: read('AGENTS.md'),
-      opsPackageJson: read('tools/anvil-ops/package.json'),
       skillSurfaces: Object.fromEntries(
-        (['README.md', 'docs/README.md', 'docs/PRD.md', 'AGENTS.md'] as const).map((f) => [
+        (['README.md', 'AGENTS.md'] as const).map((f) => [
           f,
           read(f),
         ]),

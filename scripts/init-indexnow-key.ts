@@ -1,7 +1,7 @@
 /**
  * Ensure this fork has one stable IndexNow ownership key.
  *
- * Called by Initialize AnvilWiki; apply-template uses the same helper directly.
+ * Called by `pnpm init-indexnow-key`; CI can use the same helper directly.
  * Safe to re-run: an existing valid .indexnow-key is never rotated.
  */
 import { ensureIndexNowKey, INDEXNOW_KEY_PATH } from './lib/indexnow';

@@ -40,11 +40,11 @@ describe('CHANGELOG release contract', () => {
     }
   });
 
-  test('PROJECT_VERSION stays in sync with package.json (version 五处 release checklist, now gated)', () => {
+  test('the site version stays in sync with package.json (release checklist, now gated)', () => {
     const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { version: string };
-    const shared = readFileSync(join(root, 'src/config/landing-shared.ts'), 'utf8');
-    const projectVersion = shared.match(/PROJECT_VERSION = '([^']+)'/)?.[1];
-    expect(projectVersion, "src/config/landing-shared.ts must keep PROJECT_VERSION = '<package.json version>'").toBe(
+    const site = readFileSync(join(root, 'src/config/site.ts'), 'utf8');
+    const siteVersion = site.match(/version: '([^']+)'/)?.[1];
+    expect(siteVersion, "src/config/site.ts must keep version = '<package.json version>'").toBe(
       pkg.version,
     );
   });

@@ -7,7 +7,7 @@ import { type AffiliateConfig } from '~/config/affiliates';
 
 const config: AffiliateConfig = {
   suggestions: [
-    { url: 'https://store.example/anvil', title: 'Anvil Quest on Steam' },
+    { url: 'https://store.example/partner', title: 'Example Partner on Steam' },
     { url: 'https://gear.example/mouse', title: 'Gaming mouse', categories: ['guides'] },
     { url: 'https://codes.example', title: 'Code tracker', categories: [] },
     { url: 'https://extra.example', title: 'Never reached' },
@@ -21,7 +21,7 @@ describe('pickSuggestions', () => {
 
   test('items without categories match every article', () => {
     const picks = pickSuggestions(config, 'bosses');
-    expect(picks.map((p) => p.title)).toEqual(['Anvil Quest on Steam', 'Code tracker']);
+    expect(picks.map((p) => p.title)).toEqual(['Example Partner on Steam', 'Code tracker']);
   });
 
   test('category-scoped items only match their categories', () => {

@@ -113,7 +113,7 @@ describe('CJK detection', () => {
   test('ja locale or kana picks JP glyph shapes; other Han picks SC', () => {
     expect(pickCjkScript('ja', '完全ガイド')).toBe('ja');
     expect(pickCjkScript('en', '火の玉')).toBe('ja'); // の is kana → JP glyphs
-    expect(pickCjkScript('en', 'Anvil Quest')).toBeNull();
+    expect(pickCjkScript('en', 'Example Partner')).toBeNull();
   });
 
   test('kana in text forces ja even on non-ja locale', () => {

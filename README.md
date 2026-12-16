@@ -129,12 +129,10 @@ assistant (Claude Code, Codex, Cursor, …) loads them automatically:
 
 | Skill | What it does |
 | --- | --- |
-| `anvil-find-keywords` | Mine candidate keywords across 9 channels → SERP + intent checks → scored decisions written to a review-dated pipeline table |
-| `anvil-new-article` | Turn any source material (notes, transcript, raw data) into a spec-compliant MDX page, including a video-to-guide path |
-| `anvil-batch-articles` | A keyword list → a batch of new pages, classified by intent and scaffolded automatically |
-| `anvil-update-codes` | Add or expire codes and keep the affected page and its locales in sync |
-| `anvil-refresh` | Freshness audit → a prioritised "what to update next" list |
-| `anvil-adsense-audit` | Pre-approval AdSense audit against a 22-item policy checklist, with evidence for the items already satisfied |
+| `dtc-new-article` | Turn any source material (notes, transcript, raw data) into a spec-compliant MDX page, with every number traceable to `src/lib/doubling.ts` |
+| `dtc-batch-articles` | A keyword list → a batch of new pages, classified by intent and scaffolded automatically |
+| `dtc-refresh` | Freshness audit → a prioritised "what to update next" list |
+| `dtc-adsense-audit` | Pre-approval AdSense audit against a 24-item policy checklist, with evidence for the items already satisfied |
 
 ## Origins
 

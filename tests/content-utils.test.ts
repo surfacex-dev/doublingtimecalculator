@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseEntryId, isPossiblyOutdated, selectRelatedEntries, estimateReadMinutes, STALE_AFTER_DAYS, toDealMerchants } from '~/lib/content-utils';
+import { parseEntryId, isPossiblyOutdated, selectRelatedEntries, estimateReadMinutes, STALE_AFTER_DAYS } from '~/lib/content-utils';
 
 describe('parseEntryId', () => {
   it('parses a simple id into locale/category/slug', () => {
@@ -42,28 +42,30 @@ describe('isPossiblyOutdated', () => {
   const fresh = new Date('2026-08-01T00:00:00Z'); // 15 days before now
   const stale = new Date('2025-08-01T00:00:00Z'); // > 1 year before now
 
-  it('is false for categories outside STALE_CATEGORIES regardless of age', () => {
+  it('is false for evergreen categories regardless of age', () => {
+    // rules / guides / tools are timeless math — the banner never fires there.
+    expect(isPossiblyOutdated('rules', undefined, stale, now)).toBe(false);
     expect(isPossiblyOutdated('guides', undefined, stale, now)).toBe(false);
-    expect(isPossiblyOutdated('codes', undefined, stale, now)).toBe(false);
+    expect(isPossiblyOutdated('tools', undefined, stale, now)).toBe(false);
   });
 
   it('is false for a fresh stale-category article', () => {
-    expect(isPossiblyOutdated('bosses', undefined, fresh, now)).toBe(false);
+    expect(isPossiblyOutdated('scenarios', undefined, fresh, now)).toBe(false);
   });
 
   it('is true once the article is older than STALE_AFTER_DAYS', () => {
     const justUnder = new Date(now.getTime() - (STALE_AFTER_DAYS - 1) * 86400000);
     const justOver = new Date(now.getTime() - (STALE_AFTER_DAYS + 1) * 86400000);
-    expect(isPossiblyOutdated('bosses', undefined, justUnder, now)).toBe(false);
-    expect(isPossiblyOutdated('bosses', undefined, justOver, now)).toBe(true);
+    expect(isPossiblyOutdated('scenarios', undefined, justUnder, now)).toBe(false);
+    expect(isPossiblyOutdated('scenarios', undefined, justOver, now)).toBe(true);
   });
 
   it('prefers lastModified over the publish date', () => {
     // Published long ago but touched recently → not outdated.
-    expect(isPossiblyOutdated('tier-list', fresh, stale, now)).toBe(false);
+    expect(isPossiblyOutdated('scenarios', fresh, stale, now)).toBe(false);
     // Published recently but lastModified is ancient → outdated (data bug,
     // but the function must honor the explicit field).
-    expect(isPossiblyOutdated('tier-list', stale, fresh, now)).toBe(true);
+    expect(isPossiblyOutdated('scenarios', stale, fresh, now)).toBe(true);
   });
 });
 
@@ -161,34 +163,19 @@ describe('selectRelatedEntries', () => {
   });
 });
 
-describe('toDealMerchants (coupon deals views)', () => {
-  it('maps codes-category entries into merchant groups, preserving input order', () => {
-    const entries = [
-      { id: 'en/codes/pixelpad.mdx', data: { title: 'PixelPad codes', codes: [{ code: 'DEMO-A', status: 'active' as const }] } },
-      { id: 'en/codes/deep/nested.mdx', data: { title: 'Nested', codes: [] } },
-    ];
-    expect(toDealMerchants(entries)).toEqual([
-      { title: 'PixelPad codes', slug: 'pixelpad', codes: [{ code: 'DEMO-A', status: 'active' }] },
-      { title: 'Nested', slug: 'deep/nested', codes: [] },
-    ]);
+describe('STALE_CATEGORIES', () => {
+  // Only `scenarios` carries real-world figures that drift (inflation rates,
+  // debt APRs, population growth). The other three categories are timeless
+  // math — a stale banner on a rule-of-72 page would be noise, so the list
+  // is pinned to keep it that way.
+  it('covers scenarios and nothing else', async () => {
+    const { STALE_CATEGORIES } = await import('~/lib/content-utils');
+    expect(STALE_CATEGORIES).toEqual(['scenarios']);
   });
 
-  it('entries without codes frontmatter still form a group with empty codes', () => {
-    expect(toDealMerchants([{ id: 'en/codes/bare.mdx', data: { title: 'Bare' } }])).toEqual([
-      { title: 'Bare', slug: 'bare', codes: [] },
-    ]);
-  });
-});
-
-describe('TUTORIALS_STALE_AFTER_DAYS', () => {
-  // Refresh-audit's tutorials sweep consumes this threshold (2026-11-03
-  // night-audit gap: tutorials had no staleness view at all). Evergreen
-  // how-to content gets a looser floor than game-sensitive categories —
-  // pinning the relation keeps a future tweak from silently tightening it.
-  it('is a positive integer at least as loose as the category floor', async () => {
-    const { TUTORIALS_STALE_AFTER_DAYS, STALE_AFTER_DAYS } = await import('~/lib/content-utils');
-    expect(Number.isInteger(TUTORIALS_STALE_AFTER_DAYS)).toBe(true);
-    expect(TUTORIALS_STALE_AFTER_DAYS).toBeGreaterThan(0);
-    expect(TUTORIALS_STALE_AFTER_DAYS).toBeGreaterThanOrEqual(STALE_AFTER_DAYS);
+  it('uses a threshold of at least a year', async () => {
+    const { STALE_AFTER_DAYS } = await import('~/lib/content-utils');
+    expect(Number.isInteger(STALE_AFTER_DAYS)).toBe(true);
+    expect(STALE_AFTER_DAYS).toBeGreaterThanOrEqual(365);
   });
 });

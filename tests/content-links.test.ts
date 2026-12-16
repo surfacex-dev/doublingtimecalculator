@@ -115,7 +115,7 @@ describe('isAssetPath', () => {
 /** Minimal fixture repo: routing.ts (the only file check-content reads
  *  outside src/content) plus the MDX bodies under test. */
 function makeFixture(files: Record<string, string>): string {
-  const root = fs.mkdtempSync(join(tmpdir(), 'anvil-content-links-'));
+  const root = fs.mkdtempSync(join(tmpdir(), 'dtc-content-links-'));
   fs.mkdirSync(join(root, 'src', 'i18n'), { recursive: true });
   fs.writeFileSync(
     join(root, 'src', 'i18n', 'routing.ts'),
@@ -180,22 +180,22 @@ describe('check-content — image-wrapped links and asset counting (behavioral)'
 // ---------------------------------------------------------------------------
 
 describe('cross-script alignment contracts', () => {
-  test('site.ts domain parsed with BOTH quote styles in check-config and template-audit', () => {
-    for (const f of ['scripts/check-config.ts', 'scripts/template-audit.ts']) {
+  test('site.ts domain parsed with BOTH quote styles in check-config', () => {
+    for (const f of ['scripts/check-config.ts']) {
       expect(readRepo(f)).toContain("domain:\\s*['\"]([^'\"]+)['\"]");
     }
   });
 
-  test('draft detection is frontmatter-only with the shared regex in all three scripts', () => {
-    for (const f of ['scripts/check-i18n.ts', 'scripts/refresh-audit.ts', 'scripts/template-audit.ts']) {
+  test('draft detection is frontmatter-only with the shared regex in both scripts', () => {
+    for (const f of ['scripts/check-i18n.ts', 'scripts/refresh-audit.ts']) {
       const src = readRepo(f);
       expect(src).toContain("split('---')[1]");
       expect(src).toContain('/^draft:\\s*true\\s*$/m');
     }
   });
 
-  test('nav-key regex is left-bounded in check-config and template-audit', () => {
-    for (const f of ['scripts/check-config.ts', 'scripts/template-audit.ts']) {
+  test('nav-key regex is left-bounded in check-config', () => {
+    for (const f of ['scripts/check-config.ts']) {
       expect(readRepo(f)).toContain(
         "(?<=[{,\\s])(?<!\\/\\/\\s*)key:\\s*['\"]([^'\"]+)['\"]",
       );

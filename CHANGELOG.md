@@ -1,5 +1,72 @@
 ## [Unreleased]
 
+### Removed
+
+- **Template dead code, end to end.** The repository was forked from the
+  AnvilWiki game-wiki template; everything that only made sense for a game
+  wiki is now gone. Concretely:
+  - **220+ files** deleted — the landing page system (`src/components/landing/`,
+    `src/config/landing*.ts`), the preset/site-type registry
+    (`scripts/lib/site-presets.ts`), the codes pipeline
+    (`scripts/sync-codes.ts`, `scripts/lib/sync-codes.ts`), the handbook and
+    tutorials content collections, the ops CLI (`tools/anvil-ops/`), the
+    template-only CI workflows (`setup.yml`, `release-ops.yml`,
+    `content-pipeline.yml`) and every `docs/` page that documented them.
+  - **Homepage modules** — `ExploreModules`, `QuickStart` and the six
+    `home/modules/*` renderers were unreferenced by the real homepage; the
+    corresponding `home.explore` / `home.start` / `home.popular` /
+    `home.updates` / `home.closingCta` locale blocks and 14 unused
+    `shared.*` keys are removed from `src/locales/en.json`.
+  - **Article frontmatter fields** — `boss`, `tool`, `recipe`, `codes`,
+    `videos`, `gallery` and `gameVersion` were declared in the Zod schema but
+    used by zero articles; the schema is now the nine fields the corpus
+    actually uses.
+  - **Preset-only categories** — `PRESET_ONLY_CATEGORIES` / the
+    `LEGAL_CONTENT_TYPES` split existed for recipe-hub forks and is gone;
+    `CONTENT_TYPES` is the single source of truth.
+  - **Third-party telemetry** — the optional VibeCafé product-telemetry
+    script was removed from `BaseLayout.astro` and `.env.example`.
+  - **Adsterra** — the ad network and its five environment variables were
+    removed with their components; AdSense is the only ad network.
+- **Demo assets** — 41 template cover PNGs and 6 gallery images that no
+  article referenced are deleted (`src/assets/` is now empty).
+- **`anvil-find-keywords`** — the skill mined candidate *game* niches
+  (`docs/sourcing.md`, `docs/game-selection.md`), which does not apply to
+  this site. The remaining four skills are renamed `dtc-*` and rewritten
+  against this site's real files (`src/lib/doubling.ts`, the four content
+  categories, the rewritten freshness audit).
+
+### Changed
+
+- **`scripts/refresh-audit.ts` rewritten** for this site. The old version
+  audited game-wiki categories (`codes`, `bosses`, `tier-list`) and a
+  tutorials collection that no longer exists. It now flags stale
+  `scenarios` articles (same threshold source as the on-page banner),
+  articles with a missing or unparsable `date`, and articles whose
+  `lastModified` is earlier than their `date`.
+- **`STALE_CATEGORIES` is now `['scenarios']` with a 365-day window** (was
+  `['bosses', 'tier-list']` / 90 days). Only scenario pages quote
+  real-world figures that drift; a stale banner on a rule-of-72 page would be
+  noise.
+- **`package.json` metadata** now points at this project (name, description,
+  homepage, repository, bugs, keywords) instead of the template.
+- **Docs rewritten for this site** — `docs/content-format.md`,
+  `docs/deployment.md`, `docs/development.md`, `docs/comments.md` and
+  `docs/home.schema.json`. `docs/deployment.md` now opens with the domain
+  registration blocker (see below).
+- **`docs/deployment.md` leads with the real blocker**: `doublingtimecalculator.net`
+  is not yet registered in public DNS, so the contact address on the site
+  cannot receive mail and AdSense / Search Console ownership verification
+  cannot complete.
+
+### Fixed
+
+- **Deployment marker renamed** — `dist/.well-known/anvilwiki-deploy.txt` →
+  `dist/.well-known/doublingtimecalculator-deploy.txt` (the file records the
+  deployed commit SHA for the IndexNow workflow).
+
+---
+
 ## [0.1.0] — 2026-12-16
 
 First public release of doublingtimecalculator.net.

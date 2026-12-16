@@ -1,9 +1,4 @@
-import { describe, it, expect, vi } from 'vitest';
-
-// Demo-build state: landingLinkEnabled=true (the repo's real flag — and the
-// explicit mock keeps these tests green even in a forked repo where the flag
-// has been flipped to false).
-vi.mock('~/config/project', () => ({ landingLinkEnabled: true }));
+import { describe, it, expect } from 'vitest';
 
 import {
   localizePath,
@@ -33,25 +28,15 @@ describe('url helpers', () => {
     });
   });
 
-  describe('homeUrl (demo build — root is the storefront gateway)', () => {
-    it('returns /demo/ for the default locale (the English wiki homepage)', () => {
-      expect(homeUrl('en')).toBe('/demo/');
+  describe('homeUrl', () => {
+    it('returns the plain root for the default locale (prefixDefaultLocale: false)', () => {
+      // The logo, language switcher, breadcrumbs, BreadcrumbList JSON-LD and
+      // the homepage hreflang cluster all read this one function — a '/' that
+      // drifts to '/en/' would break all five at once.
+      expect(homeUrl('en')).toBe('/');
     });
     it('returns /ja for non-default locale', () => {
       expect(homeUrl('ja')).toBe('/ja/');
-    });
-  });
-
-  describe('homeUrl (fork build — landingLinkEnabled=false)', () => {
-    it('returns the plain localized root, byte-identical to pre-gateway behavior', async () => {
-      // Re-import url.ts with the flag mocked false — pins the fork contract
-      // (logo / switcher / breadcrumbs / JSON-LD must all go back to '/').
-      vi.resetModules();
-      vi.doMock('~/config/project', () => ({ landingLinkEnabled: false }));
-      const { homeUrl: forkHomeUrl } = await import('~/lib/url');
-      expect(forkHomeUrl('en')).toBe('/');
-      expect(forkHomeUrl('ja')).toBe('/ja/');
-      vi.doUnmock('~/config/project');
     });
   });
 

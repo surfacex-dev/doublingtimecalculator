@@ -25,7 +25,7 @@ const repoRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /** Write a routing.ts fixture under <tmp>/src/i18n/ and return the fake root. */
 function makeRoutingFixture(content: string): string {
-  const root = fs.mkdtempSync(join(tmpdir(), 'anvil-routing-'));
+  const root = fs.mkdtempSync(join(tmpdir(), 'dtc-routing-'));
   fs.mkdirSync(join(root, 'src', 'i18n'), { recursive: true });
   fs.writeFileSync(join(root, 'src', 'i18n', 'routing.ts'), content, 'utf8');
   return root;
@@ -76,7 +76,7 @@ describe('readLocales / readDefaultLocale — loud failures', () => {
   });
 
   test('missing routing.ts → ❌ + exit 1 (no silent fallback)', () => {
-    const root = fs.mkdtempSync(join(tmpdir(), 'anvil-routing-'));
+    const root = fs.mkdtempSync(join(tmpdir(), 'dtc-routing-'));
     expect(() => readLocales(root)).toThrow('process.exit(1)');
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('❌'));
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining('src/i18n/routing.ts'));

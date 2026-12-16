@@ -7,7 +7,7 @@
  *
  * What it writes (IN PLACE, same filenames the template already references —
  * zero code changes needed; the fork lesson this closes: shipping the demo
- * anvil favicon to production because binary assets were "manual, later"):
+ * favicon to production because binary assets were "manual, later"):
  *   public/favicon.svg                    brand square + game initial (SVG <text>)
  *   public/favicon-16x16.png              ┐
  *   public/favicon-32x32.png              │ satori-rendered 512 square,

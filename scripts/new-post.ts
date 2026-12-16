@@ -43,7 +43,7 @@ async function main() {
   const locales = readLocales();
   const categories = readCategories();
 
-  console.log('\n📝 AnvilWiki — new article scaffold\n');
+  console.log('\n📝 Doubling Time Calculator — new article scaffold\n');
 
   const locale =
     (await rl.ask(`Locale [${locales.join('/')}], default "en": `)).trim() || 'en';

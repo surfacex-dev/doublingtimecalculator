@@ -1,30 +1,30 @@
 {
-  "name": "anvilwiki",
+  "name": "doublingtimecalculator",
   "version": "0.1.0",
   "type": "module",
-  "description": "Open-source game wiki site template. Astro + Cloudflare Pages. Free, fast, beginner-friendly.",
+  "description": "Free doubling time calculator with exact formulas and Rule of 72, 70 and 69.3 side by side. Astro + Cloudflare Pages.",
   "license": "MIT",
-  "homepage": "https://anvil.wiki",
+  "homepage": "https://doublingtimecalculator.net",
   "repository": {
     "type": "git",
-    "url": "https://github.com/PNGTRID/AnvilWiki.git"
+    "url": "https://github.com/surfacex-dev/doublingtimecalculator.git"
   },
   "bugs": {
-    "url": "https://github.com/PNGTRID/AnvilWiki/issues"
+    "url": "https://github.com/surfacex-dev/doublingtimecalculator/issues"
   },
   "keywords": [
+    "doubling-time",
+    "rule-of-72",
+    "compound-interest",
+    "calculator",
     "astro",
     "cloudflare-pages",
-    "game-wiki",
-    "wiki-template",
     "seo",
     "i18n",
     "mdx",
     "tailwindcss",
     "static-site",
-    "open-source",
-    "giscus",
-    "lighthouse-100"
+    "open-source"
   ],
   "engines": {
     "node": ">=22.23.4"
@@ -43,19 +43,14 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "node scripts/e2e-apply-template.mjs",
     "check-sitemap": "tsx scripts/check-sitemap.ts",
     "check-config": "tsx scripts/check-config.ts",
     "new-post": "tsx scripts/new-post.ts",
     "bulk-new-posts": "tsx scripts/bulk-new-posts.ts",
-    "sync-codes": "tsx scripts/sync-codes.ts",
     "gen-covers": "tsx scripts/gen-covers.ts",
     "gen-assets": "tsx scripts/gen-assets.ts",
     "init-indexnow-key": "tsx scripts/init-indexnow-key.ts",
     "submit-indexnow": "tsx scripts/submit-indexnow.ts",
-    "template-audit": "tsx scripts/template-audit.ts",
-    "new-locale": "tsx scripts/new-locale.ts",
-    "apply-template": "tsx scripts/apply-template.ts",
     "check-i18n": "tsx scripts/check-i18n.ts",
     "check-links": "tsx scripts/check-links.ts",
     "check-versions": "tsx scripts/check-versions.ts",

@@ -4,7 +4,7 @@
  * Batch scaffold: read a keyword list (CSV or TSV) and create one draft MDX
  * file per row under src/content/wiki/<locale>/<category>/<slug>.mdx — the
  * mechanical half of the "batch inner pages" workflow (the writing half is
- * the .agent/skills/anvil-batch-articles skill; see the learning handbook
+ * the .agent/skills/dtc-batch-articles skill
  * chapter "Batch-create inner pages").
  *
  * Input columns (header row required, order free, case-insensitive):
@@ -106,7 +106,7 @@ const NO_INPUT_IS_ERROR = ARGS.some((a) => !a.startsWith('--') && a !== '-n');
 const inputFile = findInputFile();
 if (!inputFile) {
   console.log(`
-📖 AnvilWiki bulk article scaffold
+📖 Doubling Time Calculator bulk article scaffold
 
 No list file found (looked for new-posts.csv / new-posts.tsv at the repo root).
 Create one, or pass a path explicitly.
@@ -262,7 +262,7 @@ for (let r = headerIdx + 1; r < table.length; r++) {
 // ---------------------------------------------------------------------------
 // Report + write
 // ---------------------------------------------------------------------------
-console.log(`\n📝 AnvilWiki — bulk article scaffold (${inputFile})\n`);
+console.log(`\n📝 Doubling Time Calculator — bulk article scaffold (${inputFile})\n`);
 
 for (const note of notes) console.log(`  ℹ️  ${note}`);
 
@@ -353,7 +353,7 @@ for (const { row, reason } of skipped) {
 console.log(
   `\n📊 Generated ${created.length} article${created.length === 1 ? '' : 's'}, skipped ${skipped.length}.` +
     `\n   All start as draft:true (excluded from pnpm build). Next:` +
-    `\n   1. Fill each body + description (the anvil-batch-articles skill does this in one pass)` +
+    `\n   1. Fill each body + description (the dtc-batch-articles skill does this in one pass)` +
     `\n   2. Verify: pnpm check-content && pnpm build` +
     `\n   3. Flip draft:false per article when it is ready to ship.`,
 );

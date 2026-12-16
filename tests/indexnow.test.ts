@@ -103,7 +103,7 @@ describe('IndexNow protocol helpers', () => {
     expect(writer).toContain('resolveIndexNowKey');
     expect(writer).toContain('CF_PAGES_COMMIT_SHA');
     expect(writer).toContain('.well-known');
-    expect(writer).toContain('anvilwiki-deploy.txt');
+    expect(writer).toContain('doublingtimecalculator-deploy.txt');
   });
 });
 

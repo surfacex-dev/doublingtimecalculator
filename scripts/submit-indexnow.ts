@@ -141,7 +141,7 @@ function collectLocalUrls(): string[] {
 
 async function fetchText(url: string): Promise<string> {
   const response = await fetch(url, {
-    headers: { 'user-agent': 'AnvilWiki-IndexNow/1.0' },
+    headers: { 'user-agent': 'DoublingTimeCalculator-IndexNow/1.0' },
     redirect: 'follow',
     signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
@@ -203,7 +203,7 @@ function assertSingleHost(urls: string[]): string {
 async function deployedCommit(siteOrigin: string): Promise<string | null> {
   try {
     const value = (
-      await fetchText(`${siteOrigin}/.well-known/anvilwiki-deploy.txt`)
+      await fetchText(`${siteOrigin}/.well-known/doublingtimecalculator-deploy.txt`)
     ).trim();
     return /^[0-9a-f]{40}$/i.test(value) ? value : null;
   } catch {
@@ -318,7 +318,7 @@ async function main(): Promise<void> {
 
   if (!found) {
     throw new Error(
-      'No IndexNow key is configured. New forks should run Initialize AnvilWiki or pnpm apply-template once to create .indexnow-key. ' +
+      'No IndexNow key is configured. Run pnpm init-indexnow-key once to create .indexnow-key. ' +
         'Existing sites may keep using legacy INDEXNOW_KEY / .env. See docs/deployment.md.',
     );
   }

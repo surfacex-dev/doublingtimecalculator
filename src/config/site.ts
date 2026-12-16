@@ -6,14 +6,20 @@
  */
 
 export interface SiteConfig {
-  /** Full site name, used in <title> suffix and Organization JSON-LD. e.g. "Anvil Quest Wiki" */
+  /** Full site name, used in <title> suffix and Organization JSON-LD. e.g. "Doubling Time Calculator" */
   name: string;
-  /** Short name for PWA manifest, mobile logo, and the long-title <title> suffix (>50 chars). e.g. "AQ Wiki" */
+  /** Short name for PWA manifest, mobile logo, and the long-title <title> suffix (>50 chars). e.g. "DTC" */
   shortName: string;
   /** Site description for Organization JSON-LD and og:site_name. */
   description: string;
-  /** Domain without protocol or trailing slash. e.g. "anvilquestwiki.wiki" */
+  /** Domain without protocol or trailing slash. e.g. "doublingtimecalculator.net" */
   domain: string;
+  /**
+   * Released version of the site. Kept in one place so the changelog, the
+   * version-consistency gate (tests/versions.test.ts) and any future release
+   * automation all read the same value.
+   */
+  version: string;
   /** Hero tagline shown under the site title. */
   tagline: string;
   /** Copyright / legal disclaimer line shown in footer. */
@@ -98,6 +104,12 @@ export const site: SiteConfig = {
     official: 'https://doublingtimecalculator.net',
   },
   sameAs: ['https://github.com/surfacex-dev/doublingtimecalculator'],
+  /**
+   * Released version of the site. Kept in one place so the changelog, the
+   * version-consistency gate (tests/versions.test.ts) and any future release
+   * automation all read the same value.
+   */
+  version: '0.1.0',
   repoUrl: 'https://github.com/surfacex-dev/doublingtimecalculator',
   // Framework compatibility: BaseLayout reads site.game.name. Repurposed as
   // the subject descriptor — no game-specific meaning remains.

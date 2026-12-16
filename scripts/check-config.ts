@@ -15,11 +15,8 @@
  *        routing.ts locales
  *      = src/locales/*.json files
  *      = src/content/wiki/<locale>/ directories
- *   3. Homepage displayType enum:
- *        every locales/<loc>.json home.explore.modules[].displayType
- *      must be one of the 6 supported values.
- *   4. Overview labels: en.json overview.<key> exists for every nav key.
- *   5. Deployment domain gate (the wrangler.toml trap, caught in real use):
+ *   3. Overview labels: en.json overview.<key> exists for every nav key.
+ *   4. Deployment domain gate (the wrangler.toml trap, caught in real use):
  *        effective SITE_URL host (env override > wrangler.toml [vars])
  *      must equal src/config/site.ts `domain`. When wrangler.toml exists it
  *      is the SOLE source of Pages env — a leftover demo SITE_URL silently
@@ -37,8 +34,6 @@ import { readLocales } from './lib/routing-flags';
 const ROOT = process.cwd();
 const read = (p: string) => fs.readFileSync(path.resolve(ROOT, p), 'utf8');
 
-const DISPLAY_TYPES = ['badge-list', 'steps', 'ranked-grid', 'labeled-cards', 'timeline', 'video-grid'];
-
 let errors = 0;
 const err = (msg: string) => {
   console.error(`  ❌ ${msg}`);
@@ -51,9 +46,8 @@ const err = (msg: string) => {
 const navSrc = read('src/config/navigation.ts');
 // Left-bounded (`{`, `,`, or whitespace immediately before `key:`) so a
 // future `navKey:` / `sortKey:` property — or a `// key: 'x'` comment —
-// cannot mint ghost keys (template-audit.ts parses this file with the same
-// regex). Both quote styles: a fork reformatting navigation.ts to double
-// quotes must not silently disable every nav-dimension check below.
+// cannot mint ghost keys. Both quote styles: reformatting navigation.ts to
+// double quotes must not silently disable every nav-dimension check below.
 const navKeys = Array.from(
   navSrc.matchAll(/(?<=[{,\s])(?<!\/\/\s*)key:\s*['"]([^'"]+)['"]/g),
 ).map((m) => m[1]);
@@ -81,7 +75,7 @@ try {
   process.exit(1);
 }
 
-console.log('\n🔧 AnvilWiki config consistency check\n');
+console.log('\n🔧 Doubling Time Calculator config consistency check\n');
 console.log('━'.repeat(60));
 
 // --- Check 1: nav key → en.json nav.<key> → content dir -------------------
@@ -131,41 +125,16 @@ if (fs.existsSync(localesDir)) {
   // A missing directory would otherwise surface as a raw readdir ENOENT stack.
   // Gate semantics unchanged: this is an error and the run exits 1 below.
   err(
-    `src/locales/ directory not found — the template ships it (routing.ts declares: ${routingLocales.join(', ')}). Restore it from upstream or create the JSON files.`,
+    `src/locales/ directory not found — routing.ts declares: ${routingLocales.join(', ')}. Create the JSON files.`,
   );
 }
 if (localeErrors === 0) console.log('  ✅ all locales consistent');
 
-// --- Check 3: displayType enum ----------------------------------------------
-console.log('\n3. Homepage displayType enum (all locale JSONs)');
-let displayErrors = 0;
-for (const loc of routingLocales) {
-  const jsonPath = path.resolve(ROOT, 'src/locales', `${loc}.json`);
-  if (!fs.existsSync(jsonPath)) continue;
-  let json: Record<string, any>;
-  try {
-    json = JSON.parse(fs.readFileSync(jsonPath, 'utf8'));
-  } catch (e) {
-    err(`src/locales/${loc}.json is not valid JSON: ${(e as Error).message}`);
-    displayErrors++;
-    continue;
-  }
-  const modules = json?.home?.explore?.modules ?? [];
-  for (let i = 0; i < modules.length; i++) {
-    const dt = modules[i]?.displayType;
-    if (!DISPLAY_TYPES.includes(dt)) {
-      err(`${loc}.json home.explore.modules[${i}].displayType = "${dt}" is invalid (expected one of: ${DISPLAY_TYPES.join(', ')})`);
-      displayErrors++;
-    }
-  }
-}
-if (displayErrors === 0) console.log('  ✅ all displayTypes valid');
-
-// --- Check 5: deployment domain gate (wrangler.toml ↔ site.ts) -------------
-console.log('\n4. Deployment domain (wrangler.toml SITE_URL ↔ site.ts domain)');
+// --- Check 3: deployment domain gate (wrangler.toml ↔ site.ts) -------------
+console.log('\n3. Deployment domain (wrangler.toml SITE_URL ↔ site.ts domain)');
 const siteSrc = read('src/config/site.ts');
-// Both quote styles (template-audit.ts parses this same field the same way):
-// a fork reformatting site.ts to double quotes must not fail the domain gate.
+// Both quote styles: reformatting site.ts to double quotes must not fail
+// the domain gate.
 const domain = siteSrc.match(/^\s*domain:\s*['"]([^'"]+)['"]/m)?.[1];
 let effectiveUrl = process.env.SITE_URL ?? '';
 let urlSource = 'env SITE_URL';

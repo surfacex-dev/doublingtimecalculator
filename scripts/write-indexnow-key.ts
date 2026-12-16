@@ -43,6 +43,6 @@ if (commitSha) {
   }
   const wellKnown = path.join(dist, '.well-known');
   fs.mkdirSync(wellKnown, { recursive: true });
-  fs.writeFileSync(path.join(wellKnown, 'anvilwiki-deploy.txt'), commitSha, 'utf8');
-  console.log('[IndexNow] Wrote dist/.well-known/anvilwiki-deploy.txt');
+  fs.writeFileSync(path.join(wellKnown, 'doublingtimecalculator-deploy.txt'), commitSha, 'utf8');
+  console.log('[IndexNow] Wrote dist/.well-known/doublingtimecalculator-deploy.txt');
 }

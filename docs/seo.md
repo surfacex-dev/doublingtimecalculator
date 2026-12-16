@@ -1,6 +1,6 @@
 # SEO 工程化
 
-> AnvilWiki 的 SEO 设计原则：**填好内容，SEO 标签由构建流程自动生成**。
+> Doubling Time Calculator 的 SEO 设计原则：**填好内容，SEO 标签由构建流程自动生成**。
 >
 > 文章写好 frontmatter，首页改好 en.json，构建时自动产出 title / 结构化数据 / sitemap / 多语言 alternate 链接。
 
@@ -32,7 +32,7 @@
 ### 首页
 
 ```html
-<title>Anvil Quest Wiki - Complete Boss Guides, Codes & Tier Lists</title>
+<title>Doubling Time Calculator - Rule of 72, Exact Doubling Time & Inflation-Adjusted Results</title>
 <meta name="description" content="..." />
 
 <!-- JSON-LD -->
@@ -49,31 +49,31 @@
 
 **title 来自**：`en.json` 的 `home.meta.title`（独立配置，不复用文章格式）。
 
-### 列表页（如 /bosses）
+### 列表页（如 /rules）
 
 ```html
-<title>All Bosses — Anvil Quest Wiki</title>
+<title>All Doubling Rules — Doubling Time Calculator</title>
 
 <script type="application/ld+json">
   {
     "@type": "ItemList",
-    "name": "All Bosses",
+    "name": "All Doubling Rules",
     "itemListElement": [
-      { "position": 1, "name": "Emberfang Boss Guide", "url": "..." },
+      { "position": 1, "name": "Rule of 72 Explained", "url": "..." },
       ...
     ]
   }
 </script>
 ```
 
-**title 来自**：`en.json` 的 `overview.bosses.overviewTitle`。
+**title 来自**：`en.json` 的 `overview.<category>.overviewTitle`（`tools` / `rules` / `scenarios` / `guides`）。
 
-### 文章页（如 /bosses/emberfang）
+### 文章页（如 /rules/rule-of-72）
 
 ```html
-<title>Emberfang Boss Guide - Complete Strategy — Anvil Quest Wiki</title>
+<title>Rule of 72 Explained - Exact Doubling Time and Error — Doubling Time Calculator</title>
 <meta property="og:type" content="article" />
-<meta property="og:image" content="https://domain/images/emberfang.jpg" />
+<meta property="og:image" content="https://doublingtimecalculator.net/images/hero.webp" />
 <meta name="twitter:card" content="summary_large_image" />
 
 <script type="application/ld+json">
@@ -91,8 +91,8 @@
     "@type": "BreadcrumbList",
     "itemListElement": [
       { "position": 1, "name": "Home" },
-      { "position": 2, "name": "All Bosses" },
-      { "position": 3, "name": "Emberfang Boss Guide" }
+      { "position": 2, "name": "All Doubling Rules" },
+      { "position": 3, "name": "Rule of 72 Explained" }
     ]
   }
 </script>
@@ -109,9 +109,9 @@
 每个页面 `<head>` 自动注入所有语言版本的 alternate：
 
 ```html
-<link rel="alternate" hreflang="en" href="https://domain/bosses/emberfang" />
-<link rel="alternate" hreflang="ja" href="https://domain/ja/bosses/emberfang" />
-<link rel="alternate" hreflang="x-default" href="https://domain/bosses/emberfang" />
+<link rel="alternate" hreflang="en" href="https://domain/rules/rule-of-72/" />
+<link rel="alternate" hreflang="ja" href="https://domain/ja/rules/rule-of-72/" />
+<link rel="alternate" hreflang="x-default" href="https://domain/rules/rule-of-72/" />
 ```
 
 `x-default` 指向英文版（默认语言）。
@@ -159,7 +159,7 @@
 ## SEO 检查清单（上线前）
 
 ```
-□ title 50-60 字符，含游戏名 + 核心关键词
+□ title 50-60 字符，含核心关键词 + 站名
 □ description 150-160 字符，含关键词 + CTA
 □ 每页有且仅有一个 H1
 □ H1-H4 层级正确，不跳级
@@ -196,9 +196,9 @@
 
 ## AI 搜索时代：让内容被 AI Overviews / ChatGPT 引用
 
-2025-2026 年 Google AI Overviews 导致出版商搜索流量普遍下降（问答型查询首当其冲——而游戏 wiki 的"怎么打 X""最新 codes"正是问答型）。AnvilWiki 内置了应对这套打法的基础设施，你写作时按下面的规则做即可最大化被引用概率。
+2025-2026 年 Google AI Overviews 导致出版商搜索流量普遍下降（问答型查询首当其冲——而"翻倍要多久""Rule of 72 准吗"正是问答型）。本站内置了应对这套打法的基础设施，你写作时按下面的规则做即可最大化被引用概率。
 
-### 模板已内置的部分（自动生效）
+### 本站已内置的部分（自动生效）
 
 | 能力 | 作用 |
 |---|---|
@@ -213,9 +213,9 @@
 
 1. **H2 用问题句式**：写 `## How do I beat Emberfang in phase 1?` 而非 `## 第一阶段打法`。用户的搜索词就是问题，AI 匹配问题标题。
 2. **答案紧跟标题，40-60 词**：H2 下面第一段直接给答案，再展开细节。不要铺垫。
-3. **用原生表格/有序列表呈现数据**：掉落率、配装、tier list 用 Markdown 表格（模板已做移动端横滑优化），AI 解析表格的准确率远高于散文。
+3. **用原生表格/有序列表呈现数据**：利率速查表、误差对照表用 Markdown 表格（本站已做移动端横滑优化），AI 解析表格的准确率远高于散文。
 4. **每篇必填 `summary`**：这是你的"AI 摘要候选人"字段。
-5. **时效内容标注日期**：codes/patch notes 类文章的 `lastModified` 保持更新——AI 引用偏好新鲜内容，模板超 90 天会自动显示过期提示。
+5. **时效内容标注日期**：会随市场环境变化的文章（如通胀校正说明、AdSense 政策类）保持 `lastModified` 更新——AI 引用偏好新鲜内容。
 
 ### 参考（公开权威来源）
 
@@ -227,12 +227,12 @@
 
 ## 外链策略（什么时候做、做多少、去哪找、怎么接）
 
-模板能帮你把站内 SEO 做到 100 分，但外链（别的网站链接到你的站）是站外的事，只能靠运营。本章先校准预期和时机，再给出**去哪找外链、一条条怎么接**的完整操作清单——照做即可。
+站内 SEO 能做到 100 分，但外链（别的网站链接到你的站）是站外的事，只能靠运营。本章先校准预期和时机，再给出**去哪找外链、一条条怎么接**的完整操作清单——照做即可。
 
 ### 先校准预期：外链在新站期不是主矛盾
 
 - 外链在 Google 排名因素里占约 **13%**（实操观察值）——重要，但不是最大头。
-- **弱竞争新词期是特例**：一个新游戏刚爆，所有人都是新站、都没有外链，这时**页面质量、产品体验、停留时长 > 外链**。实战中出现过外链个位数的站，排在几千条外链的老站前面——大家都在早期，比的是综合得分，谁先把内容和体验做好谁赢。
+- **弱竞争新词期是特例**：一个新工具刚被搜起来时，所有人都是新站、都没有外链，这时**页面质量、产品体验、停留时长 > 外链**。实战中出现过外链个位数的站，排在几千条外链的老站前面——大家都在早期，比的是综合得分，谁先把内容和体验做好谁赢。
 
 ### 策略排序（按阶段）
 
@@ -241,135 +241,61 @@
 
 ### 渠道清单：去哪找外链
 
-该补外链了，先看全景再动手。按「对你这个游戏 wiki 的匹配度 × 成功率」排序：
+该补外链了，先看全景再动手。按「对你这个计算器站的匹配度 × 成功率」排序：
 
 | 优先级 | 渠道 | 链接属性 | 成功率 | 一句话 |
 | --- | --- | --- | --- | --- |
-| ★★★ | Reddit 游戏社区回答问题 | nofollow 为主 | 高 | 你的目标玩家就在这 |
-| ★★★ | Steam 社区（指南 + 讨论区） | 可带链接 | 高 | 每个游戏的社区页，写真指南自然带出你的站 |
-| ★★☆ | Discord 游戏服务器 | 看频道设置 | 中 | 官方/社区服务器的资源频道，问版主收录 |
-| ★★☆ | 同类站换链（DR 换链） | dofollow | 中 | 找 DR 高一点的同类站互挂 |
-| ★★☆ | YouTube 小创作者 | 视频描述 | 中 | 换数据/时间戳，描述里挂你的站 |
-| ★☆☆ | 资源页收录（outreach） | dofollow | 低-中 | 邮件求收录，模板见下 |
-| ★☆☆ | 断链替代（outreach） | dofollow | 中 | 找死链给替代，站长有真实动机修 |
-| ★☆☆ | HARO 类记者询源 | dofollow | 低（游戏垂类询源少） | 顺手参与，别当主渠道 |
-| 兜底 | 目录站/书签站批量发 | 混合 | 看站点 | 人肉先验证再批量，质量参差 |
+| ★★★ | Reddit 金融/数学版块答题 | nofollow 为主 | 高 | r/personalfinance、r/investing、r/math、r/askscience 里问"翻倍要多久"的人 |
+| ★★★ | Stack Exchange（Math / Personal Finance / Biology）答题 | 可带链接 | 高 | 答案质量够硬就带引用链接,别导流 |
+| ★★☆ | Quora 答题 | nofollow | 中 | 长尾问答仍有搜索流量 |
+| ★★☆ | 同类计算器站换链 | dofollow | 中 | 找 DR 高一点的同类站互挂 |
+| ★★☆ | Hacker News / Lobsters | dofollow | 中 | 工具类帖偶尔能捡到 |
+| ★☆☆ | 工具目录收录 | dofollow | 低-中 | AlternativeTo 一类的计算器目录 |
+| ★☆☆ | 断链替代（outreach） | dofollow | 中 | 找死链给替代,站长有真实动机修 |
+| ★☆☆ | HARO 类记者询源 | dofollow | 低（数学/金融垂类询源少） | 顺手参与,别当主渠道 |
+| 兜底 | 目录站/书签站批量发 | 混合 | 看站点 | 人肉先验证再批量,质量参差 |
 
-> **nofollow 是什么**：HTML 里带 `rel="nofollow"` 的链接，Google 把它当「不背书」信号，权重传递大打折扣——但**真实用户会点、会记住你的站、会搜你的站名**，这些间接信号对排名有实打实的帮助。游戏社区（Reddit/Steam/Discord）的链接多为 nofollow，但它们带来的是**精准玩家流量**，是新站最该先拿的东西。
+> **nofollow 是什么**:HTML 里带 `rel="nofollow"` 的链接,Google 把它当「不背书」信号,权重传递大打折扣——但**真实用户会点、会记住你的站、会搜你的站名**,这些间接信号对排名有实打实的帮助。Reddit 与 Stack Exchange 的链接多为 nofollow,但它们带来的是**精准流量**,是新站最该先拿的东西。
 
 ### 逐个渠道怎么操作
 
-#### 1. Reddit：回答问题式外链（首选，你的玩家就在这）
+#### 1. Reddit:回答问题式外链(首选,你的读者就在这)
+1. 先潜水,看清各版块规则再发。有些版块禁止任何形式的自我推广,顶风上会被封号。
+2. 搜"doubling time"、"rule of 72"、"how long to double money"这类词,找**没有好答案**的问题。
+3. 在帖子里**先把问题解决完**——给出数字、说清假设。末尾再补一句"我做了个计算器,顺手可以试:链接"。
+4. 频率控制:单版块每周 1-2 次带链接的回复,别在同一版块连续发。
 
-Reddit 的自推规则是全站性的「10% 规则」——你的全部活动里，自推内容不能超过一成，违反了不是删帖是封号。正确姿势不是发广告，是**回答问题**：
+#### 2. Stack Exchange(Math / Personal Finance / Biology)
+1. 只在你能给出**比现有答案更好**的问题上回答——公式推导、边界情况、精度对比。
+2. 回答里可以直接引用你的公式页面当作"推导出处",这是最自然的外链场景。
+3. 个人简介放链接,正文只在真的相关时提一次。
 
-1. 注册账号，**先当 1 到 2 周普通用户**：在相关 subreddit 里评论、投票、参与讨论（养号是硬成本，跳过它后面全是封号）
-2. 找你游戏的 subreddit：Reddit 站内搜游戏名 + 看各社区侧边栏的关联社区推荐；r/gaming（4700 万成员）这类大站也允许 10% 以内的自推
-3. **读版规**：每个 subreddit 的 Rules 和 sidebar wiki（有的完全禁自推，有的有每周自留地帖）
-4. 盯「有人问攻略/兑换码/boss 打法」的帖子：先给**完整的答案**（在帖子里直接解决问题），末尾附一句「我写了篇更细的图文版：你的链接」
-5. 有每周自推帖（weekly self-promotion thread）的社区，固定去发一次
+#### 3. Quora
+1. 搜 "how long does it take to double"、"rule of 72 accuracy" 等问题。
+2. 写 800-1500 字的完整答案,不是软文。带一次链接即可。
 
-铁律：答案本身必须有独立价值——把答案说完了才提链接，而不是「想知道就点链接」。前者是贡献，后者是垃圾。
+#### 4. Hacker News / Lobsters
+适合的工具类话题:"Show HN: 一个把翻倍时间算清楚的计算器"。讲清楚它解决了什么、跟现有工具的区别。HN 的读者对技术细节挑剔——把你怎么算的讲明白,这是加分项而不是风险。
 
-#### 2. Steam：社区指南和讨论区
+#### 5. 同类站换链(DR 换链)
+1. 用 Ahrefs Backlink Checker 找出同类站(其他翻倍计算器、复利计算器、Rule of 72 教程站)。
+2. 找它们资源页里**有真实价值**的位置——"相关工具""延伸阅读"这类。
+3. 提一个对双方都成立的编辑建议(补一条它们漏掉的率值、指出一个笔误),顺便附上你的站。
+4. 不要群发同一封信。逐封改过。
 
-每个 Steam 游戏都有社区页（讨论区 + 指南区），这是离目标玩家第二近的地方：
+#### 6. 工具目录收录
+AlternativeTo、各类计算器目录、比较站。收录页给的是稳定但权重有限的链接——用来补长尾查询("doubling time calculator alternative")的覆盖面。
 
-1. 打开你游戏的 Steam 页 → 右侧**社区中心**（steamcommunity.com/app/游戏ID）
-2. **指南（Guides）区写一篇真指南**：比如「新手开荒 10 条」，写得和站内文章一样认真，指南内自然引用你的站（「完整数据表在我的站：链接」）
-3. **讨论区回答问题**：和 Reddit 同一姿势——有人卡关提问，先给答案再给链接
-4. 注意：Steam 对「开发者自推」有额外限制（开发者只能宣传 Steam 版本），你是第三方攻略站反而不受限；但**别刷**——一游戏一指南，讨论区以帮忙为主
+#### 7. 断链替代(outreach)
+1. 用 Ahrefs Broken Link Checker 或搜索 `inurl:resources doubling time` 找资源页。
+2. 找到指向失效页面的链接,给对方发一封邮件:指出死链,给出你的页面作为替代。
+3. 站长有真实动机修——这条渠道的成功率通常高于纯请求收录。
 
-#### 3. Discord：进官方服务器的资源频道
+#### 8. HARO 类记者询源
+顺手参与。数学/金融工具的记者询源确实少,但一旦命中,链接质量很高。
 
-大部分游戏有官方或社区 Discord，里面常有 FAQ / 资源 / 攻略频道：
-
-1. 加入你游戏的 Discord（Steam 页或官网一般有邀请链接）
-2. 先潜水看频道规则（很多服务器禁直接发链接）
-3. 正路两条：**问版主**「我维护了一个该游戏的攻略站，能不能收录进资源频道」；或在有人提问时**先答后链**（和 Reddit 同姿势）
-
-#### 4. YouTube 小创作者：换挂链接
-
-做该游戏视频的小 YouTuber（几千到几万订阅）和你一样在起步，互挂性价比高：
-
-1. YouTube 搜游戏名，筛订阅量几千到几万的小创作者（大创作者不理你）
-2. 私信提议：**你免费给他提供数据 / 时间戳 / 文字版攻略，他的视频描述里挂你的站**
-3. 你的站要有他视频缺的东西（详细数据表、图文版）才有交换价值——先想清楚你能给什么
-
-#### 5. DR 换链：同类站互挂
-
-找 DR（Domain Rating，Ahrefs 的网站权重分）比你高一点的同类站交换友链——高太多的不理你，同量级的最好谈。
-
-1. 用 [Ahrefs 免费 Backlink Checker](https://ahrefs.com/backlink-checker) 查候选站的 DR
-2. 候选从哪来：Google 搜你的核心词，第 2-5 页的同类站（他们和你抢词，互挂等于变竞争为同盟）；或看对手的外链来源（同一个工具）
-3. 找联系方式：站内 About/联系页，或用 [Hunter.io](https://hunter.io) 按域名挖邮箱（每月有免费额度）
-4. 邮件照抄改：
-
-   ```text
-   Hi [Name],
-
-   I run [你的站名] — a guide site for [游戏名] ([你的链接]). I've been reading your [具体某篇文章名] and really liked it.
-
-   Would you be open to a link exchange? I'd add your site to my resources page, and you'd add mine — both sites cover [游戏名] from different angles, so readers win.
-
-   Either way, keep up the good work!
-
-   [你的名字]
-   ```
-
-5. 换链放在**真实有用的位置**（资源页 / 相关阅读），别做全站 footer 互链（Google 对 footer 链接农场敏感）
-
-#### 6. 资源页收录：求被收录
-
-很多站点维护「该游戏最佳资源/攻略」的列表页，这类页面本来就是给你收录的：
-
-1. 找资源页，Google 搜这些组合：`游戏名 guides`、`游戏名 resources`、`游戏名 best tools`、`inurl:resources 游戏名`、`inurl:links "游戏名"`
-2. 筛出真的资源页（列表里都是同类工具/攻略站，而不是乱七八糟的导航农场）
-3. 邮件照抄改：
-
-   ```text
-   Hi [Name],
-
-   I noticed your resource page for [游戏名] ([页面链接]) — great list!
-
-   I maintain [你的站名] ([你的链接]), a [游戏名] wiki with [具体内容：boss 数据库 / 兑换码每日更新 / 开荒攻略]. I think it'd be a solid addition for your readers.
-
-   Feel free to check it out — happy to answer any questions.
-
-   [你的名字]
-   ```
-
-4. 回复率不高（5%-15% 正常），先走完 10-20 个高质量候选，再考虑扩大
-
-#### 7. 断链替代：帮站长修死链
-
-资源页上的老链接会失效（404），你的同类内容可以当替代品——站长有真实动机修：
-
-1. 找到资源页后（上一步的搜索法），用 [Ahrefs 免费 Broken Link Checker](https://ahrefs.com/broken-link-checker) 扫它的死链；没工具就肉眼逐个点
-2. 确认死链原来的内容主题，确认你站上有对等或更好的内容（没有就先写一篇）
-3. 邮件照抄改：
-
-   ```text
-   Hi [Name],
-
-   Quick heads-up — on your [游戏名] resources page ([页面链接]), the link to "[死链标题]" is broken (404).
-
-   I maintain a similar resource: [你的链接] — covers [对应内容] and stays updated. Feel free to swap it in if helpful.
-
-   [你的名字]
-   ```
-
-4. 「帮人修问题」的打开率比「求收录」高，这是 outreach 里成功率最好的一类
-
-#### 8. HARO 类记者询源：顺手参与（低优先级）
-
-HARO（Help a Reporter Out）是记者找信源的平台——2024 年底一度关停，2025 年被 Featured 收购后在 [helpareporter.com](https://helpareporter.com) 复活，免费。每天三封询源邮件，你以「游戏内容站长」身份回复，被引用就拿到新闻站的 dofollow 外链。
-
-如实说：游戏垂类的询源**很少**（多为金融/健康/商业类），所以它是「顺手参与」而非主渠道——注册后每天花两分钟扫一眼，有游戏相关的就回。同类平台还有 [Qwoted](https://qwoted.com) 和 Source of Sources。
-
-#### 9. 批量发：目录站/书签站（兜底，谨慎）
-
-多找**免登录 / 注册后即可发帖留链接**的站点（部分论坛、书签站、聚合站）。先**人肉确认**一个站点真的能发、带链接、不被秒删，确认后再让 AI 写脚本批量发——省得脚本对着一批发不出去的站点空转。质量参差不齐，只当兜底，不当主力。
+#### 9. 批量发:目录站/书签站(兜底,谨慎)
+人肉先验证前 20 个,再决定要不要放大。质量参差的目录站可能适得其反。
 
 ### 怎么验证外链真的生效（发出去 ≠ 有外链）
 
@@ -397,12 +323,12 @@ HARO（Help a Reporter Out）是记者找信源的平台——2024 年底一度�
 | [Ahrefs Backlink Checker](https://ahrefs.com/backlink-checker) | 免费查任意站的 DR 和前 100 条外链（找换链候选、看对手外链来源） |
 | [Ahrefs Broken Link Checker](https://ahrefs.com/broken-link-checker) | 免费扫资源页死链（断链替代用） |
 | [Hunter.io](https://hunter.io) | 按域名找站长邮箱，每月免费额度够个人用 |
-| Google 搜索操作符 | `inurl:resources`、`inurl:links`、`"游戏名" guides` 找资源页 |
+| Google 搜索操作符 | `inurl:resources`、`inurl:links`、`"doubling time" calculator` 找资源页 |
 
 ### 多久做一次、做多少（节奏）
 
-- **outreach 类**（换链/资源页/断链）：每周固定 1-2 小时，发 10-20 封**逐封改过**的邮件，别群发一模一样的模板
-- **社区类**（Reddit/Steam/Discord）：融进日常——每天刷社区顺手答题，一周带 2-3 次链接足够（守住 10% 规则）
+- **outreach 类**（换链/资源页/断链）：每周固定 1-2 小时，发 10-20 封**逐封改过**的邮件，别群发一模一样的文案
+- **社区类**（Reddit/Stack Exchange/Quora）：融进日常——每天刷社区顺手答题，一周带 2-3 次链接足够（守住各版块的自我推广上限）
 - **增长曲线**：每周新增 3-10 条是健康节奏；一个月暴涨几百条反而像买的（Google 对链接增速异常敏感，暴涨 = 作弊信号）
 
 ### 警告
@@ -413,40 +339,40 @@ HARO（Help a Reporter Out）是记者找信源的平台——2024 年底一度�
 
 ## Google 官方规范更新记录（2026）
 
-> 摘自 [Search Central What's New](https://developers.google.com/search/updates)，只列对游戏 wiki 模板有影响的条目。上次同步：2026-08-22。
+> 摘自 [Search Central What's New](https://developers.google.com/search/updates)，只列对本站有影响的条目。上次同步：2026-08-22。
 
-| 日期 | 更新 | 对本模板的影响 |
+| 日期 | 更新 | 对本站的影响 |
 |---|---|---|
-| 2026-08-18 ~ 08-21 | **Spam update**（排名系统，全球多语言，[状态面板](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history)） | 排名更新非文档更新。模板的防 spam 打法已合规：原创内容 skill 禁伪造、`draft` 门控、`AffiliateLink` 自动加 rel。无需代码改动，发版后观察 GSC 即可 |
-| 2026-08-20 | **Preferred sources 文档**新增：站点可添加自定义交互按钮（AI Mode 引用来源展示） | AI Mode 会优先引用"preferred sources"。游戏 wiki 做垂直深内容（boss 数据、codes）正是入选路径；自定义按钮需跟踪官方实现方式，暂无模板层动作 |
-| 2026-07-29 | GSC 新增 **社交/视频平台内容分析** | 若你在 YouTube/TikTok 发游戏视频，可在 GSC 看平台内搜索表现；模板的 VideoObject JSON-LD + 视频页仍服务 Google Video 搜索 |
-| 2026-07-24 | **Review snippet 指南**：未披露的激励好评（免费物品换好评）属违规 | tier-list / 推荐类文章如含 affiliate，必须用 `AffiliateLink` 组件（自动 rel=sponsored + 站内披露）——模板已内置，写作时不要绕过它 |
-| 2026-07-10 | **Canonicalization 故障排查文档**澄清（rel=canonical 与 301 混用等反模式） | 模板是纯静态、canonical 由 `BaseLayout` 统一输出，无混用问题；fork 用户迁移旧域名时读该文档即可 |
-| 2026-06-15 | **官方澄清 `llms.txt` 对 Google 搜索无影响**（不使用、无正负作用） | 保留 `/llms.txt`——它服务 ChatGPT/Perplexity/Claude 等 AI 助手（这些不遵循 Google 的表态），但对 **Google** 的 SEO 预期应为零。landing 文案将其定位为"AI 搜索基础设施"而非 Google SEO 卖点，此定位仍然准确 |
-| 2026-05-08 | **FAQ rich result 从 Google 搜索完全移除** | 模板的 FAQPage JSON-LD 仅剩结构化语义价值（AI 爬虫解析），**不再有任何 SERP 富展示收益**。保留成本低，暂不移除；若追求精简可删 `faqPageJsonLd` |
-| 2026-03-02 | 图片选择澄清：**`og:image` 成为 Google 搜索选取图片的首选来源** | 模板 og:image 已是绝对路径 + 真实图片（工程约束 #7），每篇文章的 cover 图现在同时决定 Google 图片搜索展示——封面图质量变得更重要 |
-| 2026-02 | **Discover core update** | Discover 流量波动属正常；模板的 E-E-A-T 基建（Person JSON-LD、author 体系、时效徽章）是对 Discover 的正确长期投入 |
+| 2026-08-18 ~ 08-21 | **Spam update**（排名系统，全球多语言，[状态面板](https://status.search.google.com/products/rGHU1u87FJnkP6W2GwMi/history)） | 排名更新非文档更新。本站的防 spam 打法已合规：数字必须可从共享模块复算、`draft` 门禁、`AffiliateLink` 自动加 rel。无需代码改动，发版后观察 GSC 即可 |
+| 2026-08-20 | **Preferred sources 文档**新增：站点可添加自定义交互按钮（AI Mode 引用来源展示） | AI Mode 会优先引用"preferred sources"。把一个主题做深做透（同一个公式、多个角度、可核对的数字）正是入选路径；自定义按钮需跟踪官方实现方式,暂无代码动作 |
+| 2026-07-29 | GSC 新增 **社交/视频平台内容分析** | 若你在 YouTube/Shorts 发演示视频,可在 GSC 看平台内搜索表现;VideoObject JSON-LD 仍服务 Google Video 搜索 |
+| 2026-07-24 | **Review snippet 指南**：未披露的激励好评（免费物品换好评）属违规 | 推荐类内容如含 affiliate，必须用 `AffiliateLink` 组件（自动 rel=sponsored + 站内披露）——本站已内置，写作时不要绕过它 |
+| 2026-07-10 | **Canonicalization 故障排查文档**澄清（rel=canonical 与 301 混用等反模式） | 本站是纯静态、canonical 由 `BaseLayout` 统一输出，无混用问题；迁移旧域名时读该文档即可 |
+| 2026-06-15 | **官方澄清 `llms.txt` 对 Google 搜索无影响**（不使用、无正负作用） | 保留 `/llms.txt`——它服务 ChatGPT/Perplexity/Claude 等 AI 助手（这些不遵循 Google 的表态），但对 **Google** 的 SEO 预期应为零。把它定位为"AI 搜索基础设施"而非 Google SEO 卖点，此定位仍然准确 |
+| 2026-05-08 | **FAQ rich result 从 Google 搜索完全移除** | 本站的 FAQPage JSON-LD 仅剩结构化语义价值（AI 爬虫解析），**不再有任何 SERP 富展示收益**。保留成本低，暂不移除；若追求精简可删 `faqPageJsonLd` |
+| 2026-03-02 | 图片选择澄清：**`og:image` 成为 Google 搜索选取图片的首选来源** | 本站 og:image 已是绝对路径 + 真实图片，每篇文章的 cover 图现在同时决定 Google 图片搜索展示——封面图质量变得更重要 |
+| 2026-02 | **Discover core update** | Discover 流量波动属正常；本站的 E-E-A-T 基建（author JSON-LD、来源公开、可核对的数字）是对 Discover 的正确长期投入 |
 
 ---
 
-## v1.5–v1.8 新增的 SEO 资产
+## 本站的 SEO 资产
 
 | 资产 | 位置 | 作用 |
 |---|---|---|
-| 标签聚合页 | `/tags/<tag>`(各语言独立生成,不回退) | 每篇文章的 tags 变成可收录的内链枢纽页,扩大长尾索引面 |
-| `/recent` 页 | 全语言 | 承接 "patch notes / update" 类查询;配合 sitemap lastmod 提升回访 |
-| VideoObject JSON-LD | 有 `videos` 的文章 | Google Video 搜索富结果资格 |
-| ImageObject JSON-LD | 有 `gallery` 的文章 | Google Images 收录资格 |
+| 分类列表页 | `/rules/`、`/guides/`、`/scenarios/`、`/tools/` | 每个分类都是独立索引面,承接不同查询意图 |
+| 标签聚合页 | `/tags/<tag>` | 每篇文章的 tags 变成可收录的内链枢纽页,扩大长尾索引面 |
+| `/recent` 页 | 全语言 | 承接"最新更新"类查询;配合 sitemap lastmod 提升回访 |
+| `/llms.txt` | 根路径 | 给 AI 爬虫的站点摘要,服务 ChatGPT/Perplexity/Claude,不服务 Google |
+| 速查表页 + PDF | `/cheat-sheet/`、`/downloads/doubling-time-cheat-sheet.pdf` | 可下载资产,天然带外链与引用 |
 | Person JSON-LD | `src/config/authors.ts` 注册过作者的文章 | author 实体从 Organization 升级为 Person(E-E-A-T),支持 sameAs |
-| FAQPage JSON-LD | 有 `codes` frontmatter 的文章 | 本地化四问(redeem/过期/频率)结构化 |
-| gameVersion 徽章 | 文章头 | 时效性信号,配 90 天过期横幅(STALE_CATEGORIES) |
-| game.config 式新鲜度 | content-pipeline 每周审计 | codes >7 天 / 时效分类 >90 天自动开 issue |
+| Organization JSON-LD `sameAs` | 全站 | 指向公开源码仓库,把站点与代码绑成同一实体 |
+| 内嵌计算器 widget | `/embed/` | 可被第三方嵌入,带自然外链 |
 
 注意:FAQPage 富结果 Google 已于 2026-05-08 从搜索中完全移除,其价值仅在结构化信号(AI 爬虫解析),无 SERP 样式收益。
 
 ## 下一步
 
-- [挖词与选词完整指南](./sourcing.md) —— 去哪找下一个值得做的游戏
-- [内容格式](./content-format.md)
-- [套用模板指南](./apply-template.md)
+- [内容格式](./content-format.md) —— 怎么写一篇 MDX 页面
+- [deployment.md](./deployment.md) —— 上线后的数据复盘指标
+- [roadmap.md](./roadmap.md) —— 内容深化的优先级排序
 - 回到 [README](../README.md)

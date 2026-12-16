@@ -1,7 +1,7 @@
 /**
  * Version-consistency one-shot check (check-* family member #7).
  *
- * Reads the seven sync surfaces and compares them via
+ * Reads the sync surfaces and compares them via
  * lib/check-versions.ts (pure, tested in tests/versions.test.ts, which is
  * what actually gates CI through `pnpm test`). This CLI is the human-facing
  * red/green report for daily audits — same pattern as check-config.
@@ -18,13 +18,12 @@ const read = (rel: string): string => readFileSync(join(root, rel), 'utf8');
 
 const results = checkVersionConsistency({
   packageJson: read('package.json'),
-  landingShared: read('src/config/landing-shared.ts'),
+  siteConfig: read('src/config/site.ts'),
   changelog: read('CHANGELOG.md'),
   roadmap: read('docs/roadmap.md'),
   agents: read('AGENTS.md'),
-  opsPackageJson: read('tools/anvil-ops/package.json'),
   skillSurfaces: Object.fromEntries(
-    ['README.md', 'docs/README.md', 'docs/PRD.md', 'AGENTS.md'].map((f) => [f, read(f)]),
+    ['README.md', 'AGENTS.md'].map((f) => [f, read(f)]),
   ),
   todayIso: todayIso(),
 });
