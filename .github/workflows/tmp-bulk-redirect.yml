@@ -1,0 +1,58 @@
+# Temporary: verify the newly granted Bulk Redirects permissions and, if
+# present, apply the pages.dev -> custom domain redirect. Removed after use.
+name: tmp-bulk-redirect
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      A: e8fff1e331e1c60adb6a2c5d666283af
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Probe Bulk Redirects permissions
+        run: |
+          probe() {
+            label="$1"; path="$2"
+            code=$(curl -s -o /tmp/probe.json -w "%{http_code}" \
+              -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+              "https://api.cloudflare.com/client/v4/accounts/$A/$path")
+            body=$(head -c 300 /tmp/probe.json | tr -d '\n')
+            echo "PROBE $label -> $code  $body"
+          }
+          probe token-verify "/$A/tokens/verify"
+          probe lists "rules/lists?per_page=5"
+          probe redirect-ruleset "rulesets/phases/http_request_redirect/entrypoint"
+          probe pages "pages/projects/doublingtimecalculator"
+
+      - name: Apply bulk redirect (live)
+        run: pnpm exec tsx scripts/setup-pages-dev-redirect.ts --status 308
+
+      - name: Verify resulting list + ruleset
+        run: |
+          echo "=== lists ==="
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$A/rules/lists" | head -c 2500
+          echo
+          echo "=== redirect ruleset ==="
+          curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$A/rulesets/phases/http_request_redirect/entrypoint" | head -c 2500
+          echo
