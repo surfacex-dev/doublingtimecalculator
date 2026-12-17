@@ -1,5 +1,4 @@
-# Temporary diagnostic: identify the CI token and exactly which bulk-redirect
-# permissions it currently has. Removed after use.
+# Temporary diagnostic: dump the CI token's own permission groups.
 name: tmp-bulk-redirect
 
 on:
@@ -16,28 +15,16 @@ jobs:
       A: e8fff1e331e1c60adb6a2c5d666283af
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
-      - name: Identify token and probe permissions
+      - name: Dump token permissions
         run: |
           T="$CLOUDFLARE_API_TOKEN"
-          echo "token prefix: ${T:0:8}  length: ${#T}"
-          echo
-          echo "=== account token verify ==="
+          ID="3c44b66c1ec4a84982ae84e20e61f59c"
+          echo "=== token detail (GET /user/tokens/{id}) ==="
           curl -s -H "Authorization: Bearer $T" \
-            "https://api.cloudflare.com/client/v4/accounts/$A/tokens/verify"
+            "https://api.cloudflare.com/client/v4/user/tokens/$ID" | head -c 8000
           echo
-          echo "=== user token verify (should fail for cfat_) ==="
-          curl -s -H "Authorization: Bearer $T" \
-            "https://api.cloudflare.com/client/v4/user/tokens/verify" | head -c 300
           echo
-          echo "=== all tokens in account (id + name + policies) ==="
+          echo "=== permission groups list ==="
           curl -s -H "Authorization: Bearer $T" \
-            "https://api.cloudflare.com/client/v4/accounts/$A/tokens?per_page=50" | head -c 6000
-          echo
-          echo "=== rulesets list ==="
-          curl -s -H "Authorization: Bearer $T" \
-            "https://api.cloudflare.com/client/v4/accounts/$A/rulesets?per_page=20" | head -c 1500
-          echo
-          echo "=== rules/lists ==="
-          curl -s -H "Authorization: Bearer $T" \
-            "https://api.cloudflare.com/client/v4/accounts/$A/rules/lists?per_page=5" | head -c 500
+            "https://api.cloudflare.com/client/v4/user/tokens/permission_groups" | head -c 2000
           echo
