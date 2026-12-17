@@ -199,6 +199,13 @@ Cloudflare 自动签发 Let's Encrypt 证书。DNS 生效后等 5–15 分钟，
 
 ### Step 5 — 收编旧的 `*.pages.dev` 域名（绑完域名必做）
 
+> **当前状态（2026-12-17）：两层都已生效。**
+> - 方案 A（Bulk Redirect）已在 dashboard 手动配好：List `doublingtimecalculator`
+>   + Rule `Bulk-Redirect`，`*.pages.dev` 全量 308 → 主域。四个参数全开。
+> - 方案 B（主机级 noindex）随站点部署，作为兜底。
+>
+> 下面的说明保留作为 runbook，供规则被误删后重建。
+
 绑完自定义域后 Cloudflare 不会自动停掉 `*.pages.dev`——它仍然 200 直接出内容，
 和主域并行同内容。Google 会把主域判成「重复页」，**canonical 继续留在老的
 pages.dev 上**：收录、排名、点击全都不迁移。
