@@ -49,7 +49,7 @@ and check it against your own spreadsheet.
 
 ## Content
 
-29 MDX pages (~19.9k words) across four collections:
+30 MDX pages (~20k words) across four collections:
 
 | Collection | What lives there |
 | --- | --- |
@@ -80,12 +80,12 @@ Every gate below runs in CI (`.github/actions/gates`) and can fail the build.
 | --- | --- |
 | `pnpm lint` | ESLint across the repo |
 | `pnpm typecheck` | `astro check` — 0 errors, 0 warnings |
-| `pnpm test` | 19 Vitest suites / 237 tests |
+| `pnpm test` | 21 Vitest suites / 242 tests |
 | `pnpm check-config` | nav ↔ locale JSON ↔ content dirs agree; domain matches `wrangler.toml` |
-| `pnpm check-numbers` | **re-derives all 537 table cells in the MDX corpus from the shared module** and fails on any drift |
-| `pnpm build` | 105 static pages + Pagefind index + PDF cheat sheet |
+| `pnpm check-numbers` | **re-derives all 537 table cells plus 50 registered prose/FAQ numbers (587 assertions) from the shared module** and fails on any drift |
+| `pnpm build` | 106 static pages + Pagefind index + PDF cheat sheet |
 | `pnpm check-content` | frontmatter shape, description length, H1/alt/slashes |
-| `pnpm check-links` | every internal link in the built output resolves (4,573 links) |
+| `pnpm check-links` | every internal link in the built output resolves (4,687 links) |
 | `pnpm check-i18n --strict-ui` | UI key coverage across locales |
 
 `pnpm check-numbers` is the one that matters most: it is what keeps a table
@@ -101,14 +101,14 @@ src/
   lib/scenarios.ts         saved-scenario storage (localStorage)
   components/calculator/   the calculator widget (also embedded via /embed/)
   components/home/         the homepage
-  content/wiki/en/         the 29 MDX pages
+  content/wiki/en/         the 30 MDX pages
   config/site.ts           site metadata (name, domain, legal notice)
   config/legal.ts          the legal-page registry
   pages/                   routes, legal pages, /cheat-sheet/, /embed/
 scripts/
   gen-cheat-sheet.ts       builds the PDF from src/lib/doubling.ts
   check-numbers.ts         the numeric audit
-tests/                     19 Vitest suites
+tests/                     21 Vitest suites
 ```
 
 ## Deployment

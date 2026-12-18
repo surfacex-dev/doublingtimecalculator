@@ -131,14 +131,16 @@ const email = site.contactEmail;
 
       <h2>Who Runs This Site</h2>
       <p>
-        {site.name} is a small independent project, not a financial institution, brokerage or
-        registered investment adviser. We sell nothing and we do not manage anyone's money. The site
-        is supported by advertising.
+        {site.name} is a small independent educational project, edited by the {site.name} team — not
+        a financial institution, brokerage or registered investment adviser. We sell nothing and we
+        do not manage anyone's money. The site is supported by advertising.
       </p>
 
       <h2>Contact</h2>
       <p>
-        Questions or corrections? See the <a href="/contact/">contact page</a>.
+        Questions or corrections? Email <a href={`mailto:${email}`}>{email}</a> or use the{' '}
+        <a href="/contact/">contact page</a>. The responsible editor is the {site.name} team; see the{' '}
+        <a href="/guides/methodology/">methodology page</a> for how numbers are verified.
       </p>
     </>
   )

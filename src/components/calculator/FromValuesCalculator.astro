@@ -1,0 +1,206 @@
+---
+/**
+ * FromValuesCalculator — start + end value + time → doubling time.
+ *
+ * The "Initial & final values" mode competitors offer: give it a starting
+ * value, an ending value and the elapsed time, and it reports the compound
+ * annual growth rate, how many doublings occurred, and the time per doubling.
+ *
+ * All math comes from src/lib/doubling.ts — this component only owns DOM
+ * wiring and presentation, like the other calculator islands.
+ */
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  id?: string;
+  label?: string;
+}
+
+const { id = 'from-values-calculator', label = 'Doubling time from two values' } = Astro.props;
+---
+
+<section
+  class="rounded-2xl border border-border bg-card p-5 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_12px_36px_-18px_rgba(15,23,42,0.25)] sm:p-7"
+  data-from-values
+  id={id}
+  aria-label={label}
+>
+  <div class="flex items-center gap-2">
+    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-nav/10 text-nav">
+      <Icon name="lucide:chart-no-axes-combined" class="h-4 w-4" />
+    </span>
+    <h2 class="text-base font-semibold tracking-tight">From two values to doubling time</h2>
+  </div>
+
+  <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+    <div>
+      <div class="space-y-4">
+        <div>
+          <label for={`${id}-start`} class="block text-sm font-medium">Starting value</label>
+          <input
+            id={`${id}-start`}
+            type="number"
+            min="0"
+            step="any"
+            value="100"
+            data-fv-input="start"
+            class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+            aria-label="Starting value"
+          />
+        </div>
+        <div>
+          <label for={`${id}-target`} class="block text-sm font-medium">Ending value</label>
+          <input
+            id={`${id}-target`}
+            type="number"
+            min="0"
+            step="any"
+            value="400"
+            data-fv-input="target"
+            class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+            aria-label="Ending value"
+          />
+        </div>
+        <div>
+          <label for={`${id}-years`} class="flex items-baseline justify-between text-sm font-medium">
+            <span>Time elapsed</span>
+            <span class="font-mono text-xs text-muted-foreground">years</span>
+          </label>
+          <input
+            id={`${id}-years`}
+            type="number"
+            min="0"
+            step="any"
+            value="20"
+            data-fv-input="years"
+            class="mt-2 w-full rounded-lg border border-border bg-background px-3 py-2 font-mono text-sm tabular-nums focus:border-nav focus:outline-none focus:ring-2 focus:ring-nav/20"
+            aria-label="Time elapsed in years"
+          />
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs leading-relaxed text-muted-foreground">
+        Enter any two amounts and the time between them. Values must be positive; the elapsed time must be greater than zero. If the value fell, there is no doubling time — only a halving time.
+      </p>
+    </div>
+
+    <div>
+      <div class="rounded-xl border border-nav/20 bg-nav/[0.04] p-4">
+        <p class="text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">Doubling time</p>
+        <p class="mt-2 break-all font-mono text-3xl font-semibold tracking-tight text-foreground sm:text-4xl" data-fv-output="headline">
+          10.00 years
+        </p>
+        <p class="mt-1 text-xs text-muted-foreground" data-fv-output="caption">
+          At the compound rate implied by these values.
+        </p>
+      </div>
+
+      <div class="mt-3 grid gap-3 sm:grid-cols-2">
+        <div class="rounded-xl border border-border p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Compound annual growth</p>
+          <p class="mt-2 font-mono text-xl text-foreground" data-fv-output="cagr">7.18%</p>
+          <p class="mt-1 text-xs text-muted-foreground">CAGR = (end / start)^(1 / years) − 1.</p>
+        </div>
+        <div class="rounded-xl border border-border p-4">
+          <p class="text-xs font-medium uppercase tracking-wide text-muted-foreground">Doublings over the period</p>
+          <p class="mt-2 font-mono text-xl text-foreground" data-fv-output="doublings">2.00</p>
+          <p class="mt-1 text-xs text-muted-foreground">log₂(end / start).</p>
+        </div>
+      </div>
+
+      <div class="mt-3 overflow-hidden rounded-xl border border-border">
+        <table class="w-full text-left text-sm">
+          <thead class="bg-muted/60 text-xs uppercase tracking-wide text-muted-foreground">
+            <tr>
+              <th scope="col" class="px-3 py-2 font-medium">Doubling</th>
+              <th scope="col" class="px-3 py-2 font-medium">Value</th>
+              <th scope="col" class="px-3 py-2 font-medium">Elapsed</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-border" data-fv-output="tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { compoundAnnualGrowthRate, doublingTimeFromValues, doublingsToReach, valueAfterDoublings } from '~/lib/doubling';
+  import { formatFull, formatPeriods } from '~/lib/doubling';
+
+  function wireFromValues(root: HTMLElement) {
+    if (root.dataset.wired === 'true') return;
+    root.dataset.wired = 'true';
+
+    const startInput = root.querySelector<HTMLInputElement>('[data-fv-input="start"]');
+    const targetInput = root.querySelector<HTMLInputElement>('[data-fv-input="target"]');
+    const yearsInput = root.querySelector<HTMLInputElement>('[data-fv-input="years"]');
+    const headline = root.querySelector('[data-fv-output="headline"]');
+    const caption = root.querySelector('[data-fv-output="caption"]');
+    const cagrOut = root.querySelector('[data-fv-output="cagr"]');
+    const doublingsOut = root.querySelector('[data-fv-output="doublings"]');
+    const tbody = root.querySelector('[data-fv-output="tbody"]');
+
+    function render() {
+      const start = Number(startInput?.value ?? 100);
+      const target = Number(targetInput?.value ?? 400);
+      const years = Number(yearsInput?.value ?? 20);
+      const valid = [start, target, years].every((n) => Number.isFinite(n)) && start > 0 && target > 0 && years > 0;
+
+      if (!valid) {
+        if (headline) headline.textContent = '—';
+        if (caption) caption.textContent = 'Enter positive values and a time greater than zero.';
+        if (cagrOut) cagrOut.textContent = '—';
+        if (doublingsOut) doublingsOut.textContent = '—';
+        if (tbody) tbody.innerHTML = '';
+        return;
+      }
+
+      const cagr = compoundAnnualGrowthRate(start, target, years);
+      const dt = doublingTimeFromValues(start, target, years);
+      const dbl = doublingsToReach(start, target);
+
+      if (headline) {
+        headline.textContent = Number.isFinite(dt) ? formatPeriods(dt) : 'Never';
+      }
+      if (caption) {
+        caption.textContent =
+          target > start
+            ? `The implied ${cagr.toFixed(2)}% annual rate doubles a value in ${dt.toFixed(2)} years.`
+            : target === start
+              ? 'The value did not change — no doubling occurred.'
+              : 'The value fell — use a halving-time tool instead.';
+      }
+      if (cagrOut) cagrOut.textContent = cagr.toFixed(2) + '%';
+      if (doublingsOut) doublingsOut.textContent = Number.isFinite(dbl.exact) ? dbl.exact.toFixed(2) : '—';
+
+      if (tbody) {
+        const rows: string[] = [];
+        if (target > start && Number.isFinite(dt)) {
+          const n = Math.min(Math.ceil(dbl.exact), 8);
+          for (let i = 1; i <= n; i += 1) {
+            rows.push(
+              '<tr>' +
+                '<td class="px-3 py-2 font-mono">' + i + '</td>' +
+                '<td class="px-3 py-2 font-mono">' + formatFull(valueAfterDoublings(start, i)) + '</td>' +
+                '<td class="px-3 py-2 font-mono text-muted-foreground">' + (dt * i).toFixed(2) + 'y</td>' +
+              '</tr>',
+            );
+          }
+        }
+        tbody.innerHTML = rows.length ? rows.join('') : '<tr><td colspan="3" class="px-3 py-2 text-muted-foreground">No doublings to show.</td></tr>';
+      }
+    }
+
+    [startInput, targetInput, yearsInput].forEach((el) => el?.addEventListener('input', render));
+    render();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+      document.querySelectorAll('[data-from-values]').forEach((el) => wireFromValues(el as HTMLElement));
+    });
+  } else {
+    document.querySelectorAll('[data-from-values]').forEach((el) => wireFromValues(el as HTMLElement));
+  }
+</script>

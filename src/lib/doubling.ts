@@ -260,6 +260,40 @@ export function doublingsToReach(start: number, target: number): { exact: number
   return { exact, whole: Math.ceil(exact) };
 }
 
+/**
+ * Compound annual growth rate (%) that grows `start` into `target` over
+ * `years` — the CAGR behind "from these two values, how fast did it grow?".
+ *
+ *   CAGR = (target / start)^(1 / years) - 1
+ *
+ * This is the general-multiples form of `requiredRate`: when target = 2×start
+ * it reduces to requiredRate(years, 'discrete') exactly. Kept here so the
+ * from-values tool shares one module with every other number on the site.
+ */
+export function compoundAnnualGrowthRate(start: number, target: number, years: number): number {
+  if (
+    !Number.isFinite(start) ||
+    !Number.isFinite(target) ||
+    !Number.isFinite(years) ||
+    start <= 0 ||
+    target <= 0 ||
+    years <= 0
+  ) {
+    return NaN;
+  }
+  return (Math.pow(target / start, 1 / years) - 1) * 100;
+}
+
+/**
+ * Time (in years) for a value growing at the CAGR implied by
+ * `start → target over years` to double. Equivalent to feeding that CAGR
+ * into `exactDoublingTime`; provided as one call for the from-values tool.
+ */
+export function doublingTimeFromValues(start: number, target: number, years: number): number {
+  const cagr = compoundAnnualGrowthRate(start, target, years);
+  return Number.isFinite(cagr) ? exactDoublingTime(cagr, 'discrete') : Infinity;
+}
+
 /** Full doubling sequence from step 0 through step `count`. */
 export function doublingSequence(
   start: number,

@@ -1,0 +1,81 @@
+---
+title: "Doubling Time from Initial and Final Values"
+description: "Start with two numbers and the time between them. Find the compound annual growth rate, the number of doublings, and the time it took the value to double."
+category: tools
+image: '../../../../assets/covers/en-tools-from-values.png'
+date: 2026-12-18
+lastModified: 2026-12-18
+tags: ["calculator", "cagr", "reverse calculation"]
+summary: "Given a starting value, an ending value and the elapsed years, this tool reports the compound annual growth rate, how many doublings occurred and the average time per doubling — the initial-and-final-values mode doubling calculators usually omit."
+author: Doubling Time Calculator
+
+faq:   [
+    {
+      "question": "How do I get doubling time from an initial and a final value?",
+      "answer": "First find the compound annual growth rate: CAGR = (end / start)^(1 / years) - 1. Then apply the exact doubling-time formula to that rate. A value that grows from 100 to 400 in 20 years doubled twice, so one doubling took 10 years."
+    },
+    {
+      "question": "Is this the same as CAGR?",
+      "answer": "CAGR is the annual rate implied by the two endpoints. This tool goes one step further and converts that rate into a doubling time, so you can compare the growth to anything else measured in doubling time."
+    },
+    {
+      "question": "What if the ending value is lower than the starting value?",
+      "answer": "There is no doubling time — the value shrank. The matching question is halving time, which uses the decline rate instead. See the inflation-halving scenario for the same math pointed downward."
+    },
+    {
+      "question": "Does this assume constant growth?",
+      "answer": "Yes. It assumes the same rate compounded every year between the two endpoints. Real paths are volatile; the answer is the steady rate that produces the same result, not a description of what happened each year."
+    }
+  ]
+---
+
+import FromValuesCalculator from '~/components/calculator/FromValuesCalculator.astro';
+
+## The question this answers
+
+Most doubling-time calculators start with a rate and ask how long until a value doubles. This one starts where the data usually does: **a starting number, an ending number, and the time between them.** It works backwards to the implied annual rate, then forward again to the doubling time.
+
+It is the same algebra as the [required rate calculator](/tools/required-rate/), generalised from "double once" to "grow by any multiple". If the endpoints are larger than the start, you get a doubling time; if they are smaller, you need a halving-time view instead.
+
+<FromValuesCalculator id="from-values-tool" />
+
+## The method
+
+Three numbers, three steps.
+
+**1. Find the growth multiple.** Divide the ending value by the starting value. Growing from 100 to 400 is a 4× multiple.
+
+**2. Convert the multiple into doublings.** The number of doublings is `log₂(end / start)`. A 4× multiple is `log₂(4) = 2` doublings.
+
+**3. Spread them over the elapsed time.** With 2 doublings in 20 years, one doubling takes `20 / 2 = 10` years. That is the doubling time — no rate needed yet.
+
+The equivalent route goes through the annual rate. The compound annual growth rate is:
+
+```text
+CAGR = (end / start)^(1 / years) − 1
+```
+
+For 100 → 400 over 20 years that is `4^(1/20) − 1 ≈ 7.18%` a year. Feed 7.18 into the [exact formula](/guides/doubling-time-formula/) and you get the same 10 years. Both paths are in the shared calculation module, so the calculator and the guide cannot disagree.
+
+## Worked examples
+
+| Start | End | Years | Multiple | Doublings | Doubling time |
+| --- | --- | --- | --- | --- | --- |
+| 100 | 200 | 10 | 2× | 1 | 10.00 years |
+| 100 | 400 | 20 | 4× | 2 | 10.00 years |
+| 1,000 | 8,000 | 30 | 8× | 3 | 10.00 years |
+| 50 | 100 | 6 | 2× | 1 | 6.00 years |
+
+Notice the first three rows all give ten years despite different endpoints: the multiple and the time grew together, so the doubling cadence stayed the same. The fourth row doubles in half the time because it took six years, not ten.
+
+## When this is the right tool
+
+Use it when you have observed data rather than a target rate — a company's revenue two years apart, a population at two census dates, a user base at launch and today. This is the mode researchers and analysts reach for, because the inputs are measurements they already have.
+
+For a forward projection from a known rate, use the [doubling time calculator](/tools/doubling-time-calculator/). For the rate needed to hit a doubling deadline, use the [required rate calculator](/tools/required-rate/). To step through each doubling one at a time, see the [doubling sequence tool](/tools/doubling-sequence/).
+
+## Caveats
+
+- **Constant-rate assumption.** One CAGR spreads all growth evenly across the years. It hides volatility, drawdowns and one-off jumps — the same limitation the [CAGR comparison](/guides/doubling-time-vs-cagr/) describes.
+- **Direction matters.** A falling value has no doubling time. Convert it to a decline rate and read the [inflation-halving scenario](/scenarios/inflation-halving/) instead.
+- **Endpoint sensitivity.** Doubling time from two points depends heavily on which two points you pick. A peak year as the endpoint will flatter the result.

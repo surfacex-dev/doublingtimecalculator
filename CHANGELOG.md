@@ -1,5 +1,52 @@
 ## [Unreleased]
 
+### Added
+
+- **Prose + FAQ numeric audit.** `pnpm check-numbers` now also re-derives
+  calculated numbers written into body copy, blockquotes, code blocks and
+  frontmatter FAQ answers — not just table cells. Claims are registered
+  verbatim in `scripts/lib/numeric-claims.ts` (sentence + expected token +
+  independent derivation); both the sentence and the token's value are
+  asserted, so drift on either side fails the build. Only registered numbers
+  are checked, so years, section numbers and rate inputs are never flagged.
+  Covered by 10 tests (`prose-numbers` suite).
+- **From-values doubling mode.** `/tools/from-values/` accepts a starting
+  value, ending value and elapsed time, and returns the CAGR, the number of
+  doublings and the time per doubling. Backed by new shared functions
+  `compoundAnnualGrowthRate` / `doublingTimeFromValues` in `src/lib/doubling.ts`
+  and covered by unit tests. The site's numeric audit still owns every figure.
+- **Per-article og:image.** `pnpm gen-covers` now has covers for all 30 wiki
+  articles (rules, tools, scenarios, guides); each article's `image:` frontmatter
+  feeds a distinct 1200×675 cover instead of the shared hero.webp.
+
+### Fixed
+
+- **Prose numbers the table audit could not see.** Re-derived and corrected
+  several FAQ/body figures: nominal-vs-real "18.22 years" → 18.19; the
+  common-mistakes monthly-rate example "116 months" → 11.9 months and its
+  reversed case "10.2 years" → 11.9 years; "12.00 years" nominal doubling →
+  11.90; and the 20% discrete-vs-continuous "five-month gap" → four months.
+- **fee-drag numbers.** Re-derived every figure in the fee scenario from the
+  shared module: 30-year multiples are 7.6× vs 5.7× (−25%, 761,000 vs 574,000),
+  not 8× vs 5.7× (−29%); the 12% row is 6.1 → 6.6 years, not 6.6 → 6.9; a 1.2%
+  drag gives 12.3 years, not 12.1. The "17 / 19 / 20 months" contradiction is
+  resolved to ~20 months in the FAQ, body and homepage card.
+
+### Changed
+
+- **De-duplicated pages and trimmed embeds.** Rule-of-72 and Rule-of-70 rule
+  pages no longer compete with the calculators on the same "Calculator" title;
+  the main tool page title is shortened; scenario pages embed the compact
+  calculator without the repeated 1%–30% table; the tool page keeps one FAQ
+  block (frontmatter, which also feeds FAQPage JSON-LD).
+- **Single-language switcher hidden.** With only `en` enabled, the language
+  dropdown no longer renders until a second locale actually exists.
+- **Homepage trimmed** — the accuracy table is a link to the full lookup page
+  instead of an inline 30-row grid, and the Investing scenario card points at
+  the matching page.
+- **Editorial contact.** About now names the responsible editor and a contact
+  email; the "within a day" claim at 8% is corrected to "within a few days".
+
 ### Removed
 
 - **Template dead code, end to end.** The repository was forked from the

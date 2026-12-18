@@ -15,10 +15,10 @@ family, the exact formula, scenario pages, and a printable cheat sheet. It is **
 multi-site template and **not** a generic content platform. Do not add features that belong to
 either of those.
 
-**Status (as of 2026-12-16)**: v0.1.0 — first public release. 29 MDX content pages
-(~19.9k words), 8 legal pages, 1 calculator widget (+ an embeddable variant), a 3-page PDF
-cheat sheet, and a numeric audit that re-derives all 537 table cells in the content corpus from
-the shared module.
+**Status (as of 2026-12-18)**: v0.1.0 — first public release. 30 MDX content pages
+(~20k words), 8 legal pages, 1 calculator widget (+ an embeddable variant), a 3-page PDF
+cheat sheet, and a numeric audit that re-derives all 537 table cells plus every registered prose/FAQ
+number from the shared math.
 
 ## Read These First
 
@@ -45,11 +45,13 @@ Content layer (src/content/wiki, src/locales)          — the MDX corpus and UI
 | ---------------------------------------- | ------------------------------------------------ | ------------------------------------------- |
 | A doubling time, an error %, a threshold | `import … from '~/lib/doubling'`                 | Re-deriving `ln(2)/ln(1+r)` in a page      |
 | A table of numbers in MDX                | Write the numbers, then let `pnpm check-numbers` verify them | Hand-computing and hoping |
+| A calculated number in prose or an FAQ   | Register it in `scripts/lib/numeric-claims.ts` | Leaving it to drift unseen |
 | The PDF cheat sheet                      | `scripts/gen-cheat-sheet.ts` imports the module  | Copy-pasting numbers into a PDF script     |
 
-`pnpm check-numbers` re-derives every numeric cell in every MDX table from the shared module and
-fails the build on any disagreement. It is the only thing standing between a refactor and a
-silently wrong number on the site — **never remove it, and never bypass it**.
+`pnpm check-numbers` re-derives every numeric cell in every MDX table AND every calculated number
+registered in prose/FAQ (`scripts/lib/numeric-claims.ts`), and fails the build on any disagreement.
+It is the only thing standing between a refactor and a silently wrong number on the site —
+**never remove it, and never bypass it**.
 
 ## Engineering Constraints
 
@@ -87,9 +89,9 @@ pnpm dev              # dev server, http://localhost:4321
 pnpm build            # schema validation runs here; postbuild indexes Pagefind
 pnpm check            # astro check — 0 errors expected
 pnpm lint             # ESLint
-pnpm test             # Vitest — 20 suites (affiliates, agents-consistency, changelog, ci-gates, consent, content-links, content-utils, covers, doubling, i18n-smoke, indexnow, pages-dev-redirect, routing-flags, scenarios, search-index, seo, tags, today, url, versions)
+pnpm test             # Vitest — 21 suites (affiliates, agents-consistency, changelog, ci-gates, consent, content-links, content-utils, covers, doubling, i18n-smoke, indexnow, pages-dev-redirect, prose-numbers, routing-flags, scenarios, search-index, seo, tags, today, url, versions)
 pnpm check-config     # nav/locale consistency across the three surfaces
-pnpm check-numbers    # re-derive every table number in the MDX corpus from src/lib/doubling.ts
+pnpm check-numbers    # re-derive every table cell + registered prose/FAQ number (scripts/lib/numeric-claims.ts)
 pnpm check-content    # content lint (no H1, heading levels, alt text, trailing-slash links, ≥3 internal links)
 pnpm check-links      # audit internal links in dist/ (run after build)
 pnpm check-sitemap    # verify every sitemap URL returns 200 (needs a running server)
@@ -114,8 +116,12 @@ pnpm refresh-audit    # freshness report over the content corpus
    40–60 word direct answer (schema cap 400 chars); `tags` reuse the existing vocabulary;
    unfinished work gets `draft: true`.
 3. **Body link rules**: internal links end with `/`; aim for ≥3 internal links per article.
-4. **Every number must survive `pnpm check-numbers`.** If a new table appears in MDX, the audit
-   needs to know how to re-derive it — extend `scripts/check-numbers.ts` in the same change.
+4. **Every number must survive `pnpm check-numbers`.** For a new table, teach the audit to re-derive
+   it in `scripts/check-numbers.ts`. For a calculated number in body copy or an FAQ answer, register
+   it in `scripts/lib/numeric-claims.ts` (verbatim sentence + expect tokens) in the same change —
+   the table audit cannot see prose, which is how wrong FAQ numbers once shipped. Inline math in
+   `doubling.ts` is the single source; the audit re-derives independently so a module edit cannot
+   silently bless a wrong figure.
 5. **Verify, don't trust yourself**: `pnpm check-content && pnpm check-numbers && pnpm build`.
    All green means done.
 6. **Slash-command skills** live in `.agent/skills/` (Agent Skills open standard):

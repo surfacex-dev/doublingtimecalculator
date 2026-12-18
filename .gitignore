@@ -59,3 +59,10 @@ out/
 
 # anvil-ops site-local ops data (metrics --import-aio --save CSV archives) — never swept into a submit PR
 ops/
+
+# agent workspace (memory logs, session data — regenerated, never site content)
+.workbuddy/
+
+# local AI-generated drafts (article submission images etc., not site assets)
+generated-images/
+*.miora

@@ -2,6 +2,7 @@
 title: "How Management Fees Change Doubling Time"
 description: "A 1% annual fee sounds small — but it can add years to doubling time. See how expense ratios and advisory fees compound over decades."
 category: scenarios
+image: '../../../../assets/covers/en-scenarios-fee-drag.png'
 date: 2026-12-16
 lastModified: 2026-12-16
 tags: ["fees","investing","expense ratio"]
@@ -11,7 +12,7 @@ author: Doubling Time Calculator
 faq:   [
     {
       "question": "How much does a 1% fee affect doubling time?",
-      "answer": "At a 7% gross return, a 1% fee extends doubling time from about 10.2 to 11.9 years — roughly 17 months."
+      "answer": "At a 7% gross return, a 1% fee extends doubling time from about 10.2 to 11.9 years — roughly 20 months."
     },
     {
       "question": "Do fees compound?",
@@ -19,7 +20,7 @@ faq:   [
     },
     {
       "question": "Is a 1% fee really that bad?",
-      "answer": "Over a 30-year horizon it can mean the difference between roughly 5.7x and 8x growth. Whether the fee is worth paying depends on what service it buys, but the arithmetic cost is measurable."
+      "answer": "Over a 30-year horizon it can mean the difference between roughly 5.7x and 7.6x growth. Whether the fee is worth paying depends on what service it buys, but the arithmetic cost is measurable."
     },
     {
       "question": "How do I compare two funds with different fees?",
@@ -34,7 +35,7 @@ import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro
 
 Every annual fee reduces the rate that actually compounds. A fund returning 7% gross with a 1% expense ratio compounds at 6% net — and the effect grows with time rather than staying linear.
 
-The doubling time makes this concrete in a way that a percentage never does. "1% a year" sounds survivable. "Nineteen extra months per doubling, forever" does not.
+The doubling time makes this concrete in a way that a percentage never does. "1% a year" sounds survivable. "Twenty extra months per doubling, forever" does not.
 
 | Gross return | Fee | Net return | Doubling time (gross → net) |
 | --- | --- | --- | --- |
@@ -44,9 +45,9 @@ The doubling time makes this concrete in a way that a percentage never does. "1%
 | 7% | 2% | 5% | 10.2 → 14.2 years |
 | 10% | 1% | 9% | 7.3 → 8.0 years |
 | 10% | 2% | 8% | 7.3 → 9.0 years |
-| 12% | 1% | 11% | 6.6 → 6.9 years |
+| 12% | 1% | 11% | 6.1 → 6.6 years |
 
-Notice how the penalty shrinks as the gross rate rises. A 1% fee costs 1.7 years per doubling at 7% but only 0.3 years at 12%. **Fee drag is worst exactly where most people's money sits: moderate returns over long horizons.**
+Notice how the penalty shrinks as the gross rate rises. A 1% fee costs 1.7 years per doubling at 7% but only about 0.5 years at 12%. **Fee drag is worst exactly where most people's money sits: moderate returns over long horizons.**
 
 ## Why the effect is not the sum of the fees
 
@@ -63,16 +64,16 @@ Here is what one percentage point looks like across a 30-year horizon at 7% gros
 | Net return | 7.00% | 6.00% | −1.0 pp |
 | Doubling time | 10.24 years | 11.90 years | +1.66 years |
 | Doublings in 30 years | 2.93 | 2.52 | −0.41 |
-| Growth multiple | about 8.0x | about 5.7x | −29% |
-| 100,000 becomes | about 800,000 | about 570,000 | −230,000 |
+| Growth multiple | about 7.6x | about 5.7x | −25% |
+| 100,000 becomes | about 761,000 | about 574,000 | −187,000 |
 
-The fee does not take 30%. It takes nearly 29% of the *outcome*, because the lost growth never got a chance to compound.
+The fee does not take 30%. It takes about a quarter of the *outcome*, because the lost growth never got a chance to compound.
 
 **Why it matters:** comparing fees as percentages makes a 1.2% difference look trivial next to a 0.3% difference in expected return. Comparing final balances makes it obvious which one is worth more than the other.
 
 ## Advisory fees stack
 
-A 1% advisory fee on top of a 0.2% fund fee is a 1.2% total drag. At 7% gross that turns a 10.2-year doubling into a 12.1-year one — and over a 30-year horizon the growth multiple falls from about 8.0x to about 5.4x.
+A 1% advisory fee on top of a 0.2% fund fee is a 1.2% total drag. At 7% gross that turns a 10.2-year doubling into a 12.3-year one — and over a 30-year horizon the growth multiple falls from about 7.6x to about 5.4x.
 
 The same applies to any recurring cost: platform fees, trading commissions, insurance wrappers, and foreign exchange spreads on international holdings.
 
@@ -80,7 +81,7 @@ The same applies to any recurring cost: platform fees, trading commissions, insu
 
 Subtract every ongoing annual cost from the gross return **before** estimating doubling time, and treat the result as the rate you are really earning. If the net number is what you would be happy holding for decades, the fee is affordable. If it is not, the fee is too high regardless of what it pays for.
 
-<DoublingCalculator id="fee-calculator" defaultRate={6} showAccuracy={true} urlParams={true} />
+<DoublingCalculator id="fee-calculator" defaultRate={6} showAccuracy={false} urlParams={true} />
 
 ## Caveat
 

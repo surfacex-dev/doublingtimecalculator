@@ -11,6 +11,8 @@ import {
   ruleOf,
   doublingsToReach,
   valueAfterDoublings,
+  compoundAnnualGrowthRate,
+  doublingTimeFromValues,
 } from '~/lib/doubling';
 
 const close = (a: number, b: number, eps = 1e-9) => Math.abs(a - b) < eps;
@@ -172,6 +174,35 @@ describe('doubling math', () => {
     it('computes the value after n doublings', () => {
       expect(valueAfterDoublings(200, 5)).toBe(6400);
       expect(valueAfterDoublings(1, 30)).toBe(1073741824);
+    });
+  });
+
+  describe('from-values math', () => {
+    it('CAGR reduces to requiredRate when the target is a single doubling', () => {
+      expect(compoundAnnualGrowthRate(100, 200, 10)).toBeCloseTo(
+        requiredRate(10, 'discrete'),
+        9,
+      );
+      expect(compoundAnnualGrowthRate(100, 200, 10)).toBeCloseTo(7.1773, 3);
+    });
+
+    it('CAGR handles a general multiple (100 → 400 in 20y = two doublings)', () => {
+      expect(compoundAnnualGrowthRate(100, 400, 20)).toBeCloseTo(
+        requiredRate(10, 'discrete'),
+        9,
+      );
+    });
+
+    it('doubling time from values is years divided by log2 of the multiple', () => {
+      // 100 → 400 over 20 years = 2 doublings, so one doubling takes 10 years.
+      expect(doublingTimeFromValues(100, 400, 20)).toBeCloseTo(10, 9);
+    });
+
+    it('guards invalid inputs', () => {
+      expect(compoundAnnualGrowthRate(0, 100, 10)).toBeNaN();
+      // No growth over the period → the value never doubles.
+      expect(doublingTimeFromValues(100, 100, 10)).toBe(Infinity);
+      expect(compoundAnnualGrowthRate(100, 100, 0)).toBeNaN();
     });
   });
 

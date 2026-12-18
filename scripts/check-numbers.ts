@@ -1,23 +1,30 @@
 /**
  * check-numbers.ts
  *
- * Numeric audit — verifies every rate/exact table in the wiki content against
- * the formulas the site actually teaches.
+ * Numeric audit — verifies every numeric claim in the wiki content against
+ * the formulas the site actually teaches. Two surfaces are checked:
  *
- * Why this exists: the doubling-time tables are the site's core deliverable,
- * and a single wrong cell (a crossover at 5.6% instead of 4.9%, an exact
- * doubling time of 5.25 instead of 5.29) is invisible to typecheck, to
- * check-content and to check-links, but wrong in exactly the way a reader
- * would notice and in exactly the way a competitor would catch.
+ *   A. Tables — every markdown table starting with a rate column ("3%"):
+ *      1. "exact" columns  -> ln(mult) / ln(1 + r) (or ln(mult)/r continuous)
+ *      2. "error" columns  -> shortcut - exact
+ *      3. over/under direction words
+ *      4. compound-growth columns ("population after N years")
+ *      5. APR effective-yield / doubling columns
  *
- * For each markdown table that starts with a rate column ("3%"), this checks:
- *   1. "exact" columns  -> ln(mult) / ln(1 + r)   (or ln(mult)/r for continuous)
- *   2. "error" columns  -> shortcut - exact
- *   3. over/under direction words
- *   4. compound-growth columns ("population after N years")
+ *   B. Prose — body paragraphs, blockquotes, code blocks and frontmatter FAQ
+ *      answers, via the declarative registry in scripts/lib/numeric-claims.ts.
+ *      This closes the gap that let wrong FAQ/body numbers ship even while
+ *      every table was green (the fee-drag incident). Only explicitly
+ *      registered claims are checked, so years, headings and rate inputs
+ *      are never false-flagged.
+ *
+ * Why this exists: a single wrong number (a crossover at 5.6% instead of
+ * 4.9%, a doubling time of 18.22 instead of 18.19 years) is invisible to
+ * typecheck, to check-content and to check-links, but wrong in exactly the
+ * way a reader would notice and a competitor would catch.
  *
  * Tolerances follow the number of decimals actually displayed, and errors are
- * compared against unrounded values — because that is how the tables are
+ * compared against unrounded values — because that is how the numbers are
  * authored.
  *
  * Usage:
@@ -28,6 +35,7 @@
 
 import * as fs from 'node:fs';
 import * as path from 'node:path';
+import { auditClaims, CLAIMS } from './lib/numeric-claims';
 
 const ROOT = process.cwd();
 const CONTENT = path.resolve(ROOT, 'src/content/wiki');
@@ -85,10 +93,14 @@ interface Issue {
 
 const issues: Issue[] = [];
 let checked = 0;
+/** Corpus-relative path -> raw text, fed to the prose claim auditor. */
+const corpus = new Map<string, string>();
 
 for (const file of walk(CONTENT)) {
   const rel = path.relative(CONTENT, file).split(path.sep).join('/');
-  const lines = fs.readFileSync(file, 'utf8').split('\n');
+  const source = fs.readFileSync(file, 'utf8');
+  corpus.set(rel, source);
+  const lines = source.split('\n');
   const mult = multiplierFor(rel);
   let header: string[] = [];
   let inTable = false;
@@ -237,15 +249,24 @@ for (const file of walk(CONTENT)) {
   });
 }
 
-console.log(`checked ${checked} numeric cells`);
+// ---- Prose audit: body copy + FAQ answers not covered by tables ----
+const prose = auditClaims(corpus, CLAIMS);
+checked += prose.checked;
 
-if (issues.length) {
-  console.error(`\n❌ ${issues.length} numeric mismatch(es):\n`);
+console.log(`checked ${checked} numeric assertions (table cells + prose claims)`);
+
+if (issues.length || prose.issues.length) {
+  const total = issues.length + prose.issues.length;
+  console.error(`\n❌ ${total} numeric mismatch(es):\n`);
   for (const it of issues) {
-    console.error(`  [${it.kind}] ${it.file}:${it.line}  ${it.rate}  stated=${it.stated}  actual=${it.actual}`);
+    console.error(`  [table/${it.kind}] ${it.file}:${it.line}  ${it.rate}  stated=${it.stated}  actual=${it.actual}`);
     console.error(`      ${it.row}`);
+  }
+  for (const it of prose.issues) {
+    console.error(`  [prose/${it.kind}] ${it.id}  ${it.file}`);
+    console.error(`      ${it.detail}`);
   }
   process.exit(1);
 }
 
-console.log('✅ all numeric cells consistent with the formulas');
+console.log('✅ all numeric assertions consistent with the formulas');

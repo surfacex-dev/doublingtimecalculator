@@ -2,6 +2,7 @@
 title: "Common Doubling Time Mistakes (And How to Avoid Them)"
 description: "Seven mistakes that produce wrong doubling times, from mixing rate units to treating estimates as guarantees. See the error each one causes and the fix."
 category: guides
+image: '../../../../assets/covers/en-guides-common-doubling-time-mistakes.png'
 date: 2026-12-16
 lastModified: 2026-12-16
 tags: ["mistakes","pitfalls","guide","accuracy"]
@@ -36,7 +37,7 @@ Each of these produces a number that looks perfectly reasonable on the page and 
 
 A 0.5% monthly rate gives a doubling time in **months**. Feed it into a formula expecting an annual rate and you have made the growth twelve times too fast.
 
-**The error:** a 6% monthly rate treated as annual. Correct answer: about 116 months to double. Wrong answer: about 12 years — when the true time is under 10 years. Or the reverse: a 6% annual rate treated as monthly gives 12 months instead of 10.2 years.
+**The error:** a 6% monthly rate treated as annual. Correct answer: about 11.9 months to double. Wrong answer: about 12 years — when the true time is under one year. Or the reverse: a 6% annual rate treated as monthly gives 12 months instead of 11.9 years.
 
 **The fix:** the unit of the answer always matches the unit of the rate. Monthly in, months out. This is the single most common error, and it is why the [doubling time calculator](/tools/doubling-time-calculator/) keeps the period as an explicit label rather than a multiplier.
 
@@ -56,7 +57,7 @@ Doubling time works on compounded rates. Using 5% gives 14.2 years; using the co
 
 A 6% annual rate compounded monthly is not 6% twelve times a year. The effective annual rate is `(1 + 0.06/12)^12 - 1 ≈ 6.17%`.
 
-The difference sounds trivial. The doubling times are not: 12.00 years using the nominal rate, 11.58 years using the effective rate. Four months.
+The difference sounds trivial. The doubling times are not: 11.90 years using the nominal rate, 11.58 years using the effective rate. Four months.
 
 **The fix:** work with the effective rate for the period you care about. If you want the answer in years, convert to an effective annual rate first.
 
@@ -68,7 +69,7 @@ The formula assumes a constant rate forever. Real rates wobble. A doubling time 
 
 ## 5. Mixing discrete and continuous models
 
-At low rates the two formulas land within a fraction of a percent of each other. At 20% the discrete answer is 3.80 years and the continuous answer is 3.47 years — a five-month gap. Picking whichever is convenient produces a number that cannot be reproduced from the stated assumptions.
+At low rates the two formulas land within a fraction of a percent of each other. At 20% the discrete answer is 3.80 years and the continuous answer is 3.47 years — a four-month gap. Picking whichever is convenient produces a number that cannot be reproduced from the stated assumptions.
 
 **The fix:** choose a model based on the underlying process and apply it consistently. Growth in discrete steps — interest, inflation, population — uses the discrete formula. Smooth growth — bacterial cultures, continuous compounding — uses the continuous one. This is explained in full on the [discrete vs continuous page](/guides/discrete-vs-continuous-compounding/).
 

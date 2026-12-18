@@ -35,11 +35,11 @@ const pageJsonLd = [
 ];
 
 const scenarios = [
-  { label: 'Investing', detail: '7% annual return → doubles in 10.2 years', href: detailPath('scenarios', 'salary-doubling', locale), icon: 'lucide:trending-up' },
+  { label: 'Income', detail: '5% annual raise → salary doubles in ~14 years', href: detailPath('scenarios', 'salary-doubling', locale), icon: 'lucide:trending-up' },
   { label: 'Inflation', detail: '3% prices → purchasing power halves in 23.5 years', href: detailPath('scenarios', 'inflation-halving', locale), icon: 'lucide:arrow-down-right' },
   { label: 'Debt', detail: '20% APR → balance doubles in 3.5 years', href: detailPath('scenarios', 'debt-doubling', locale), icon: 'lucide:credit-card' },
   { label: 'FIRE', detail: 'Count the doublings to your target', href: detailPath('scenarios', 'fire-doublings', locale), icon: 'lucide:flag' },
-  { label: 'Fees', detail: 'A 1% fee can add 17 months to doubling', href: detailPath('scenarios', 'fee-drag', locale), icon: 'lucide:coins' },
+  { label: 'Fees', detail: 'A 1% fee can add ~20 months to doubling', href: detailPath('scenarios', 'fee-drag', locale), icon: 'lucide:coins' },
   { label: 'Population', detail: '1.5% growth → doubles in 46.6 years', href: detailPath('scenarios', 'population-doubling', locale), icon: 'lucide:users' },
 ];
 ---
@@ -104,7 +104,10 @@ const scenarios = [
         <a href={localizePath('/cheat-sheet', locale)} class="mt-1 block text-muted-foreground hover:text-foreground">Cheat sheet (PDF) →</a>
       </div>
     </div>
-    <DoublingCalculator id="home-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
+    <DoublingCalculator id="home-calculator" defaultRate={8} showAccuracy={false} urlParams={true} />
+    <p class="mt-3 text-xs text-muted-foreground">
+      Want the full 1%–30% table? <a href={detailPath('tools', 'doubling-time-by-rate', locale)} class="text-nav hover:underline">See every rate →</a>
+    </p>
   </section>
 
   <!-- What is doubling time -->

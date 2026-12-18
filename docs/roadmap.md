@@ -13,8 +13,8 @@ around it. The thesis is narrow and deliberate:
 > One shared calculation module (`src/lib/doubling.ts`) produces every number on every page.
 
 Everything below serves that thesis. A second calculator, a second formula, or a table typed by
-hand would break it — which is why `pnpm check-numbers` re-derives all 537 table cells in the
-content corpus and fails the build on any disagreement.
+hand would break it — which is why `pnpm check-numbers` re-derives all 537 table cells and every
+registered prose number in the content corpus and fails the build on any disagreement.
 
 ## What shipped in v0.1.0
 
