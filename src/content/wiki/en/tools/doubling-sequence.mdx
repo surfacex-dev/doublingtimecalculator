@@ -25,6 +25,18 @@ faq:   [
     {
       "question": "Can I add time to each doubling?",
       "answer": "Yes. Enter a time per doubling and pick the unit (minutes, hours, days, weeks or years). The table then shows the elapsed time at every step — useful for bacteria, populations and compound-growth homework."
+    },
+    {
+      "question": "What is 1 doubled 60 times?",
+      "answer": "1 × 2⁶⁰ = 1,152,921,504,606,846,976 — about 1.15 quintillion. The step-by-step table shows every intermediate power of two."
+    },
+    {
+      "question": "How many doublings from 1 to a million?",
+      "answer": "20. log₂(1,000,000) ≈ 19.93, so 19 doublings only reach 524,288 and the 20th reaches 1,048,576 — the first value above a million."
+    },
+    {
+      "question": "How do I convert a weekly doubling sequence into a timeline?",
+      "answer": "Set time per doubling to 1 and choose weeks. Ten doublings then take 10 weeks (70 days) and multiply the start value by 1,024."
     }
   ]
 ---
@@ -39,6 +51,17 @@ This tool answers two questions that come up constantly in exponential-growth ho
 2. **Reverse:** to grow from a start value to a target, how many doublings are needed?
 
 <DoublingCalculator id="sequence-calculator" defaultMode="sequence" defaultStart={200} defaultTimes={5} label="Doubling sequence calculator" urlParams={true} />
+
+## Presets for common doubling-sequence questions
+
+Each preset loads directly into the calculator above, with the exact starting value, doubling count or time unit already filled in:
+
+- [1 doubled 60 times](/tools/doubling-sequence/?mode=sequence&start=1&times=60) — the full power-of-two ladder up to 2⁶⁰
+- [1,000 doubled 30 times](/tools/doubling-sequence/?mode=sequence&start=1000&times=30) — a thousand multiplied by 2³⁰
+- [How many doublings from 1 to a million](/tools/doubling-sequence/?mode=sequence&direction=reverse&start=1&target=1000000) — reverse mode
+- [Weekly doubling sequence timeline](/tools/doubling-sequence/?mode=sequence&start=1&times=10&per=1&unit=weeks) — 10 weeks of doubling
+- [Bacteria doubling every 20 minutes](/tools/doubling-sequence/?mode=sequence&start=1000&times=10&per=20&unit=minutes)
+- [15 doubled 5 times](/tools/doubling-sequence/?mode=sequence&start=15&times=5)
 
 ## The formula
 
@@ -60,6 +83,10 @@ Because you cannot have a fraction of a doubling in most problems, round **up** 
 
 - **200 doubled 5 times:** `200 × 2⁵ = 200 × 32 = 6,400`.
 - **2,842.17 doubled 4 times:** `2,842.17 × 16 = 45,474.72`.
+- **1 doubled 60 times:** `2⁶⁰ = 1,152,921,504,606,846,976` — about 1.15 quintillion.
+- **1,000 doubled 30 times:** `1,000 × 2³⁰ = 1,073,741,824,000`.
+- **15 doubled 5 times:** `15 × 32 = 480`.
+- **1 to 1 million:** `log₂(1,000,000) ≈ 19.93` → 20 doublings, because `2²⁰ = 1,048,576`.
 - **1 to 1 billion:** `log₂(1,000,000,000) ≈ 29.9` → 30 doublings, because `2³⁰ = 1,073,741,824`.
 - **Doubling every 5 hours:** after 6 doublings 30 hours have passed and the start value has been multiplied by 64.
 
@@ -101,6 +128,7 @@ The rounding is the part people get wrong. `log₂(1,000,000) = 19.93` is a real
 The time-per-doubling field converts a count into a schedule, and it is where this tool earns its keep:
 
 - **Bacteria.** A culture doubling every 20 minutes goes from 1,000 cells to over a million in 10 doublings — 200 minutes, about three and a half hours.
+- **Weekly doubling.** Set the period to 1 week: 10 doublings take 10 weeks (70 days) and multiply the start value by 1,024. This is the weekly doubling-sequence timeline conversion that turns a doubling count into calendar dates.
 - **A game economy.** If an in-game currency doubles every seven days, a 10× jump needs `log₂(10) ≈ 3.32` doublings, so 4 doublings, or 28 days, to be certain of clearing 10×.
 - **Compounding debt.** A balance at 18% nominal credited monthly doubles in 3.88 years — roughly 47 monthly payments.
 

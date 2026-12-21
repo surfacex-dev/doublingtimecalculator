@@ -2,6 +2,11 @@
 
 ### Added
 
+- **Doubling-sequence presets.** `/tools/doubling-sequence/` now has direct
+  query-parameter links for the questions readers actually search: 1 doubled
+  60 times, 1,000 doubled 30 times, 1 to a million (reverse mode), weekly
+  doubling timelines, bacteria every 20 minutes, and 15 doubled 5 times.
+  New worked examples and FAQ answers are registered in the numeric audit.
 - **Prose + FAQ numeric audit.** `pnpm check-numbers` now also re-derives
   calculated numbers written into body copy, blockquotes, code blocks and
   frontmatter FAQ answers — not just table cells. Claims are registered
@@ -21,6 +26,8 @@
 
 ### Fixed
 
+- **Rule of 114 FAQ.** 8% exact tripling time 14.28 → 14.27 (matches the
+  examples table and `ln(3)/ln(1.08)`); now audited by `numeric-claims.ts`.
 - **Prose numbers the table audit could not see.** Re-derived and corrected
   several FAQ/body figures: nominal-vs-real "18.22 years" → 18.19; the
   common-mistakes monthly-rate example "116 months" → 11.9 months and its
@@ -34,8 +41,15 @@
 
 ### Changed
 
-- **De-duplicated pages and trimmed embeds.** Rule-of-72 and Rule-of-70 rule
-  pages no longer compete with the calculators on the same "Calculator" title;
+- **Search-aligned copy (GSC query coverage).** The main tool page targets
+  "doubling calculator" and "exact doubling time", `/rules/rule-of-70/`
+  owns "Rule of 70 Calculator" (no separate tool page competes with it),
+  `/rules/rule-of-72-vs-70/` adds the "rule of 70 vs rule of 72" phrasing,
+  `/rules/rule-of-114/` targets "tripling time formula", and
+  `/guides/doubling-time-for-students/` covers the AP Human Geography
+  definition/formula/equation plus a worked 4% inflation exam question.
+- **De-duplicated pages and trimmed embeds.** The Rule-of-72 rule page no
+  longer competes with `/tools/rule-of-72-calculator/` on the same title;
   the main tool page title is shortened; scenario pages embed the compact
   calculator without the repeated 1%–30% table; the tool page keeps one FAQ
   block (frontmatter, which also feeds FAQPage JSON-LD).

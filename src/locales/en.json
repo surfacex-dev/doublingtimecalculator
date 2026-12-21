@@ -107,7 +107,7 @@
     "hero": {
       "badge": "Fast, honest math",
       "title": "Doubling Time Calculator",
-      "description": "Turn any growth rate into the time it takes to double. Exact formula and the classic rules of thumb, side by side — with the error shown.",
+      "description": "A free doubling calculator for any growth rate: get the exact doubling time next to the Rules of 72, 70 and 69.3, with the error of each shortcut shown.",
       "ctaPrimary": "Open the calculator",
       "ctaSecondary": "Browse guides"
     },

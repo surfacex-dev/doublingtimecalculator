@@ -11,6 +11,10 @@ author: Doubling Time Calculator
 
 faq:   [
     {
+      "question": "Rule of 70 vs Rule of 72: which should I use?",
+      "answer": "Use Rule of 70 for low rates (roughly 1–4%), such as population growth and inflation, and Rule of 72 near 8% for typical investment returns. For decisions that need precision, use the exact logarithmic formula instead of either shortcut."
+    },
+    {
       "question": "Which is more accurate, Rule 70 or Rule 72?",
       "answer": "Rule 70 is closer at low rates (1–4%), Rule 72 is closer around 6–10%. Neither is exact; use the logarithmic formula for precision."
     },
@@ -42,7 +46,7 @@ They rest on the fact that `100 * ln 2 ≈ 69.3`, so any constant near 69–72 l
 
 <DoublingCalculator id="compare-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
 
-## Which wins where
+## Rule of 70 vs Rule of 72: which wins where
 
 | Annual rate | Exact years | Rule 70 | Rule 72 | Closer to the exact answer |
 | --- | --- | --- | --- | --- |

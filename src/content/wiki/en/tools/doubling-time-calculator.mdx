@@ -1,6 +1,6 @@
 ---
-title: "Doubling Time Calculator: Exact Result & Error"
-description: "Free doubling time calculator. Enter a growth rate and compare the exact result with the Rule of 72, Rule of 70 and Rule of 69.3 — with the error shown."
+title: "Doubling Calculator: Exact Doubling Time & Error"
+description: "Free doubling calculator. Enter a growth rate to get the exact doubling time and compare it with the Rule of 72, Rule of 70 and Rule of 69.3 — with the error shown."
 category: tools
 image: '../../../../assets/covers/en-tools-doubling-time-calculator.png'
 date: 2026-12-16
@@ -10,6 +10,10 @@ summary: "Enter a growth rate to see the exact doubling time next to the Rule of
 author: Doubling Time Calculator
 
 faq:   [
+    {
+      "question": "What is a doubling calculator?",
+      "answer": "A doubling calculator converts a growth rate into the time it takes a value to double. This one shows the exact logarithmic result alongside the Rules of 72, 70 and 69.3, plus how far each shortcut drifts from the exact answer."
+    },
     {
       "question": "Is the doubling time result exact?",
       "answer": "The headline figure is exact for a constant rate and the selected compounding model. The Rule of 70, 72 and 69.3 values are mental approximations shown for comparison."
@@ -33,7 +37,7 @@ import DoublingCalculator from '~/components/calculator/DoublingCalculator.astro
 
 ## What this calculator does
 
-It answers one question: at this growth rate, how long until a value doubles? The result appears in three flavors at once — the exact logarithmic answer, the Rule of 70 estimate and the Rule of 72 estimate — so you can see the gap instead of trusting a shortcut blindly.
+This doubling calculator answers one question: at this growth rate, how long until a value doubles? If you are looking for how to calculate doubling time by hand, the result appears in three flavors at once — the exact logarithmic answer, the Rule of 70 estimate and the Rule of 72 estimate — so you can see the gap instead of trusting a shortcut blindly.
 
 <DoublingCalculator id="home-calculator" defaultRate={8} showAccuracy={true} urlParams={true} />
 

@@ -42,7 +42,7 @@ export interface Expectation {
   /** Displayed token exactly as written in prose, e.g. "18.19 years". */
   token: string;
   /** Independent derivation of the value — asserted equal to `shown`. */
-  derive: () => number;
+  derive: () => number | bigint;
   /** Human-readable formula, for error messages. */
   formula: string;
   /**
@@ -61,14 +61,16 @@ export interface ClaimIssue {
   detail: string;
 }
 
-/** First numeric token in a displayed value, e.g. "9.01 years" -> "9.01". */
+/** First numeric token in a displayed value, e.g. "9.01 years" -> "9.01", "524,288" -> "524288". */
 function parseShown(token: string): string | null {
-  const m = /(-?\d+(?:\.\d+)?)/.exec(token.replace(/\u2212/g, '-'));
+  const cleaned = token.replace(/\u2212/g, '-').replace(/(\d),(?=\d{3}(?:[.,\s]|$))/g, '$1');
+  const m = /(-?\d+(?:\.\d+)?)/.exec(cleaned);
   return m ? m[1] : null;
 }
 
 /** Display `value` at the same number of decimals the token shows. */
-function formatAt(value: number, shown: string): string {
+function formatAt(value: number | bigint, shown: string): string {
+  if (typeof value === 'bigint') return value.toString();
   const decimals = shown.includes('.') ? shown.split('.')[1].length : 0;
   return Number.isFinite(value) ? value.toFixed(decimals) : 'Infinity';
 }
@@ -317,6 +319,83 @@ export const CLAIMS: NumericClaim[] = [
       { token: '18.2 years', derive: () => LN2 / (Math.log(1.07) - Math.log(1.03)), formula: 'ln2 / (ln1.07 − ln1.03)' },
     ],
   },
+
+  // ---- doubling-sequence.mdx: exact powers of two in FAQ + prose ----
+  {
+    id: 'sequence:faq-1-60',
+    file: 'en/tools/doubling-sequence.mdx',
+    text: '"answer": "1 × 2⁶⁰ = 1,152,921,504,606,846,976 — about 1.15 quintillion. The step-by-step table shows every intermediate power of two."',
+    expect: [
+      { token: '1,152,921,504,606,846,976', derive: () => 1n << 60n, formula: '2^60 (BigInt)' },
+      { token: '1.15 quintillion', derive: () => Number(1n << 60n) / 1e18, formula: '2^60 / 10^18' },
+    ],
+  },
+  {
+    id: 'sequence:faq-1-million',
+    file: 'en/tools/doubling-sequence.mdx',
+    text: '"answer": "20. log₂(1,000,000) ≈ 19.93, so 19 doublings only reach 524,288 and the 20th reaches 1,048,576 — the first value above a million."',
+    expect: [
+      { token: '19.93', derive: () => Math.log2(1e6), formula: 'log2(1,000,000)' },
+      { token: '524,288', derive: () => 1n << 19n, formula: '2^19' },
+      { token: '1,048,576', derive: () => 1n << 20n, formula: '2^20' },
+    ],
+  },
+  {
+    id: 'sequence:faq-weekly',
+    file: 'en/tools/doubling-sequence.mdx',
+    text: '"answer": "Set time per doubling to 1 and choose weeks. Ten doublings then take 10 weeks (70 days) and multiply the start value by 1,024."',
+    expect: [
+      { token: '70 days', derive: () => 10 * 7, formula: '10 × 7' },
+      { token: '1,024', derive: () => 1n << 10n, formula: '2^10' },
+    ],
+  },
+  {
+    id: 'sequence:examples',
+    file: 'en/tools/doubling-sequence.mdx',
+    text: '- **1,000 doubled 30 times:** `1,000 × 2³⁰ = 1,073,741,824,000`.',
+    expect: [{ token: '1,073,741,824,000', derive: () => 1000n * (1n << 30n), formula: '1000 × 2^30' }],
+  },
+  {
+    id: 'sequence:15-five',
+    file: 'en/tools/doubling-sequence.mdx',
+    text: '- **15 doubled 5 times:** `15 × 32 = 480`.',
+    expect: [{ token: '480', derive: () => 15 * 32, formula: '15 × 2^5' }],
+  },
+
+  // ---- doubling-time-for-students.mdx + rule-of-114.mdx (P1 query coverage) ----
+  {
+    id: 'students:ap-hugo-definition',
+    file: 'en/guides/doubling-time-for-students.mdx',
+    text: '"answer": "Doubling time is the number of years it takes a population (or price level) to double at a constant percent growth rate. The AP Human Geography doubling time definition is usually paired with the Rule of 70: t ≈ 70 ÷ growth rate as a percentage. At 4% inflation, prices double in about 18 years."',
+    expect: [{ token: '18 years', derive: () => exact(4), formula: 'exact(4%) rounded to whole years' }],
+  },
+  {
+    id: 'students:ap-hugo-formula',
+    file: 'en/guides/doubling-time-for-students.mdx',
+    text: '"answer": "The doubling time equation is t = ln(2) / ln(1 + r) with r as a decimal, or the exam-friendly shortcut t ≈ 70 / r%. At 4% annual growth, 70 / 4 = 17.5 years, and the exact answer is 17.67 years — both round to 18 years."',
+    expect: [
+      { token: '17.5 years', derive: () => rule(70, 4), formula: '70 / 4' },
+      { token: '17.67 years', derive: () => exact(4), formula: 'exact(4%)' },
+    ],
+  },
+  {
+    id: 'students:ap-hugo-inflation',
+    file: 'en/guides/doubling-time-for-students.mdx',
+    text: 'Use the Rule of 70: `70 / 4 = 17.5` years. The exact discrete answer is `ln(2) / ln(1.04) = 17.67` years.',
+    expect: [
+      { token: '17.5', derive: () => rule(70, 4), formula: '70 / 4' },
+      { token: '17.67', derive: () => exact(4), formula: 'exact(4%)' },
+    ],
+  },
+  {
+    id: 'rule114:faq-8pct',
+    file: 'en/rules/rule-of-114.mdx',
+    text: '"answer": "No. The scaled constant is 114.1, and discrete compounding pushes the true answer a little longer still. At 8% the shortcut gives 14.25 years against an exact 14.27."',
+    expect: [
+      { token: '14.25 years', derive: () => rule(114, 8), formula: '114 / 8' },
+      { token: '14.27', derive: () => Math.log(3) / Math.log(1.08), formula: 'ln(3) / ln(1.08)' },
+    ],
+  },
 ];
 
 /**
@@ -354,7 +433,7 @@ export function auditClaims(
           id: claim.id,
           file: claim.file,
           kind: 'missing-number',
-          detail: `expected token "${exp.token}" not in registered text (derived ${d(exp.derive(), 4)} via ${exp.formula})`,
+          detail: `expected token "${exp.token}" not in registered text (derived ${d(Number(exp.derive()), 4)} via ${exp.formula})`,
         });
         continue;
       }
