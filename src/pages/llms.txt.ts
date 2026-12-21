@@ -63,6 +63,26 @@ export const GET: APIRoute = async () => {
     lines.push(`- [${escapeLinkText(e.data.title)}](${url}): ${oneLine(summary)}`);
   }
 
+  // Tools and attribution entry points: AI assistants and editors cite the
+  // canonical tool URL and embed page more reliably when they are listed
+  // explicitly alongside the article corpus.
+  lines.push(
+    '',
+    '## Tools & reference',
+    '',
+    `- [${site.name}](${siteUrl}/): ${oneLine(site.description)}`,
+    `- [Embed the Doubling Time Calculator](${siteUrl}/embed/): Free iframe and JS widget with exact doubling time and Rule of 72; includes an attribution link.`,
+    `- [Doubling Time Cheat Sheet (PDF)](${siteUrl}/cheat-sheet/): Printable 3-page reference table generated from the same calculation module.`,
+    `- [About](${siteUrl}/about/): Editorial standards, how every number is tested, and who runs the site.`,
+    `- [Contact](${siteUrl}/contact/): Corrections, embedding questions and general enquiries.`,
+    '',
+    '## Citation',
+    '',
+    `${site.name}, "Doubling Time Calculator: exact doubling time and the Rule of 72 family", ${siteUrl}/` +
+      (site.repoUrl ? ` (source code: ${site.repoUrl})` : '') +
+      '.',
+    '',
+  );
 
   return new Response(lines.join('\n') + '\n', {
     headers: { 'Content-Type': 'text/plain; charset=utf-8' },

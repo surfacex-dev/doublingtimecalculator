@@ -2,6 +2,12 @@
 
 ### Added
 
+- **Citation & embed entry points for authority building.** `/llms.txt` now
+  lists the main tool, `/embed/`, the PDF cheat sheet, `/about/` and `/contact/`
+  plus an explicit canonical citation; `/about/` gained a "Linking & Citation"
+  section with the canonical URL, suggested citation and embed-generator link.
+  This makes editorial and AI citations frictionless alongside the existing
+  attribution-bearing `/embed/` widget.
 - **Doubling-sequence presets.** `/tools/doubling-sequence/` now has direct
   query-parameter links for the questions readers actually search: 1 doubled
   60 times, 1,000 doubled 30 times, 1 to a million (reverse mode), weekly

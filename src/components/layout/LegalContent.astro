@@ -12,7 +12,7 @@
  *   - advertising-disclosure: editorial independence from paid placements
  *   - about: editorial standards + how the numbers are tested
  */
-import { site } from '~/config/site';
+import { site, siteUrl } from '~/config/site';
 
 interface Props {
   page:
@@ -134,6 +134,15 @@ const email = site.contactEmail;
         {site.name} is a small independent educational project, edited by the {site.name} team — not
         a financial institution, brokerage or registered investment adviser. We sell nothing and we
         do not manage anyone's money. The site is supported by advertising.
+      </p>
+
+      <h2>Linking &amp; Citation</h2>
+      <p>
+        Teachers, editors and site owners are welcome to link to this tool or place it on a class
+        page. The canonical address is <a href={siteUrl}>{site.domain}</a>. A convenient citation is
+        <em>{site.name}, "Doubling Time Calculator", {siteUrl}/</em>. The{' '}
+        <a href="/embed/">embed generator</a> produces a ready-to-paste widget with an attribution
+        link back here.
       </p>
 
       <h2>Contact</h2>

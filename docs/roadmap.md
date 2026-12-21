@@ -31,25 +31,20 @@ registered prose number in the content corpus and fails the build on any disagre
 
 Ordered by how much each one is worth, not by how hard it is.
 
-### 1. Point the domain at Cloudflare Pages
-The site is deployed and serving on `doublingtimecalculator.pages.dev`. The domain
-`doublingtimecalculator.net` is registered, its NS records point at Cloudflare, and the mail
-routing is live — `support@doublingtimecalculator.net` forwards to `zwjsoft@gmail.com`.
-
-What is missing is one DNS record: a CNAME from the root domain to
-`doublingtimecalculator.pages.dev`. Cloudflare Pages does not create it for the root domain,
-so the custom domain sits at `pending` until it exists. Until then the canonical URLs, the
-sitemap, `llms.txt`, the IndexNow submissions and the AdSense application all point at
-nothing. **This blocks everything else.** Two clicks in the dashboard, or
-`pnpm setup-domain` with a DNS-scoped API token — see `docs/deployment.md`.
-
-Also required before AdSense review: a real, monitored contact mailbox (the current value is a
-placeholder — see `src/config/site.ts`).
+### 1. Domain and contact (done)
+The site is live at `https://doublingtimecalculator.net` on Cloudflare Pages, with the root
+CNAME configured. `support@doublingtimecalculator.net` is a real monitored mailbox forwarding
+to `zwjsoft@gmail.com` (the "placeholder" note in `src/config/site.ts` is stale — the address
+is reachable). Canonical URLs, sitemap, `llms.txt`, IndexNow and the GitHub CI/Deploy pipeline
+all target the live domain.
 
 ### 2. Search-console and indexation
-- Submit the sitemap in Google Search Console and Bing Webmaster Tools.
-- Verify the `PUBLIC_GSC_VERIFICATION` meta token in `wrangler.toml`.
+- Google Search Console is receiving impressions for the live domain; submit the sitemap there
+  and in Bing Webmaster Tools if the latter is not yet verified.
 - Keep the IndexNow key stable — rotating it silently breaks instant indexing.
+- `/embed/` is the link-acquisition engine: each embedded widget carries an attribution
+  backlink, and `/about/` plus `/llms.txt` publish a canonical citation for editors and
+  AI assistants.
 
 ### 3. Content depth on the pages that already exist
 The four keyword pages built in v0.1.0 (`rule-of-72-family`, `doubling-time-by-rate`,

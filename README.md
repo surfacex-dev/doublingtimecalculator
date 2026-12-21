@@ -82,10 +82,10 @@ Every gate below runs in CI (`.github/actions/gates`) and can fail the build.
 | `pnpm typecheck` | `astro check` — 0 errors, 0 warnings |
 | `pnpm test` | 21 Vitest suites / 242 tests |
 | `pnpm check-config` | nav ↔ locale JSON ↔ content dirs agree; domain matches `wrangler.toml` |
-| `pnpm check-numbers` | **re-derives all 537 table cells plus 50 registered prose/FAQ numbers (587 assertions) from the shared module** and fails on any drift |
+| `pnpm check-numbers` | **re-derives all 537 table cells plus 66 registered prose/FAQ numbers (603 assertions) from the shared module** and fails on any drift |
 | `pnpm build` | 106 static pages + Pagefind index + PDF cheat sheet |
 | `pnpm check-content` | frontmatter shape, description length, H1/alt/slashes |
-| `pnpm check-links` | every internal link in the built output resolves (4,687 links) |
+| `pnpm check-links` | every internal link in the built output resolves (4,694 links) |
 | `pnpm check-i18n --strict-ui` | UI key coverage across locales |
 
 `pnpm check-numbers` is the one that matters most: it is what keeps a table
